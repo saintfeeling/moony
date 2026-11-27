@@ -1,9 +1,10 @@
 import { useMemo } from "react";
 import { History, Play, Rocket, Server, Sparkles, TrendingUp, Users } from "lucide-react";
 import { useApp } from "../lib/store";
-import { ago, cleanName, compact, duration } from "../lib/format";
+import { cleanName, compact, duration } from "../lib/format";
 import { dayKey } from "../lib/stats";
 import { Carousel } from "../components/Carousel";
+import { GameCard, GameCardSkeleton } from "../components/GameCard";
 import { NowPlaying, PlaytimeSection } from "../components/Playtime";
 import { ErrorState, Img, Skeleton } from "../components/ui";
 
@@ -23,8 +24,8 @@ export default function Home() {
         <section className="covers-sec">
           <header className="section-head"><h2>{recent.length ? <><History size={16} />Jump back in</> : <><Users size={16} />Popular right now</>}</h2></header>
           <div className="covers">
-            {loading && !shelf.length ? Array.from({ length: 6 }, (_, i) => <Skeleton key={i} w="100%" h={0} r={14} style={{ aspectRatio: "1" }} />)
-              : shelf.map((g, i) => <Cover key={g.universeId} game={g} i={i} />)}
+            {loading && !shelf.length ? Array.from({ length: 6 }, (_, i) => <GameCardSkeleton key={i} />)
+              : shelf.map((g) => <GameCard key={g.universeId} game={g} />)}
           </div>
         </section>
       )}
@@ -59,23 +60,6 @@ function Hero({ game, isRecent }) {
         <li>Boost <b>{settings.boost ? "on" : "off"}</b></li>
       </ul>
     </header>
-  );
-}
-
-function Cover({ game, i }) {
-  const { play, openGame } = useApp();
-  return (
-    <article className="cover-card" style={{ "--i": i }}>
-      <div className="cover-art">
-        <Img src={game.icon} />
-        <div className="cover-actions">
-          <button className="btn primary sm" onClick={() => play(game)}><Play size={13} fill="currentColor" /> Play</button>
-          <button className="btn secondary sm" onClick={() => openGame(game)}><Server size={13} /> Servers</button>
-        </div>
-      </div>
-      <h3 title={game.name}>{cleanName(game.name)}</h3>
-      <small>{game.playedAt ? ago(game.playedAt) : game.playing != null ? `${compact(game.playing)} playing` : ""}</small>
-    </article>
   );
 }
 

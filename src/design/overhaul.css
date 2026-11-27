@@ -1,0 +1,107 @@
+/* Moony overhaul: tilted game cards and new styles for every frame, button and control.
+   Loaded last, scoped to .frame.nf so it wins over the older layers without touching their files. */
+
+.frame.nf {
+  --o-surface: #121722; --o-surface-2: #171e2c; --o-surface-3: #1d2536;
+  --o-line: #232c3d; --o-line-hi: #33405a; --o-ink: #06101f; --o-light: #eef3ff;
+  --o-sheen: inset 0 1px 0 rgba(255, 255, 255, .045);
+}
+
+/* ---------- game card ---------- */
+.frame.nf .gcard {
+  --rx: 0deg; --ry: 0deg; --gx: 50%; --gy: 0%;
+  position: relative; display: flex; flex-direction: column; min-width: 0; padding: 10px 10px 12px; border-radius: 20px;
+  background: linear-gradient(180deg, var(--o-surface-2), var(--o-surface)); border: 1px solid var(--o-line); box-shadow: var(--o-sheen);
+  cursor: pointer; transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)); transform-style: preserve-3d;
+  transition: transform .45s cubic-bezier(.2, .8, .2, 1), box-shadow .35s, border-color .25s;
+}
+.frame.nf .gcard:hover, .frame.nf .gcard:focus-visible {
+  border-color: #3b4e78; transition: transform .12s ease-out, box-shadow .35s, border-color .25s;
+  box-shadow: var(--o-sheen), 0 26px 50px -18px rgba(30, 80, 200, .55), 0 0 0 1px rgba(166, 200, 255, .06);
+}
+.frame.nf .gcard-art { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: var(--o-surface-3); transform: translateZ(24px); }
+.frame.nf .gcard-art > img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+.frame.nf .gcard:hover .gcard-art > img { transform: scale(1.05); }
+.frame.nf .gcard-glare { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(60% 70% at var(--gx) var(--gy), rgba(255, 255, 255, .22), transparent 60%); }
+.frame.nf .gcard:hover .gcard-glare { opacity: 1; }
+.frame.nf .gcard-badge { position: absolute; top: 8px; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 13px;
+  background: rgba(8, 12, 22, .78); border: 1px solid rgba(255, 255, 255, .1); backdrop-filter: blur(8px); color: #eef3ff; font-size: 12px; font-weight: 600; }
+.frame.nf .gcard-badge.left { left: 8px; }
+.frame.nf .gcard-badge.right { right: 8px; }
+.frame.nf .gcard-badge.fav { width: 30px; padding: 0; justify-content: center; cursor: pointer; transition: background .15s, color .15s, transform .1s; }
+.frame.nf .gcard-badge.fav:hover { background: rgba(8, 12, 22, .95); }
+.frame.nf .gcard-badge.fav:active { transform: scale(.9); }
+.frame.nf .gcard-badge.fav.on { color: #ff6b8b; }
+.frame.nf .gcard-live { width: 7px; height: 7px; border-radius: 50%; background: #4fd18b; box-shadow: 0 0 0 3px rgba(79, 209, 139, .2); }
+.frame.nf .gcard-chip { position: absolute; left: 0; bottom: 0; display: inline-flex; align-items: center; gap: 7px; max-width: 70%; height: 30px; padding: 0 12px 0 6px;
+  border-radius: 0 12px 0 0; background: var(--o-surface-2); font-size: 12.5px; font-weight: 600; color: #dfe7f8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.frame.nf .gcard-chip img { width: 20px; height: 20px; border-radius: 6px; flex: none; }
+.frame.nf .gcard-play { position: absolute; right: 10px; bottom: 10px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 0;
+  background: var(--o-light); color: var(--o-ink); box-shadow: 0 4px 0 #8fa3cc, 0 10px 24px rgba(0, 0, 0, .4); cursor: pointer;
+  opacity: 0; transform: translateY(8px) scale(.9); transition: opacity .2s, transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .1s; }
+.frame.nf .gcard:hover .gcard-play, .frame.nf .gcard:focus-within .gcard-play { opacity: 1; transform: none; }
+.frame.nf .gcard-play:active { transform: translateY(3px); box-shadow: 0 1px 0 #8fa3cc, 0 4px 12px rgba(0, 0, 0, .4); }
+.frame.nf .gcard-title { margin: 12px 4px 0; font: 700 15.5px/1.3 var(--display); letter-spacing: -.015em; color: #f2f6ff;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; transform: translateZ(14px); }
+.frame.nf .gcard-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 4px 0; font-size: 12.5px; color: var(--text-3); transform: translateZ(10px); }
+.frame.nf .gcard-by { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.frame.nf .gcard-by b { color: var(--text-2); font-weight: 600; }
+.frame.nf .gcard-stats { display: flex; gap: 12px; flex: none; }
+.frame.nf .gcard-stats span { display: inline-flex; align-items: center; gap: 4px; color: var(--text-2); font-weight: 600; font-variant-numeric: tabular-nums; }
+.frame.nf .gcard-stats svg { color: var(--text-3); }
+.frame.nf .skeleton-card { cursor: default; }
+
+/* grids and rows that hold cards */
+.frame.nf .tile-grid, .frame.nf .wide-grid, .frame.nf .covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 20px; }
+.frame.nf .track { grid-auto-columns: 286px; gap: 18px; padding-top: 12px; padding-bottom: 22px; }
+.frame.nf .for-you-item { flex-basis: 300px; }
+.frame.nf .for-you-row { padding: 10px 2px 20px; }
+
+/* ---------- frames: every panel, card and menu ---------- */
+.frame.nf :is(.settings-group, .rp-section, .status, .kpi, .perf-tile, .me-card, .news-card, .item-card, .panel, .rank-list, .playtime, .eng-modal, .modal) {
+  border-radius: 18px !important; background: linear-gradient(180deg, var(--o-surface-2), var(--o-surface)) !important;
+  border: 1px solid var(--o-line) !important; box-shadow: var(--o-sheen) !important;
+}
+.frame.nf .popover { border-radius: 16px; background: #131927; border: 1px solid var(--o-line-hi); box-shadow: 0 24px 60px rgba(0, 0, 0, .6), var(--o-sheen); }
+.frame.nf .popover-item { border-radius: 10px; }
+.frame.nf .section-head h2 { font-family: var(--display); letter-spacing: -.02em; }
+
+/* ---------- buttons: raised pills that press down ---------- */
+.frame.nf .btn { border-radius: 999px; font-weight: 650; transition: transform .08s, box-shadow .12s, background .15s, filter .15s; }
+.frame.frame.nf .btn.primary { background: linear-gradient(180deg, #ffffff, #dbe6fb); color: var(--o-ink); border: 0; box-shadow: 0 3px 0 #8fa3cc, 0 10px 22px -8px rgba(120, 160, 255, .55); }
+.frame.frame.nf .btn.primary:hover:not(:disabled) { background: linear-gradient(180deg, #ffffff, #e9f0ff); box-shadow: 0 3px 0 #8fa3cc, 0 12px 28px -8px rgba(120, 160, 255, .75); }
+.frame.frame.nf .btn.primary:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #8fa3cc, 0 4px 10px -6px rgba(120, 160, 255, .5); }
+.frame.nf .btn.secondary { background: linear-gradient(180deg, #1f2a40, #172033); border: 1px solid var(--o-line-hi); color: var(--text); box-shadow: 0 3px 0 #0a0e17, var(--o-sheen); }
+.frame.nf .btn.secondary:hover:not(:disabled) { background: linear-gradient(180deg, #25324c, #1b263b); }
+.frame.nf .btn.secondary:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #0a0e17; }
+.frame.nf .btn.ghost { background: transparent; border: 1px solid var(--o-line-hi); }
+.frame.nf .btn.ghost:hover:not(:disabled) { background: var(--o-surface-2); }
+.frame.nf .btn:disabled { opacity: .45; box-shadow: none; }
+.frame.nf :is(.icon-btn, .tb-icon, .arrow) { border-radius: 50%; transition: background .15s, transform .08s; }
+.frame.nf :is(.icon-btn, .tb-icon, .arrow):active:not(:disabled) { transform: scale(.92); }
+.frame.nf .arrow { width: 32px; height: 32px; background: var(--o-surface-2); border: 1px solid var(--o-line); }
+
+/* ---------- inputs ---------- */
+.frame.nf :is(.input, .search-field, .select-btn, .tb-search) { border-radius: 14px; background: #0e131c; border: 1px solid var(--o-line); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .35); }
+.frame.nf .input:focus, .frame.nf :is(.search-field, .tb-search):focus-within { border-color: #5b82d6; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .35), 0 0 0 4px rgba(91, 130, 214, .18); }
+.frame.nf .tb-search { border-radius: 999px; }
+
+/* ---------- toggles ---------- */
+.frame.nf .toggle { width: 44px; height: 26px; border-radius: 13px; background: #1c2436; border: 1px solid var(--o-line-hi); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .4); }
+.frame.nf .toggle .knob { left: 3px; top: 3px; width: 18px; height: 18px; background: #c7d2e8; box-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
+.frame.nf .toggle.on { background: linear-gradient(180deg, #a6c8ff, #6f9cf0); border-color: transparent; }
+.frame.nf .toggle.on .knob { transform: translateX(18px); background: #fff; }
+.frame.nf .toggle.on:active .knob { transform: translateX(15px); }
+
+/* ---------- tabs and chips ---------- */
+.frame.nf .segmented { padding: 4px; border-radius: 999px; background: #0e131c; border: 1px solid var(--o-line); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .35); }
+.frame.nf .segmented button { height: 30px; padding: 0 14px; border-radius: 999px; }
+.frame.nf .segmented button.on { background: var(--o-light); color: var(--o-ink); box-shadow: 0 2px 0 #8fa3cc; }
+.frame.nf :is(.chip, .pill, .tag) { border-radius: 999px; }
+.frame.nf .chip.on, .frame.nf .pill.on { background: var(--o-light); color: var(--o-ink); border-color: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  .frame.nf .gcard, .frame.nf .gcard-art > img, .frame.nf .gcard-play { transition: none; transform: none; }
+}
+.frame.nf.reduce-motion .gcard { transform: none; }
