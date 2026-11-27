@@ -1,58 +1,41 @@
-import { Heart, History, Play, ThumbsUp, Users } from "lucide-react";
+import { Heart, Play, Server, ThumbsUp, Users } from "lucide-react";
 import { useApp } from "../lib/store";
 import { ago, cleanName, compact } from "../lib/format";
 import { Img, Skeleton } from "./ui";
 
-// Tilt the card toward the pointer. Writes CSS variables straight to the element so moving the mouse never re-renders React.
-const tilt = (e) => {
-  const el = e.currentTarget, r = el.getBoundingClientRect();
-  const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-  el.style.setProperty("--ry", `${(x * 10).toFixed(2)}deg`);
-  el.style.setProperty("--rx", `${(-y * 10).toFixed(2)}deg`);
-  el.style.setProperty("--gx", `${((x + 0.5) * 100).toFixed(1)}%`);
-  el.style.setProperty("--gy", `${((y + 0.5) * 100).toFixed(1)}%`);
-};
-const untilt = (e) => { for (const k of ["--rx", "--ry"]) e.currentTarget.style.removeProperty(k); };
-
-/** The one game card used across Moony: big art, badges, title and stats inside, tilts toward you on hover. */
+/** The one game card used across Moony: a rounded cover leaned back toward the viewer, like the Moony Tweaks library. */
 export function GameCard({ game }) {
-  const { openGame, play, isFavorite, toggleFavorite, settings } = useApp();
+  const { openGame, play, isFavorite, toggleFavorite } = useApp();
   const fav = isFavorite(game.universeId);
-  const motion = settings.reduceMotion ? {} : { onPointerMove: tilt, onPointerLeave: untilt };
+  const name = cleanName(game.name);
   return (
-    <article className="gcard" {...motion} onClick={() => openGame(game)} role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && openGame(game)} aria-label={cleanName(game.name)}>
+    <article className="gcard" onClick={() => openGame(game)} role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && openGame(game)} aria-label={name}>
       <div className="gcard-art">
-        <Img src={game.banner || game.icon} alt="" />
-        <span className="gcard-glare" aria-hidden />
-        <span className="gcard-badge left">
-          {game.playedAt ? <><History size={12} /> {ago(game.playedAt)}</> : game.playing != null ? <><i className="gcard-live" /> {compact(game.playing)} playing</> : <><Users size={12} /> Roblox</>}
-        </span>
-        <button className={"gcard-badge right fav" + (fav ? " on" : "")} aria-label={fav ? "Remove from favorites" : "Add to favorites"} aria-pressed={fav}
-          onClick={(e) => { e.stopPropagation(); toggleFavorite(game); }}><Heart size={13} fill={fav ? "currentColor" : "none"} /></button>
-        <button className="gcard-play" aria-label={`Play ${cleanName(game.name)}`} onClick={(e) => { e.stopPropagation(); play(game); }}><Play size={18} fill="currentColor" /></button>
-        {(game.genre || game.icon) && (
-          <span className="gcard-chip"><Img src={game.icon} alt="" />{game.genre || "Game"}</span>
-        )}
+        <Img src={game.icon} alt="" />
+        {game.playing != null && <span className="gcard-live"><i />{compact(game.playing)}</span>}
+        <button className={"gcard-fav" + (fav ? " on" : "")} aria-label={fav ? "Remove from favorites" : "Add to favorites"} aria-pressed={fav}
+          onClick={(e) => { e.stopPropagation(); toggleFavorite(game); }}><Heart size={14} fill={fav ? "currentColor" : "none"} /></button>
+        <div className="gcard-actions">
+          <button className="btn primary sm" onClick={(e) => { e.stopPropagation(); play(game); }}><Play size={13} fill="currentColor" /> Play</button>
+          <button className="btn secondary sm" onClick={(e) => { e.stopPropagation(); openGame(game); }}><Server size={13} /> Servers</button>
+        </div>
       </div>
-      <h3 className="gcard-title" title={game.name}>{cleanName(game.name)}</h3>
-      <footer className="gcard-foot">
-        <span className="gcard-by">{game.creator ? <>by <b>{game.creator}</b></> : <span className="muted-text">Roblox game</span>}</span>
-        <span className="gcard-stats">
-          {game.playing != null && <span title="Playing now"><Users size={13} /> {compact(game.playing)}</span>}
-          {game.rating != null && <span title="Rating"><ThumbsUp size={13} /> {game.rating}%</span>}
-        </span>
-      </footer>
+      <h3 className="gcard-title" title={game.name}>{name}</h3>
+      <p className="gcard-meta">
+        {game.playedAt ? <span>Played {ago(game.playedAt)}</span> : game.creator ? <span className="gcard-by">{game.creator}</span> : null}
+        {game.rating != null && <span><ThumbsUp size={12} /> {game.rating}%</span>}
+        {!game.playedAt && !game.creator && game.playing != null && <span><Users size={12} /> {compact(game.playing)}</span>}
+      </p>
     </article>
   );
 }
 
 export function GameCardSkeleton() {
   return (
-    <div className="gcard skeleton-card" aria-hidden>
-      <Skeleton w="100%" h="auto" r={14} style={{ aspectRatio: "16 / 9" }} />
-      <Skeleton w="85%" h={14} style={{ marginTop: 14 }} />
-      <Skeleton w="55%" h={14} style={{ marginTop: 8 }} />
-      <Skeleton w="40%" h={11} style={{ marginTop: 16 }} />
+    <div className="gcard" aria-hidden>
+      <div className="gcard-art"><Skeleton w="100%" h="100%" r={18} /></div>
+      <Skeleton w="80%" h={13} style={{ marginTop: 12 }} />
+      <Skeleton w="45%" h={11} style={{ marginTop: 7 }} />
     </div>
   );
 }
