@@ -45,7 +45,7 @@
 .frame.nf .for-you-row { padding: 10px 2px 20px; }
 
 /* ---------- frames: every panel, card and menu ---------- */
-.frame.nf :is(.settings-group, .rp-section, .status, .kpi, .perf-tile, .me-card, .news-card, .item-card, .panel, .rank-list, .playtime, .eng-modal, .modal) {
+.frame.nf :is(.settings-group, .rp-section, .status, .kpi, .perf-tile, .me-card, .news-card, .item-card, .panel, .pt-card, .eng-modal, .modal) {
   border-radius: 18px !important; background: linear-gradient(180deg, var(--o-surface-2), var(--o-surface)) !important;
   border: 1px solid var(--o-line) !important; box-shadow: var(--o-sheen) !important;
 }
