@@ -98,3 +98,59 @@
 .frame.nf :is(.track, .scroller-track).dragging { cursor: grabbing; scroll-behavior: auto; user-select: none; }
 .frame.nf :is(.track, .scroller-track).dragging * { pointer-events: none; }
 .frame.nf :is(.track, .scroller-track) img { -webkit-user-drag: none; }
+
+/* ---------- Visuals page ---------- */
+.frame.nf .visuals .vx-stage { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; margin-bottom: 30px; }
+.frame.nf .vx-view { position: relative; aspect-ratio: 16 / 8; border-radius: 20px; overflow: hidden; background: #0a0f1a; border: 1px solid var(--o-line); }
+.frame.nf .vx-view img { width: 100%; height: 100%; object-fit: cover; display: block; animation: vx-in .5s ease both; }
+@keyframes vx-in { from { opacity: 0; transform: scale(1.02); } }
+.frame.nf .vx-default { display: grid; place-items: center; height: 100%; color: var(--text-3); font-weight: 600; background: radial-gradient(80% 90% at 50% 0%, #1d3252, #0a0f1a); }
+.frame.nf .vx-view-label { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 2px; padding: 40px 22px 18px; background: linear-gradient(transparent, rgba(4, 7, 14, .85)); }
+.frame.nf .vx-view-label small { font-size: 12px; font-weight: 600; color: var(--accent); }
+.frame.nf .vx-view-label b { font: 800 26px/1.1 var(--display); letter-spacing: -.03em; }
+.frame.nf .vx-view-label span { font-size: 13.5px; color: var(--text-2); max-width: 60ch; }
+.frame.nf .vx-side { display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 20px; border: 1px solid var(--o-line); background: linear-gradient(180deg, var(--o-surface-2), var(--o-surface)); box-shadow: var(--o-sheen); }
+.frame.nf .vx-status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+.frame.nf .vx-status i { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); }
+.frame.nf .vx-status.on i { background: #4fd18b; box-shadow: 0 0 0 4px rgba(79, 209, 139, .18); }
+.frame.nf .vx-status.pending i { background: #f2c15a; }
+.frame.nf .vx-sum { display: grid; gap: 0; margin: 0; }
+.frame.nf .vx-sum div { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--o-line); font-size: 13px; }
+.frame.nf .vx-sum dt { color: var(--text-3); }
+.frame.nf .vx-sum dd { margin: 0; font-weight: 600; text-align: right; }
+.frame.nf .vx-actions { display: grid; gap: 8px; margin-top: auto; }
+.frame.nf .vx-actions .btn { width: 100%; }
+.frame.nf .vx-note { margin: 0; font-size: 12.5px; color: var(--text-3); }
+
+.frame.nf .vx-block { margin-bottom: 30px; }
+.frame.nf .vx-block > h2 { font: 700 17px var(--display); letter-spacing: -.02em; margin: 0 0 12px; }
+.frame.nf .vx-presets { display: flex; gap: 14px; padding: 4px 2px 10px; }
+.frame.nf :is(.vx-preset, .vx-sky) { flex: none; display: grid; gap: 2px; padding: 0; border: 0; background: none; color: var(--text); text-align: left; cursor: pointer; }
+.frame.nf .vx-preset { width: 190px; }
+.frame.nf .vx-thumb { display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: radial-gradient(80% 90% at 50% 0%, #1d3252, #0a0f1a); border: 1px solid var(--o-line);
+  margin-bottom: 7px; transition: border-color .2s, transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s; }
+.frame.nf .vx-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.frame.nf .vx-thumb i { font-style: normal; font-size: 12px; font-weight: 600; color: var(--text-3); }
+.frame.nf :is(.vx-preset, .vx-sky):hover .vx-thumb { transform: translateY(-3px); border-color: #3b4e78; }
+.frame.nf :is(.vx-preset, .vx-sky).on .vx-thumb { border: 2px solid #e9eefb; box-shadow: 0 10px 26px -12px rgba(120, 160, 255, .6); }
+.frame.nf :is(.vx-preset, .vx-sky) b { font-size: 13.5px; font-weight: 650; }
+.frame.nf .vx-preset small { font-size: 12px; color: var(--text-3); }
+.frame.nf .vx-cols { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 28px; }
+.frame.nf .vx-skies { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px 12px; }
+.frame.nf .vx-import { margin-top: 14px; }
+.frame.nf .vx-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--o-line); }
+.frame.nf .vx-row > span { font-size: 13.5px; font-weight: 600; color: var(--text-2); }
+.frame.nf .vx-row .segmented { flex-wrap: wrap; justify-content: flex-end; }
+.frame.nf .vx-row .segmented button { height: 28px; padding: 0 11px; font-size: 12px; }
+.frame.nf .vx-profiles { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.frame.nf .vx-prof { display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 4px; border-radius: 14px; border: 1px solid var(--o-line); background: var(--o-surface); }
+.frame.nf .vx-prof.on { border-color: #e9eefb; }
+.frame.nf .vx-prof-main { display: grid; padding: 6px 10px; border: 0; background: none; color: var(--text); text-align: left; cursor: pointer; }
+.frame.nf .vx-prof-main b { font-size: 13.5px; }
+.frame.nf .vx-prof-main small { font-size: 12px; color: var(--text-3); }
+.frame.nf .vx-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.frame.nf .vx-limits { margin-bottom: 20px; padding: 14px 18px; border-radius: 16px; border: 1px solid var(--o-line); background: var(--o-surface); font-size: 13.5px; color: var(--text-2); }
+.frame.nf .vx-limits summary { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; color: var(--text); list-style: none; }
+.frame.nf .vx-limits ul { margin: 12px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+.frame.nf .vx-limits b { color: var(--text); }
+@media (max-width: 1100px) { .frame.nf .visuals .vx-stage, .frame.nf .vx-cols { grid-template-columns: 1fr; } }

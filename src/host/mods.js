@@ -1,6 +1,9 @@
+import { encodeDDS } from "../lib/dds";
 const SOUND = [".ogg", ".mp3"];
 const s = (f) => `content\\sounds\\${f}`;
 const t = (...p) => ["content", "textures", ...p].join("\\");
+export const SKY_FACES = ["bk", "dn", "ft", "lf", "rt", "up"];
+const sky = (f) => ["PlatformContent", "pc", "textures", "sky", `sky512_${f}.tex`].join("\\");
 export const KINDS = {
   cursor: { label: "Cursor", group: "Cursors", ext: [".png"], targets: [t("Cursors", "KeyboardMouse", "ArrowCursor.png"), t("Cursors", "KeyboardMouse", "ArrowFarCursor.png")],
     presets: { classic: { label: "Classic 2013 cursor", map: { [t("Cursors", "KeyboardMouse", "ArrowCursor.png")]: t("ArrowCursor.png"), [t("Cursors", "KeyboardMouse", "ArrowFarCursor.png")]: t("ArrowFarCursor.png") } } } },
@@ -16,6 +19,7 @@ export const KINDS = {
   explosion: { label: "Explosion sound", group: "Sounds", ext: SOUND, targets: [s("impact_explosion_03.mp3")] },
   splash: { label: "Water splash", group: "Sounds", ext: SOUND, targets: [s("impact_water.mp3")] },
   font: { label: "Font", group: "Text", ext: [".ttf", ".otf"], targets: [] },
+  sky: { label: "Sky", group: "Visuals", ext: [".tex"], targets: SKY_FACES.map(sky) },
 };
 const MIME = { ".png": "image/png", ".ogg": "audio/ogg", ".mp3": "audio/mpeg", ".ttf": "font/ttf", ".otf": "font/otf" };
 const ext = (p) => (/\.[a-z0-9]+$/i.exec(p)?.[0] || "").toLowerCase();
@@ -81,7 +85,7 @@ export function createMods(rust, playerDir) {
         label: v.label, group: v.group, ext: v.ext,
         available: k === "font" || (!!player && (await targets(k, player)).length > 0),
         presets: Object.fromEntries(Object.entries(v.presets || {}).map(([pk, pv]) => [pk, pv.label])),
-        current: f ? (f.preset ? { preset: f.preset, name: v.presets[f.preset].label } : { name: f.name }) : null,
+        current: f ? (f.preset ? { preset: f.preset, name: v.presets[f.preset].label } : { name: f.name, id: f.id }) : null,
       };
     }
     return { installed: !!player, version, upToDate: !!version && state.appliedVersion === version, kinds };
@@ -96,6 +100,14 @@ export function createMods(rust, playerDir) {
       if (f.preset) {
         for (const [rel, srcRel] of Object.entries(k.presets?.[f.preset]?.map || {})) {
           const tgt = join(player, rel), src = await original(player, join(player, srcRel));
+          if (!(await fs("exists", src))) continue;
+          await backup(player, tgt); await fs("copy", src, tgt);
+        }
+        continue;
+      }
+      if (f.dir) {
+        for (const tgt of await targets(kind, player)) {
+          const src = join(f.dir, base(tgt));
           if (!(await fs("exists", src))) continue;
           await backup(player, tgt); await fs("copy", src, tgt);
         }
@@ -167,8 +179,50 @@ export function createMods(rust, playerDir) {
       if (player) await restore(kind, player);
       const f = state.files[kind];
       if (f?.file) await fs("rm", f.file).catch(() => {});
+      if (f?.dir) for (const face of SKY_FACES) await fs("rm", join(f.dir, `sky512_${face}.tex`)).catch(() => {});
       delete state.files[kind]; await save();
       return { ok: true, status: await status() };
+    },
+    async skyOnline(item) {
+      await init();
+      if (!item?.id || !/^[a-z0-9-]+$/.test(item.id) || item.files?.length !== 6) return { ok: false, error: "That sky pack is incomplete" };
+      const dir = join(modsDir(), "sky");
+      for (const rel of item.files) {
+        const face = /sky512_(bk|dn|ft|lf|rt|up)\.tex$/.exec(rel)?.[1];
+        if (!face) return { ok: false, error: "That sky pack has an unknown file" };
+        await fs("download", "https://moonylauncher.xyz/" + rel, join(dir, `sky512_${face}.tex`));
+      }
+      state.files.sky = { name: item.name, id: item.id, dir }; await save();
+      return { ok: true, status: await apply() };
+    },
+    // Six images, matched to faces by their names (bk/back, dn/down, ft/front, lf/left, rt/right, up/top).
+    async skyImport() {
+      await init();
+      const { open } = await import("@tauri-apps/plugin-dialog");
+      const files = await open({ multiple: true, filters: [{ name: "Sky images", extensions: ["png", "jpg", "jpeg"] }] });
+      if (!files || !files.length) return { cancelled: true };
+      const ALIAS = { bk: /(^|[^a-z])(bk|back)([^a-z]|$)/i, dn: /(^|[^a-z])(dn|down|bottom)([^a-z]|$)/i, ft: /(^|[^a-z])(ft|front)([^a-z]|$)/i,
+        lf: /(^|[^a-z])(lf|left)([^a-z]|$)/i, rt: /(^|[^a-z])(rt|right)([^a-z]|$)/i, up: /(^|[^a-z])(up|top)([^a-z]|$)/i };
+      const pick = {};
+      for (const f of files) { const n = base(f).replace(/\.[^.]+$/, ""); for (const [face, re] of Object.entries(ALIAS)) if (!pick[face] && re.test(n)) { pick[face] = f; break; } }
+      const missing = SKY_FACES.filter((f) => !pick[f]);
+      if (missing.length) return { ok: false, error: `Choose 6 images named with bk, dn, ft, lf, rt and up. Missing: ${missing.join(", ")}` };
+      const dir = join(modsDir(), "sky"), N = 1024;
+      for (const face of SKY_FACES) {
+        const tmp = join(dir, `src-${face}${ext(pick[face])}`);
+        await fs("import", pick[face], tmp);
+        const img = new Image();
+        img.src = `data:image/${ext(pick[face]) === ".png" ? "png" : "jpeg"};base64,${await fs("read", tmp)}`;
+        await img.decode();
+        await fs("rm", tmp).catch(() => {});
+        const c = Object.assign(document.createElement("canvas"), { width: N, height: N }), g = c.getContext("2d");
+        g.imageSmoothingQuality = "high"; g.drawImage(img, 0, 0, N, N);
+        const bytes = encodeDDS(g.getImageData(0, 0, N, N).data, N, N);
+        let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        await fs("write", join(dir, `sky512_${face}.tex`), btoa(bin));
+      }
+      state.files.sky = { name: "Your sky", id: "custom", dir }; await save();
+      return { ok: true, status: await apply() };
     },
     async preview(kind) {
       await init();

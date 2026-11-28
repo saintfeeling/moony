@@ -35,7 +35,7 @@ function Mods() {
   if (!st) return null;
   if (!st.installed) return <Empty icon={Wand2} title="Roblox isn't installed" text="Install Roblox, then come back to mod it." />;
   const groups = {};
-  for (const [k, v] of Object.entries(st.kinds)) if (v.available) (groups[v.group] ||= []).push([k, v]);
+  for (const [k, v] of Object.entries(st.kinds)) if (v.available && v.group !== "Visuals") (groups[v.group] ||= []).push([k, v]); // skies live on the Visuals page
   const cur = st.kinds[sel];
 
   return (

@@ -319,6 +319,8 @@ if (window.__TAURI_INTERNALS__ && !window.orbit) {
       preset: (k, p) => mods.preset(k, p).catch((e) => ({ ok: false, error: e.message })),
       preview: (k) => mods.preview(k),
       online: (k, item) => mods.online(k, item).catch((e) => ({ ok: false, error: e.message })),
+      skyOnline: (item) => mods.skyOnline(item).catch((e) => ({ ok: false, error: e.message })),
+      skyImport: () => mods.skyImport().catch((e) => ({ ok: false, error: e.message })),
       apply: () => mods.apply().then((st) => ({ ok: true, status: st })).catch((e) => ({ ok: false, error: e.message })),
       onReapplied: on("mods:reapplied"),
     },

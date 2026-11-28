@@ -15,6 +15,7 @@ import { Boot } from "./components/Boot";
 
 const Discover = lazy(() => import("./pages/Discover"));
 const Favorites = lazy(() => import("./pages/Favorites"));
+const Visuals = lazy(() => import("./pages/Visuals"));
 const Charts = lazy(() => import("./pages/Charts"));
 const Servers = lazy(() => import("./pages/Servers"));
 const Friends = lazy(() => import("./pages/Friends"));
@@ -140,6 +141,7 @@ function Frame() {
         {page === "news" && <News />}
         {page === "avatar" && <AvatarPage />}
         {page === "tweaks" && <Tweaks />}
+        {page === "visuals" && <Visuals />}
         {page === "versions" && <Versions />}
         {page === "chat" && <Chat />}
         {page === "hud" && <Hud />}
