@@ -1,5 +1,16 @@
 export const CHANGELOG = [
   {
+    version: "4.3.0",
+    title: "Visuals and new game covers",
+    items: [
+      "Visuals: a new page under More with 7 Moony skies for Roblox, graphics presets like Cinematic and Midnight, and your own saved looks. You can also import your own sky.",
+      "Drag any row of games sideways to scroll it.",
+      "Game covers: every game is now a rounded cover that leans toward you, with its player count, rating and creator. Point at one and it stands up.",
+      "Play, Servers and Favorite are right on the cover. Hover to play or pick a server, click the heart to save it.",
+      "New buttons, fields, switches and tabs across the app, and the same rounded frame around every panel.",
+    ],
+  },
+  {
     version: "4.2.0",
     title: "A new home for Moony",
     items: [
@@ -117,8 +128,8 @@ export const CHANGELOG = [
   {
     version: "1.0.8",
     title: "See Moony in action",
-    video: "https://github.com/johwnsss1-arch/moony/releases/download/v1.0.8/moony-showcase.mp4",
-    poster: "https://github.com/johwnsss1-arch/moony/releases/download/v1.0.8/moony-showcase.jpg",
+    video: "https://github.com/saintfeeling/moony/releases/download/v1.0.8/moony-showcase.mp4",
+    poster: "https://github.com/saintfeeling/moony/releases/download/v1.0.8/moony-showcase.jpg",
     items: [
       "Major updates now come with a showcase video, right here.",
       "Fixed a small glitch in this What's New popup.",

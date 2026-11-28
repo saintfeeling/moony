@@ -22,7 +22,7 @@ $sha = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
 $size = (Get-Item $setup).Length
 [ordered]@{
   version = $ver
-  url = "https://github.com/johwnsss1-arch/moony/releases/download/v$ver/Moony-Setup-$ver.exe"
+  url = "https://github.com/saintfeeling/moony/releases/download/v$ver/Moony-Setup-$ver.exe"
   sha256 = $sha
   size = $size
   notes = $Notes

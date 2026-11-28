@@ -3,7 +3,7 @@ use sha2::{Digest, Sha256};
 use std::sync::Mutex;
 use tauri::Emitter;
 
-const FEED: &str = "https://github.com/johwnsss1-arch/moony/releases/latest/download/latest.json";
+const FEED: &str = "https://github.com/saintfeeling/moony/releases/latest/download/latest.json";
 static STATE: Mutex<Option<Value>> = Mutex::new(None);
 static FILE: Mutex<Option<std::path::PathBuf>> = Mutex::new(None);
 
@@ -35,7 +35,7 @@ pub async fn check(app: &tauri::AppHandle) -> Value {
         let ver = feed["version"].as_str().unwrap_or_default();
         if ver.is_empty() || !newer(ver, &app.package_info().version.to_string()) { return Ok(json!({ "status": "latest" })); }
         let url = feed["url"].as_str().unwrap_or_default();
-        if !url.starts_with("https://github.com/johwnsss1-arch/moony/releases/download/") { return Err("Unexpected download address".into()); }
+        if !url.starts_with("https://github.com/saintfeeling/moony/releases/download/") { return Err("Unexpected download address".into()); }
         set(app, json!({ "status": "downloading", "version": ver, "notes": feed["notes"] }));
         let bytes = c.get(url).send().await.map_err(|e| e.to_string())?.bytes().await.map_err(|e| e.to_string())?;
         let hash = format!("{:x}", Sha256::digest(&bytes));
