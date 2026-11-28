@@ -39,7 +39,7 @@ export default function Home() {
 }
 
 function Hero({ game, isRecent }) {
-  const { play, openGame, launchAs, friends, settings, playtime } = useApp();
+  const { play, openGame, launchAs, friends, settings, playtime, setPage } = useApp();
   const online = launchAs ? friends.data.filter((f) => f.presence?.type > 0).length : null;
   let week = 0;
   for (let i = 0; i < 7; i++) week += playtime.days?.[dayKey(new Date(Date.now() - i * 86400000))] || 0;
@@ -55,7 +55,9 @@ function Hero({ game, isRecent }) {
         <button className="btn secondary lg" disabled={!game} onClick={() => openGame(game)}><Server size={15} /> Pick a server</button>
       </div>
       <ul className="tw-stats">
-        <li><i className="tw-dot" /><b>{online ?? "–"}</b> {online == null ? "sign in for friends" : "friends online"}</li>
+        {online == null
+          ? <li><button className="tw-link" onClick={() => setPage("accounts")}>Sign in to see friends</button></li>
+          : <li><i className="tw-dot" /><b>{online}</b> friends online</li>}
         {game?.playing != null && <li><b>{compact(game.playing)}</b> playing {isRecent ? "it" : "now"}</li>}
         <li>Boost <b>{settings.boost ? "on" : "off"}</b></li>
       </ul>

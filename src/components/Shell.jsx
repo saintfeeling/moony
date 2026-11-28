@@ -254,7 +254,7 @@ export function RightPanel() {
         )}
       </section>
 
-      <section className="rp-section">
+      {(source.length > 0 || (launchAs && friends.status === "loading")) && <section className="rp-section">
         <div className="rp-head"><h3>{launchAs ? "Friends online" : "Players online"} <span className="count">{online.length}</span></h3><button className="link" onClick={() => setPage("friends")}>View all</button></div>
         {launchAs && friends.status === "loading" ? (
           <p className="rp-note">Loading friends…</p>
@@ -269,14 +269,14 @@ export function RightPanel() {
             {launchAs && t.presence.type === 2 && <button className="rp-play show" aria-label={`Join ${t.displayName}`} title="Join" onClick={(e) => { e.stopPropagation(); joinFriend(t); }}><Play size={12} fill="currentColor" /></button>}
           </div>
         ))}
-      </section>
+      </section>}
 
-      <section className="rp-section">
+      {recent.length > 0 && <section className="rp-section">
         <div className="rp-head"><h3>Recent servers</h3><button className="link" onClick={() => setPage("servers")}>View all</button></div>
         <RecentServers limit={2} compact />
-      </section>
+      </section>}
 
-      <section className="rp-section">
+      {recent.length > 0 && <section className="rp-section">
         <div className="rp-head"><h3>Recently played</h3></div>
         {recent.length === 0 ? <p className="rp-note">Games you launch from Moony show up here.</p> : recent.slice(0, 5).map((g) => (
           <div className="rp-game" key={g.universeId} onClick={() => openGame(g)}>
@@ -285,7 +285,7 @@ export function RightPanel() {
             <button className="rp-play" aria-label={`Play ${g.name}`} onClick={(e) => { e.stopPropagation(); play(g); }}><Play size={12} fill="currentColor" /></button>
           </div>
         ))}
-      </section>
+      </section>}
       <PromoFrame />
     </aside>
   );
