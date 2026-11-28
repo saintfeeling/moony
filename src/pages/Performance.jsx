@@ -64,9 +64,9 @@ export default function Performance() {
       </div>
 
       <div className="perf-tiles">
-        <div className="perf-tile"><Signal size={15} /><small>Ping now</small><b className={pingClass(last?.[1] > 0 ? last[1] : null)}>{last?.[1] > 0 ? `${last[1]} ms` : "—"}</b></div>
-        <div className="perf-tile"><Cpu size={15} /><small>CPU</small><b>{last?.[2] != null ? `${last[2]}%` : "—"}</b></div>
-        <div className="perf-tile"><MemoryStick size={15} /><small>RAM</small><b>{last?.[3] != null ? `${last[3]}%` : "—"}</b></div>
+        <div className="perf-tile"><Signal size={15} /><small>Ping now</small><b className={pingClass(last?.[1] > 0 ? last[1] : null)}>{last?.[1] > 0 ? `${last[1]} ms` : "—"}</b>{!(last?.[1] > 0) && <small>Shows while you play</small>}</div>
+        <div className="perf-tile"><Cpu size={15} /><small>CPU</small><b>{last?.[2] != null ? `${last[2]}%` : "—"}</b>{last?.[2] == null && <small>Shows while you play</small>}</div>
+        <div className="perf-tile"><MemoryStick size={15} /><small>RAM</small><b>{last?.[3] != null ? `${last[3]}%` : "—"}</b>{last?.[3] == null && <small>Shows while you play</small>}</div>
         <div className="perf-tile"><Gauge size={15} /><small>Boost effect</small><b>{compare ? `${compare.off - compare.on >= 0 ? "−" : "+"}${Math.abs(compare.off - compare.on)} ms` : "—"}</b><small>{compare ? `avg ping ${compare.on} vs ${compare.off} ms` : "Play with and without Boost"}</small></div>
       </div>
 

@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 
 /** Click-and-drag a horizontal row with the mouse to scroll it. A real drag swallows the click that follows, so it doesn't open a game by accident. */
-export function useDragScroll(ref) {
+/** Pass `dep` when the row only appears later (e.g. after loading), so the drag attaches once it exists. */
+export function useDragScroll(ref, dep) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -26,5 +27,5 @@ export function useDragScroll(ref) {
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
     return () => { el.removeEventListener("pointerdown", onDown); window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerup", onUp); };
-  }, [ref]);
+  }, [ref, dep]);
 }

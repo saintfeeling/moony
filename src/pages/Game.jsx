@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Award, BadgeCheck, CalendarClock, ChevronLeft, ChevronRight, ExternalLink, Eye, Heart, Lock, LogIn, Play, RotateCcw, Star, ThumbsUp, UserRound, Users, X } from "lucide-react";
 import { useApp, useAsync } from "../lib/store";
 import { api, isDesktop } from "../lib/bridge";
 import { ago, cleanName, compact } from "../lib/format";
 import { ServerList } from "../components/ServerList";
+import { useDragScroll } from "../components/useDragScroll";
 import { GamePlaytime } from "../components/Playtime";
 import { RichStats } from "../components/Stats";
 import { Avatar, Empty, ErrorState, Img, Skeleton } from "../components/ui";
@@ -65,13 +66,15 @@ export default function Game({ seed }) {
 function Overview({ g, st, media }) {
   const [more, setMore] = useState(false);
   const [view, setView] = useState(null);
+  const shotsRef = useRef(null);
+  useDragScroll(shotsRef, media.status);
   const shots = media.data || [];
   const desc = g.description || "";
   return (
     <>
       {media.status === "loading" ? <div className="shots"><Skeleton h={150} r={12} /><Skeleton h={150} r={12} /><Skeleton h={150} r={12} /></div>
         : shots.length > 0 && (
-          <div className="shots">
+          <div className="shots" ref={shotsRef}>
             {shots.map((s, i) => <button key={s} className="shot" onClick={() => setView(i)}><Img src={s} /></button>)}
           </div>
         )}
