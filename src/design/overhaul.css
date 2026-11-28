@@ -154,3 +154,35 @@
 .frame.nf .vx-limits ul { margin: 12px 0 0; padding-left: 18px; display: grid; gap: 6px; }
 .frame.nf .vx-limits b { color: var(--text); }
 @media (max-width: 1100px) { .frame.nf .visuals .vx-stage, .frame.nf .vx-cols { grid-template-columns: 1fr; } }
+
+/* ---------- polish pass ---------- */
+/* frames: a lit top edge that fades down, instead of one flat outline */
+.frame.nf :is(.settings-group, .rp-section, .kpi, .perf-tile, .me-card, .news-card, .item-card, .panel, .pt-card, .eng-modal, .modal, .vx-side, .empty-state) {
+  border: 1px solid transparent !important;
+  background: linear-gradient(180deg, var(--o-surface-2), var(--o-surface)) padding-box, linear-gradient(180deg, #34425f, #1b2232 60%, #161c29) border-box !important;
+}
+
+/* side panel sections had no inner spacing, so their titles sat on the frame edge */
+.frame.nf .rp-section { padding: 12px 14px !important; }
+.frame.nf .rp-head { margin-bottom: 8px; }
+.frame.nf .rp-head h3 { font-size: 12.5px; font-weight: 650; color: var(--text-2); }
+
+/* More menu: one column per group, so Tools doesn't leave an empty block */
+.frame.nf .dock-more { grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(920px, 94vw); }
+
+/* game screenshots: drag to scroll, no bright scrollbar */
+.frame.nf .shots { scrollbar-width: none; cursor: grab; }
+.frame.nf .shots::-webkit-scrollbar { display: none; }
+.frame.nf .shots.dragging { cursor: grabbing; user-select: none; }
+.frame.nf .shots.dragging * { pointer-events: none; }
+.frame.nf .shots img { -webkit-user-drag: none; }
+
+/* cover cards: creator on the left, rating pinned right */
+.frame.nf .gcard-meta { justify-content: space-between; }
+.frame.nf .gcard-meta .gcard-by { flex: 1; }
+
+/* performance tiles: the hint sits under the dash */
+.frame.nf .perf-tile small:last-child { grid-column: 1 / -1; font-size: 12px; color: var(--text-3); }
+
+/* the Discord card already sits inside the Community frame: no second border */
+.frame.nf .rp-community { border: 0 !important; box-shadow: none !important; border-radius: 12px !important; }

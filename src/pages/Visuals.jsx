@@ -110,7 +110,8 @@ export default function Visuals() {
             <button className="btn primary lg" disabled={!desktop || busy || !dirty} onClick={() => apply(draft)}><Check size={16} /> {busy ? "Applying…" : dirty ? "Apply" : "Applied"}</button>
             <button className="btn secondary" disabled={!desktop || busy || !saved.applied} onClick={turnOff}><Power size={14} /> Turn off</button>
           </div>
-          {!desktop && <p className="vx-note">Visuals change files in your Roblox install, so they work in the desktop app.</p>}
+          {!desktop ? <p className="vx-note">Visuals change files in your Roblox install, so they work in the desktop app.</p>
+            : <p className="vx-note">Shows when you start a game from Moony. Bloxstrap, Fishstrap and the Roblox website use their own copy of Roblox, so they won't show it.</p>}
         </aside>
       </section>
 
