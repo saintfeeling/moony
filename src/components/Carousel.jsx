@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { GameTile, GameTileSkeleton } from "./GameCard";
+import { useDragScroll } from "./useDragScroll";
 
 export function Carousel({ title, icon: Icon, games, loading, action }) {
   const track = useRef(null);
+  useDragScroll(track);
   const [edge, setEdge] = useState({ start: true, end: false });
 
   const update = useCallback(() => {

@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useDragScroll } from "./useDragScroll";
 
 export function Scroller({ children, className = "" }) {
   const ref = useRef(null);
+  useDragScroll(ref);
   const [edge, setEdge] = useState({ start: true, end: true });
   const update = useCallback(() => {
     const el = ref.current;

@@ -92,3 +92,9 @@
 /* empty pages: a compact centred card instead of a page-tall box */
 .frame.nf .empty-state { max-width: 520px; min-height: 0 !important; margin: 32px auto !important; padding: 36px 28px !important; flex: none !important; align-self: center;
   border: 1px solid var(--o-line) !important; border-radius: 22px !important; background: linear-gradient(180deg, var(--o-surface-2), var(--o-surface)) !important; box-shadow: var(--o-sheen); }
+
+/* rows you can drag sideways */
+.frame.nf :is(.track, .scroller-track) { cursor: grab; }
+.frame.nf :is(.track, .scroller-track).dragging { cursor: grabbing; scroll-behavior: auto; user-select: none; }
+.frame.nf :is(.track, .scroller-track).dragging * { pointer-events: none; }
+.frame.nf :is(.track, .scroller-track) img { -webkit-user-drag: none; }
