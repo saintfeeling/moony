@@ -107,11 +107,18 @@ export function AppProvider({ children }) {
   useEffect(() => { if (!settings.discordV1) setSettings((p) => ({ ...p, discordV1: true, discordEnabled: true, discordClientId: "1133419230113566730" })); }, [settings.discordV1, setSettings]);
   const updateSettings = useCallback((patch) => setSettings((p) => ({ ...p, ...patch })), [setSettings]);
 
+  // toast(text, kind, { action, progress }). A progress toast stays until done() and returns { set(pct, text), done(text, kind) }.
   const toast = useCallback((text, kind = "info", opts = {}) => {
     const id = ++toastId.current;
     const dismiss = () => setToasts((t) => t.filter((x) => x.id !== id));
-    setToasts((t) => [...t, { id, text, kind, action: opts.action ? { label: opts.action.label, run: () => { opts.action.run(); dismiss(); } } : null }]);
-    setTimeout(dismiss, opts.action ? 6000 : 3600);
+    const patch = (p) => setToasts((t) => t.map((x) => (x.id === id ? { ...x, ...p } : x)));
+    const ms = opts.action ? 6000 : 3600;
+    setToasts((t) => [...t, { id, text, kind, ms: opts.progress ? null : ms, pct: opts.progress ? 0 : null, action: opts.action ? { label: opts.action.label, run: () => { opts.action.run(); dismiss(); } } : null }]);
+    if (!opts.progress) { setTimeout(dismiss, ms); return null; }
+    return {
+      set: (pct, t) => patch({ pct: Math.max(0, Math.min(100, pct)), ...(t ? { text: t } : {}) }),
+      done: (t, k = "success") => { patch({ text: t ?? text, kind: k, pct: null, ms: 3600 }); setTimeout(dismiss, 3600); },
+    };
   }, []);
 
   const loadSorts = useCallback(() => {

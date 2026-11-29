@@ -327,6 +327,7 @@ export function Toasts() {
           {t.kind === "error" ? <AlertCircle size={16} /> : t.kind === "success" ? <CheckCircle2 size={16} /> : <Info size={16} />}
           <span>{t.text}</span>
           {t.action && <button className="toast-action" onClick={t.action.run}>{t.action.label}</button>}
+          {t.pct != null ? <i className="toast-bar" style={{ transform: `scaleX(${t.pct / 100})` }} /> : t.ms ? <i key={t.kind + t.text} className="toast-bar timer" style={{ animationDuration: t.ms + "ms" }} /> : null}
         </div>
       ))}
     </div>

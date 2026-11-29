@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Download, FolderOpen, Layers, Pin, PinOff, RefreshCw, Trash2 } from "lucide-react";
 import { useApp } from "../lib/store";
 import { Empty } from "../components/ui";
+import { ago } from "../lib/format";
 
 const api = window.orbit?.versions;
 const GUID = /^version-[0-9a-f]{16}$/i;
@@ -14,15 +15,23 @@ export default function Versions() {
   const [chan, setChan] = useState("");
   const [prog, setProg] = useState({});
   const load = useCallback(() => api?.info().then((i) => { setInfo(i); setChan(i.channel); }), []);
-  useEffect(() => { load(); return api?.onProgress((p) => setProg((o) => ({ ...o, [p.guid]: p }))); }, [load]);
+  const live = useRef({}); // guid -> progress toast for downloads started here
+  useEffect(() => { load(); return api?.onProgress((p) => {
+    setProg((o) => ({ ...o, [p.guid]: p }));
+    const t = live.current[p.guid];
+    if (t && p.total) t.set((p.done / p.total) * 100, `Downloading ${p.guid} · ${mb(p.done)} / ${mb(p.total)} MB`);
+  }); }, [load]);
   if (!api) return <div className="page"><div className="page-head"><h1>Versions</h1><p>Choose which Roblox build Moony launches, or download any version by its hash.</p></div><Empty icon={Layers} title="Desktop app only" text="Versions are managed by the desktop app." /></div>;
 
   const download = async (g) => {
     const guid = g.trim();
     if (!GUID.test(guid)) return toast("Paste a version hash like version-1a2b3c4d5e6f7a8b", "error");
+    const t = toast(`Downloading ${guid}`, "info", { progress: true });
+    live.current[guid] = t;
     const r = await api.install(guid);
-    if (!r.ok) return toast(r.error, "error");
-    toast(`${guid} downloaded`, "success"); setHash(""); load();
+    delete live.current[guid];
+    if (!r.ok) return t.done(r.error, "error");
+    t.done(`${guid} downloaded`); setHash(""); load();
   };
   const pin = async (guid) => { const r = await api.pin(guid); if (!r.ok) return toast(r.error, "error"); toast(guid ? `Moony will launch ${guid}` : "Moony will launch the latest Roblox", "success"); load(); };
   const setChannel = async () => { const r = await api.channel(chan || "production"); if (!r.ok) return toast(r.error, "error"); toast(`Channel set to ${r.prefs.channel}`, "success"); load(); };
@@ -59,25 +68,32 @@ export default function Versions() {
         ))}
 
         <h3 className="list-title">On this PC</h3>
-        <div className="ver-list">
+        <div className="ver-cards">
           {info.installed.length === 0 && <p className="muted-text">Nothing yet. Moony downloads Roblox the first time you play.</p>}
-          {info.installed.map((v) => (
-            <div key={v.guid} className={"ver-row" + (v.guid === active ? " on" : "")}>
-              <div className="ver-main">
-                <b className="mono">{v.guid}</b>
-                <small>
-                  {v.version && v.version !== v.guid ? v.version : v.complete ? "Custom download" : "Incomplete"}
-                  {v.guid === info.latest?.guid && " · latest"}
-                  {v.guid === info.pinned && " · pinned"}
-                </small>
-              </div>
-              {v.guid === active && <span className="tag on">In use</span>}
-              {v.complete && v.guid !== info.pinned && <button className="btn sm secondary" onClick={() => pin(v.guid)}><Pin size={13} /> Pin</button>}
-              {v.guid === info.pinned && <button className="btn sm secondary" onClick={() => pin(null)}><PinOff size={13} /> Unpin</button>}
-              <button className="btn sm ghost icon-only" title="Open folder" onClick={() => api.open(v.guid)}><FolderOpen size={14} /></button>
-              <button className="btn sm ghost icon-only" title="Delete" onClick={() => remove(v.guid)}><Trash2 size={14} /></button>
-            </div>
-          ))}
+          {info.installed.map((v) => {
+            const inUse = v.guid === active;
+            return (
+              <article key={v.guid} className={"ver-card" + (inUse ? " on" : "") + (v.complete ? "" : " partial")}>
+                <div className="ver-card-top">
+                  <b>{v.version && v.version !== v.guid ? v.version : v.complete ? "Custom download" : "Incomplete"}</b>
+                  <div className="ver-tags">
+                    {inUse && <span className="tag on">In use</span>}
+                    {v.guid === info.latest?.guid && <span className="tag">Latest</span>}
+                    {v.guid === info.pinned && <span className="tag pin">Pinned</span>}
+                  </div>
+                </div>
+                <code className="ver-guid">{v.guid}</code>
+                <small className="ver-date">{v.at ? `Downloaded ${ago(v.at)}` : v.complete ? "Downloaded" : "Download didn't finish"}</small>
+                <div className="ver-card-actions">
+                  {v.complete && v.guid !== info.pinned && <button className="btn sm secondary" onClick={() => pin(v.guid)}><Pin size={13} /> Pin</button>}
+                  {v.guid === info.pinned && <button className="btn sm secondary" onClick={() => pin(null)}><PinOff size={13} /> Unpin</button>}
+                  <span className="grow" />
+                  <button className="btn sm ghost icon-only" title="Open folder" aria-label="Open folder" onClick={() => api.open(v.guid)}><FolderOpen size={14} /></button>
+                  <button className="btn sm ghost icon-only" title="Delete" aria-label={`Delete ${v.guid}`} disabled={inUse} onClick={() => remove(v.guid)}><Trash2 size={14} /></button>
+                </div>
+              </article>
+            );
+          })}
         </div>
 
         <h3 className="list-title">Channel</h3>

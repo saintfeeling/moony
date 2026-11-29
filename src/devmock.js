@@ -25,5 +25,20 @@ if (import.meta.env.DEV && typeof window !== "undefined" && !window.orbit && loc
     fflags: { get: () => Promise.resolve({ flags, installed: true, version: "version-2c6fd5e09aaf4cfa", upToDate: true }), set: (f) => { flags = f; return Promise.resolve({ flags, installed: true, upToDate: true }); }, presets: () => Promise.resolve({ ...presets, online: false }) },
     hud: { status: () => Promise.resolve({ showing: false, roblox: false, size: { width: 1920, height: 1080 } }), onStatus: () => () => {} },
     media: { get: () => Promise.resolve(null), onChange: () => () => {} },
+    versions: (() => {
+      const subs = new Set();
+      const installed = [
+        { guid: "version-2c6fd5e09aaf4cfa", version: "0.701.0.7010812", complete: true, at: Date.now() - 2 * 864e5 },
+        { guid: "version-9b1d3f2a77c04e11", version: "0.699.0.6990634", complete: true, at: Date.now() - 16 * 864e5 },
+        { guid: "version-44aa0e6c1b2d9f30", version: null, complete: false, at: 0 },
+      ];
+      const info = () => ({ channel: "production", pinned: null, latest: { guid: installed[0].guid, version: installed[0].version }, installed });
+      return {
+        info: () => Promise.resolve(info()), pin: () => Promise.resolve({ ok: true }), channel: (c) => Promise.resolve({ ok: true, prefs: { channel: c } }),
+        remove: () => Promise.resolve({ ok: true }), open: () => Promise.resolve(),
+        onProgress: (fn) => { subs.add(fn); return () => subs.delete(fn); },
+        install: (guid) => new Promise((done) => { let d = 0; const total = 90e6; const tick = setInterval(() => { d = Math.min(total, d + 9e6); subs.forEach((fn) => fn({ guid, phase: "Downloading", done: d, total, speed: 18e6 })); if (d >= total) { clearInterval(tick); subs.forEach((fn) => fn({ guid, phase: "done" })); installed.unshift({ guid, version: "0.700.0.7000001", complete: true, at: Date.now() }); done({ ok: true }); } }, 300); }),
+      };
+    })(),
   };
 }
