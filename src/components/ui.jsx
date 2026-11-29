@@ -110,10 +110,28 @@ export function Modal({ open, onClose, children, width = 760, label }) {
   );
 }
 
+// A small orbit scene around the empty-state icon. The seed (the title) arranges it, so each page looks a little different.
+function EmptyScene({ seed = "", children }) {
+  let h = 0; for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const r = (n) => ((h >>> n) % 360);
+  const dot = (ring, ang, size, cls) => { const a = (ang * Math.PI) / 180; return <circle className={cls} cx={80 + ring * Math.cos(a)} cy={50 + ring * 0.42 * Math.sin(a)} r={size} />; };
+  return (
+    <div className="empty-scene" aria-hidden="true">
+      <svg viewBox="0 0 160 100">
+        <ellipse className="es-ring" cx="80" cy="50" rx="44" ry="18.5" />
+        <ellipse className="es-ring faint" cx="80" cy="50" rx="70" ry="29.4" />
+        <g className="es-spin">{dot(44, r(0), 3.2, "es-dot a")}{dot(70, r(5), 2.4, "es-dot b")}{dot(70, r(11) + 140, 1.6, "es-dot c")}</g>
+        {[r(3), r(7), r(13), r(17)].map((v, i) => <circle key={i} className="es-star" cx={8 + (v * 0.4)} cy={6 + ((v * 7) % 88)} r={i % 2 ? 0.8 : 1.1} />)}
+      </svg>
+      <div className="empty-icon">{children}</div>
+    </div>
+  );
+}
+
 export function Empty({ icon: Icon, title, text, action }) {
   return (
     <div className="empty-state">
-      {Icon && <div className="empty-icon"><Icon size={22} /></div>}
+      {Icon && <EmptyScene seed={title}><Icon size={22} /></EmptyScene>}
       <h3>{title}</h3>
       {text && <p>{text}</p>}
       {action}

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { BadgeCheck, Info, LogIn, Plus, RefreshCw, Search, UserMinus, Users, X } from "lucide-react";
 import { useApp, useAsync } from "../lib/store";
 import { api, auth } from "../lib/bridge";
-import { Avatar, Empty, ErrorState, Segmented, Skeleton } from "../components/ui";
+import { Avatar, Empty, ErrorState, Img, Segmented, Skeleton } from "../components/ui";
 
 const byStatus = (a, b) => (b.presence?.type ?? 0) - (a.presence?.type ?? 0) || a.displayName.localeCompare(b.displayName);
 
@@ -59,6 +59,7 @@ function FriendsList() {
   const offline = list.filter((f) => !(f.presence?.type > 0));
   return (
     <>
+      {!q && <PlayingNow people={online.filter((f) => f.presence?.type === 2)} onJoin={joinFriend} />}
       <label className="search-field">
         <Search size={16} />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter friends" />
@@ -163,5 +164,32 @@ function PeopleList({ title, people, onJoin, onUnfollow }) {
         })}
       </div>
     </section>
+  );
+}
+
+/** Friends in a game right now, as big cards with the game's cover and a Join button. */
+function PlayingNow({ people, onJoin }) {
+  if (!people.length) return null;
+  return (
+    <section className="fr-now">
+      <h3 className="list-title">Playing now <span className="count">{people.length}</span></h3>
+      <div className="fr-now-row">{people.map((p) => <NowCard key={p.id} p={p} onJoin={onJoin} />)}</div>
+    </section>
+  );
+}
+
+function NowCard({ p, onJoin }) {
+  const { openProfile } = useApp();
+  const uid = p.presence?.universeId;
+  const game = useAsync(() => (uid ? api("gameDetails", uid) : null), [uid]);
+  return (
+    <div className="fr-now-card" onClick={() => openProfile(p)}>
+      <div className="fr-now-art">{game.data?.icon && <Img src={game.data.icon} />}</div>
+      <div className="fr-now-body">
+        <Avatar src={p.avatar} size={36} alt={p.name} status={2} />
+        <div className="grow"><b className="ellipsis">{p.displayName}</b><small className="ellipsis">{p.presence?.lastLocation || game.data?.name || "In a game"}</small></div>
+        <button className="btn primary sm" onClick={(e) => { e.stopPropagation(); onJoin(p); }}><LogIn size={13} /> Join</button>
+      </div>
+    </div>
   );
 }

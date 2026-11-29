@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Award, BadgeCheck, CalendarClock, ChevronLeft, ChevronRight, ExternalLink, Eye, Heart, Lock, LogIn, Play, RotateCcw, Star, ThumbsUp, UserRound, Users, X } from "lucide-react";
+import { ArrowLeft, Award, BadgeCheck, CalendarClock, ChevronLeft, ChevronRight, ExternalLink, Eye, Heart, Lock, LogIn, Play, RotateCcw, Server, Star, ThumbsUp, UserRound, Users, X } from "lucide-react";
 import { useApp, useAsync } from "../lib/store";
 import { api, isDesktop } from "../lib/bridge";
 import { ago, cleanName, compact } from "../lib/format";
@@ -23,6 +23,7 @@ export default function Game({ seed }) {
 
   return (
     <div className="game-page">
+      <Img src={(media.data && media.data[0]) || g.banner || g.icon} className="gp-ambient" />
       <div className="gp-hero">
         <Img src={(media.data && media.data[0]) || g.banner || g.icon} className="gp-hero-art" />
         <div className="gp-hero-shade" />
@@ -39,6 +40,7 @@ export default function Game({ seed }) {
           </div>
           <div className="gp-actions">
             <button className={"btn glass lg icon-only" + (fav ? " fav-on" : "")} onClick={() => toggleFavorite(g)} aria-label="Favorite"><Heart size={17} fill={fav ? "currentColor" : "none"} /></button>
+            <button className="btn glass lg" onClick={() => setTab("servers")}><Server size={15} /> Servers</button>
             <button className="btn primary lg" onClick={() => play(g)}><Play size={16} fill="currentColor" /> Play</button>
           </div>
         </div>

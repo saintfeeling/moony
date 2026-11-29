@@ -1,7 +1,7 @@
 import { DiscordIcon } from "./DiscordIcon";
 import { api } from "../lib/bridge";
 import { DISCORD_URL } from "../lib/links";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SlidersHorizontal, CloudMoon, MessageSquareHeart, LayoutDashboard, MessageSquare, Newspaper, Shirt, Wand2, ArrowLeft, LibraryBig, ShoppingBag, ChartNoAxesColumn, Server, CheckCircle2, ChevronDown, Compass, Heart, Home, Info, Minus, PanelRight, Play, Search, Settings, Square, Copy, UserPlus, Users, UsersRound, X, AlertCircle, Layers, Gauge, PartyPopper, Sparkles, PanelLeft } from "lucide-react";
 import { useApp } from "../lib/store";
 import { win } from "../lib/bridge";
@@ -196,6 +196,15 @@ export function Dock() {
   const main = DOCK_MAIN.map((id) => NAV.find((n) => n.id === id));
   const rest = NAV.filter((n) => !DOCK_MAIN.includes(n.id) && n.id !== "settings");
   const inMore = rest.some((n) => n.id === page);
+  // A highlight that slides to the active dock button instead of jumping.
+  const inRef = useRef(null);
+  const [pill, setPill] = useState(null);
+  useLayoutEffect(() => {
+    const measure = () => { const b = inRef.current?.querySelector(".dock-btn.on"); setPill(b ? { x: b.offsetLeft, w: b.offsetWidth } : null); };
+    measure();
+    const ro = new ResizeObserver(measure); if (inRef.current) ro.observe(inRef.current);
+    return () => ro.disconnect();
+  }, [page, inMore]);
   return (
     <nav className="dock" aria-label="Main" ref={ref}>
       <div className={"dock-more" + (more ? " open" : "")} role="menu" aria-hidden={!more}>
@@ -214,19 +223,20 @@ export function Dock() {
           ) : null;
         })}
       </div>
-      <div className="dock-in">
+      <div className="dock-in" ref={inRef}>
+        {pill && <i className="dock-pill" aria-hidden style={{ transform: `translateX(${pill.x}px)`, width: pill.w }} />}
         <SideNowPlaying />
         {main.map((n) => (
-          <button key={n.id} className={"dock-btn" + (page === n.id ? " on" : "")} onClick={() => go(n.id)} aria-current={page === n.id ? "page" : undefined}>
+          <button key={n.id} data-tip={n.label} className={"dock-btn" + (page === n.id ? " on" : "")} onClick={() => go(n.id)} aria-current={page === n.id ? "page" : undefined}>
             <n.icon size={17} strokeWidth={page === n.id ? 2.1 : 1.75} /><span>{n.label}</span>
           </button>
         ))}
-        <button className={"dock-btn" + (inMore ? " on" : "")} onClick={() => setMore((m) => !m)} aria-haspopup="menu" aria-expanded={more}>
+        <button data-tip="More" className={"dock-btn" + (inMore ? " on" : "")} onClick={() => setMore((m) => !m)} aria-haspopup="menu" aria-expanded={more}>
           <LayoutDashboard size={17} /><span>{inMore ? NAV.find((n) => n.id === page).label : "More"}</span>{newsDot && <i className="nav-dot" aria-hidden />}
         </button>
         <span className="dock-sep" aria-hidden />
         <AccountMenu collapsed />
-        <button className={"dock-btn icon" + (page === "settings" ? " on" : "")} onClick={() => go("settings")} aria-label="Settings" title="Settings (Ctrl+,)"><Settings size={17} /></button>
+        <button data-tip="Settings" className={"dock-btn icon" + (page === "settings" ? " on" : "")} onClick={() => go("settings")} aria-label="Settings" title="Settings (Ctrl+,)"><Settings size={17} /></button>
       </div>
     </nav>
   );
