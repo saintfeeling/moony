@@ -83,7 +83,7 @@ export function Odo({ value }) {
   return (
     <span className="odo" aria-label={text}>
       {[...text].map((ch, i) => /\d/.test(ch)
-        ? <span className="odo-d" key={text.length - i} aria-hidden><span style={{ transform: `translateY(-${Number(ch) * 10}%)` }}>{"0123456789".split("").map((n) => <i key={n}>{n}</i>)}</span></span>
+        ? <span className="odo-d" key={text.length - i} aria-hidden><span style={{ transform: `translateY(-${Number(ch) * 10}%)` }}>{"0123456789".split("").map((n) => <span key={n}>{n}</span>)}</span></span>
         : <span key={"c" + (text.length - i)} aria-hidden>{ch}</span>)}
     </span>
   );

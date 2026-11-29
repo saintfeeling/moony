@@ -71,7 +71,8 @@ export function useMaximized() {
 }
 
 export function TitleBar({ onSearch }) {
-  const { settings, updateSettings, setPage, back, canGoBack, robux, toast, page, nowPlaying, friends, launchAs } = useApp();
+  const { settings, updateSettings, setPage, back, canGoBack, robux, toast, page, nowPlaying, friends, launchAs, prevRoute } = useApp();
+  const prevLabel = prevRoute ? (NAV.find((n) => n.id === prevRoute.page)?.label || (prevRoute.page === "game" ? prevRoute.param?.name : prevRoute.page === "profile" ? "Profile" : null)) : null;
   const max = useMaximized();
   const here = NAV.find((n) => n.id === page);
   const crumb = here ? here.label : page === "game" ? "Game" : page === "profile" ? "Profile" : "";
@@ -81,7 +82,7 @@ export function TitleBar({ onSearch }) {
     <header className="titlebar" data-tauri-drag-region onDoubleClick={(e) => e.target === e.currentTarget && win?.toggleMaximize()}>
       <div className="tb-left" data-tauri-drag-region>
         <button className="tb-logo" onClick={() => setPage("home")} aria-label="Moony home"><Logo size={20} /><span>moony</span></button>
-        <button className="tb-icon" onClick={back} disabled={!canGoBack} aria-label="Back" title="Back (Alt+Left)"><ArrowLeft size={16} /></button>
+        <button className="tb-icon tb-back" onClick={back} disabled={!canGoBack} aria-label={prevLabel ? `Back to ${prevLabel}` : "Back"} data-peek={prevLabel ? `Back to ${cleanName(prevLabel)}` : undefined}><ArrowLeft size={16} /></button>
         {crumb && <span className="tb-crumb" key={page} data-tauri-drag-region>{CrumbIcon && <i className="tb-crumb-ic"><CrumbIcon size={13} /></i>}<b>{crumb}</b></span>}
       </div>
       <button className="tb-search" onClick={onSearch}>

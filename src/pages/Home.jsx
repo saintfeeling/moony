@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { History, Play, Rocket, Server, Sparkles, TrendingUp, Users } from "lucide-react";
 import { useApp } from "../lib/store";
-import { cleanName, compact, duration } from "../lib/format";
+import { cleanName, compact, duration, ago } from "../lib/format";
 import { dayKey } from "../lib/stats";
 import { Carousel } from "../components/Carousel";
 import { GameCard, GameCardSkeleton } from "../components/GameCard";
@@ -46,15 +46,20 @@ function HeroArt({ art }) {
   return <div className="tw-hero-art" aria-hidden>{art.map((src, k) => <img key={src} src={src} alt="" className={k === i % art.length ? "on" : ""} />)}</div>;
 }
 
+const TAGLINES = [<>Roblox, <b>launched your way.</b></>, <>Every game, <b>one click away.</b></>, <>Your Roblox, <b>a little faster.</b></>, <>Pick a game. <b>We'll handle the rest.</b></>];
+const greeting = (h) => (h < 5 ? "Late session?" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : h < 22 ? "Good evening" : "Late session?");
+
 function Hero({ game, isRecent, art = [] }) {
   const { play, openGame, launchAs, friends, settings, playtime, setPage } = useApp();
   const online = launchAs ? friends.data.filter((f) => f.presence?.type > 0).length : null;
+  const mineSecs = game ? playtime.games?.[game.universeId]?.seconds || 0 : 0;
   let week = 0;
   for (let i = 0; i < 7; i++) week += playtime.days?.[dayKey(new Date(Date.now() - i * 86400000))] || 0;
   return (
     <header className="tw-hero">
       <HeroArt art={art} />
-      <h1>Roblox, <b>launched your way.</b></h1>
+      <span className="tw-greet">{greeting(new Date().getHours())}{launchAs ? `, ${launchAs.displayName}` : ""}</span>
+      <h1>{TAGLINES[Math.floor(Date.now() / 864e5) % TAGLINES.length]}</h1>
       <p>
         {game ? <>{isRecent ? "Pick up " : "Try "}<b>{cleanName(game.name)}</b>{isRecent ? " where you left off" : ", the most played game right now"}</> : "Loading games…"}
         {week > 0 && <>, after <b>{duration(week)}</b> of play this week</>}.
@@ -68,6 +73,7 @@ function Hero({ game, isRecent, art = [] }) {
           ? <li><button className="tw-link" onClick={() => setPage("accounts")}>Sign in to see friends</button></li>
           : <li><i className="tw-dot" /><b><Odo value={online} /></b> friends online</li>}
         {game?.playing != null && <li><b><Odo value={compact(game.playing)} /></b> playing {isRecent ? "it" : "now"}</li>}
+        {isRecent && game && (game.playedAt || mineSecs) ? <li>{game.playedAt ? <>Played <b>{ago(game.playedAt)}</b></> : null}{game.playedAt && mineSecs ? " · " : ""}{mineSecs ? <><b>{duration(mineSecs)}</b> total</> : null}</li> : null}
         <li><button className="tw-chip-btn" onClick={() => setPage("performance")}><Rocket size={13} />Boost <b>{settings.boost ? "on" : "off"}</b></button></li>
       </ul>
     </header>

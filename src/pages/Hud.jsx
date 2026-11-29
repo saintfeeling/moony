@@ -10,6 +10,14 @@ const ZOOM = 2.2;
 const SNAP = 1.6;
 const GUIDES = [3, 50, 97];
 
+// One-click arrangements for the widgets that are switched on.
+const place = (fn) => (ws) => Object.fromEntries(Object.entries(ws).map(([id, w], i, all) => { const on = all.filter(([, x]) => x.on).map(([k]) => k); const n = on.indexOf(id); return [id, n < 0 ? w : { ...w, ...fn(n, on.length) }]; }));
+const LAYOUTS = {
+  "Corner stack": place((n) => ({ x: 1.5, y: 2 + n * 6 })),
+  "Top bar": place((n, len) => ({ x: Math.round(50 - (len * 11) / 2 + n * 11), y: 1.5 })),
+  "Bottom row": place((n) => ({ x: 1.5 + n * 12, y: 94 })),
+};
+
 export default function Hud() {
   const { settings, updateSettings, nowPlaying, friends, recent, favorites } = useApp();
   const hud = { ...DEFAULT_SETTINGS.hud, ...settings.hud, widgets: { ...DEFAULT_SETTINGS.hud.widgets, ...(settings.hud?.widgets || {}) } };
@@ -149,6 +157,7 @@ export default function Hud() {
           <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? "on" : ""} onClick={() => setTab(id)}>{label}</button>
         ))}
         <span className="grow" />
+        {tab === "widgets" && <div className="hx-presets"><small>Layout</small>{Object.keys(LAYOUTS).map((k) => <button key={k} className="hx-chip" onClick={() => save({ widgets: LAYOUTS[k](hud.widgets) })}>{k}</button>)}</div>}
         <button className="btn ghost sm" onClick={() => updateSettings({ hud: DEFAULT_SETTINGS.hud })}><RotateCcw size={13} /> Reset layout</button>
       </div>
 

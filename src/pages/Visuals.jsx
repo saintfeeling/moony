@@ -81,6 +81,9 @@ export default function Visuals() {
   };
 
   const hero = previewOf(draft.sky);
+  const before = saved.applied ? previewOf(saved.applied.sky) : null;
+  const compare = hero && saved.applied && saved.applied.sky !== draft.sky;
+  const [cut, setCut] = useState(50);
   const status = useMemo(() => !saved.applied ? "Off" : dirty ? "Changes not applied" : "On", [saved.applied, dirty]);
 
   return (
@@ -92,6 +95,13 @@ export default function Visuals() {
 
       <section className="vx-hero">
         {hero ? <img className="vx-hero-img" src={hero} alt="" key={hero} /> : <div className="vx-hero-img vx-default">{draft.sky === "custom" ? "Your imported sky" : "Roblox's own sky"}</div>}
+        {compare && (
+          <div className="vx-compare" style={{ "--cut": cut + "%" }}>
+            {before ? <img src={before} alt="" className="vx-before" /> : <div className="vx-before vx-default">Roblox's own sky</div>}
+            <i className="vx-cut" /><span className="vx-tag l">Now</span><span className="vx-tag r">New</span>
+            <input type="range" min="0" max="100" value={cut} onChange={(e) => setCut(Number(e.target.value))} aria-label="Compare current and new sky" />
+          </div>
+        )}
         <div className="vx-hero-top">
           <div className={"vx-status " + (status === "On" ? "on" : status === "Off" ? "off" : "pending")}><i />{status}</div>
         </div>

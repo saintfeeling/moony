@@ -94,6 +94,7 @@ export function AppProvider({ children }) {
   const setPage = useCallback((pageId) => go(pageId), [go]);
   const back = useCallback(() => setNav((n) => (n.stack.length > 1 ? { stack: n.stack.slice(0, -1) } : n)), []);
   const canGoBack = nav.stack.length > 1;
+  const prevRoute = nav.stack.length > 1 ? nav.stack[nav.stack.length - 2] : null;
   const openGame = useCallback((g) => g?.universeId && go("game", { universeId: g.universeId, placeId: g.placeId, name: g.name, icon: g.icon, banner: g.banner, tab: g.tab || "overview" }), [go]);
   const openProfile = useCallback((u) => u?.id && go("profile", { id: u.id, name: u.name, displayName: u.displayName, avatar: u.avatar }), [go]);
   const gameOpen = null;
@@ -368,8 +369,8 @@ export function AppProvider({ children }) {
     favorites, setFavorites, isFavorite, toggleFavorite,
     recent, setRecent, tracked, setTracked,
     sorts, loadSorts, play, joinFriend, toast, toasts,
-    isSignedIn, signIn, signOut, launchAs, friends, loadFriends, playtime, nowPlaying, discordState, launching, setLaunching, offline,
-  }), [launching, offline, party, rejoinOffer, route, back, canGoBack, openGame, openProfile, robux, refreshRobux, privateServers, setPrivateServers, playtime, nowPlaying, discordState, friends, loadFriends, s, updateSettings, page, gameOpen, accounts, setAccounts, activeAccount, setActiveId, favorites, setFavorites, isFavorite, toggleFavorite, recent, setRecent, tracked, setTracked, sorts, loadSorts, play, joinFriend, toast, toasts, isSignedIn, signIn, signOut, launchAs]);
+    isSignedIn, signIn, signOut, launchAs, friends, loadFriends, playtime, nowPlaying, discordState, launching, setLaunching, offline, prevRoute,
+  }), [launching, offline, prevRoute, party, rejoinOffer, route, back, canGoBack, openGame, openProfile, robux, refreshRobux, privateServers, setPrivateServers, playtime, nowPlaying, discordState, friends, loadFriends, s, updateSettings, page, gameOpen, accounts, setAccounts, activeAccount, setActiveId, favorites, setFavorites, isFavorite, toggleFavorite, recent, setRecent, tracked, setTracked, sorts, loadSorts, play, joinFriend, toast, toasts, isSignedIn, signIn, signOut, launchAs]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

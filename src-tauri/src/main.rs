@@ -2,6 +2,7 @@
 
 mod auth;
 mod tray;
+mod multi;
 mod boost;
 mod discord;
 mod flags;
@@ -52,6 +53,8 @@ async fn ipc(app: tauri::AppHandle, channel: String, args: Vec<Value>) -> Result
         "update:get" => Ok(updater::get(&app)),
         "update:check" => Ok(updater::check(&app).await),
         "update:apply" => Ok(json!(updater::apply(&app))),
+        "multi:set" => Ok(serde_json::json!(multi::set(a(0).as_bool().unwrap_or(false)))),
+        "multi:get" => Ok(serde_json::json!(multi::get())),
         "startup:get" => Ok(tray::startup_get()),
         "startup:set" => Ok(tray::startup_set(a(0).as_bool().unwrap_or(false))),
         "app:argv" => Ok(json!(std::env::args().collect::<Vec<_>>())),

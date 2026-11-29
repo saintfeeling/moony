@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { RotateCcw, WifiOff, X } from "lucide-react";
-import { AppProvider, useApp } from "./lib/store";
+import { AppProvider, useApp, ACCENTS } from "./lib/store";
 import { isDesktop } from "./lib/bridge";
 import { cleanName } from "./lib/format";
 import { NAV, OfflineBar, ResizeHandles, RightPanel, Dock, TitleBar, Toasts, Tour, useMaximized } from "./components/Shell";
@@ -44,7 +44,7 @@ export default function App() {
 }
 
 function Frame() {
-  const { page, route, setPage, back, settings, updateSettings } = useApp();
+  const { page, route, setPage, back, settings, updateSettings, nowPlaying } = useApp();
   const max = useMaximized();
   const [searchKey, setSearchKey] = useState(0);
   const [fb, setFb] = useState(false);
@@ -55,6 +55,7 @@ function Frame() {
   useEffect(() => {
     const onKey = (e) => {
       if (e.altKey && e.key === "ArrowLeft") { e.preventDefault(); back(); return; }
+      if ((e.key === "?" || (e.key === "/" && e.shiftKey)) && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "") && !document.activeElement?.isContentEditable) { e.preventDefault(); window.dispatchEvent(new Event("moony:keyhelp")); return; }
       if (!e.ctrlKey || e.altKey) return;
       const n = Number(e.key);
       if (n >= 1 && n <= 9 && NAV[n - 1]) { e.preventDefault(); setPage(NAV[n - 1].id); }
@@ -69,13 +70,14 @@ function Frame() {
   });
 
   const theme = themeById("moonlight");
-  const [a, b] = theme.accent;
+  const [a, b] = (settings.accent && ACCENTS[settings.accent]) || theme.accent;
   useEffect(() => {
     const z = Math.min(1.5, Math.max(0.75, (settings.scale || 100) / 100));
     document.documentElement.style.setProperty("--ui-scale", String(z));
     window.orbit?.setZoom?.(z);
   }, [settings.scale]);
   useEffect(() => { window.orbit?.setRadius?.(settings.winRadius ?? 16); }, [settings.winRadius]);
+  useEffect(() => { window.orbit?.multi?.set(!!settings.multiLaunch).catch(() => {}); }, [settings.multiLaunch]);
   const [idle, setIdle] = useState(false);
   useEffect(() => {
     let t;
@@ -130,7 +132,7 @@ function Frame() {
     return () => { window.removeEventListener("mousemove", onMove); cancelAnimationFrame(raf); };
   }, [settings.reduceMotion]);
   const style = { "--win-r": `${settings.winRadius ?? 16}px`, ...theme.vars, "--accent": a, "--accent-2": b, "--amb-1": theme.ambient[0], "--amb-2": theme.ambient[1], "--amb-3": theme.ambient[2], "--wm-1": theme.wordmark[0], "--wm-2": theme.wordmark[1], "--wm-3": theme.wordmark[2] };
-  const cls = ["frame", "nf", "theme-moonlight", settings.navCollapsed && "nav-collapsed", isDesktop && "desktop", max && "maximized", settings.reduceMotion && "reduce-motion no-anim", showPanel && "with-panel", bgUrl && "has-bg has-art", idle && "idle", "corners-" + (settings.corners || "medium")].filter(Boolean).join(" ");
+  const cls = ["frame", "nf", "theme-moonlight", settings.navCollapsed && "nav-collapsed", isDesktop && "desktop", max && "maximized", settings.reduceMotion && "reduce-motion no-anim", showPanel && "with-panel", bgUrl && "has-bg has-art", idle && "idle", "corners-" + (settings.corners || "medium"), settings.compact && "compact", !bgUrl && settings.bgMode && settings.bgMode !== "plain" && "has-mode", settings.glass && "glass", settings.font && settings.font !== "default" && "font-" + settings.font, nowPlaying && "playing"].filter(Boolean).join(" ");
   const key = page + JSON.stringify(route.param?.id ?? route.param?.universeId ?? "");
   // Pages slide in from the side of the dock button you came from.
   const order = (p) => { const i = NAV.findIndex((n) => n.id === p); return i < 0 ? NAV.length : i; };
@@ -141,6 +143,7 @@ function Frame() {
     <div className={cls} style={style}>
       
       {bgUrl && <div className={"custom-bg fit-" + (settings.bgFit || "cover")} aria-hidden style={{ "--bg-dim": (settings.bgDim ?? 55) / 100, "--bg-blur": `${settings.bgBlur ?? 0}px` }}>{bgKind === "video" ? <video src={bgUrl} autoPlay loop muted playsInline /> : <img src={bgUrl} alt="" />}</div>}
+      {!bgUrl && settings.bgMode && settings.bgMode !== "plain" && <BgMode mode={settings.bgMode} />}
       <TitleBar onSearch={openSearch} />
       <OfflineBar />
       {seasonal && page === "home" && <Suspense fallback={null}><Snow density={0.5} /></Suspense>}
@@ -182,8 +185,36 @@ function Frame() {
       {fb && <FeedbackModal onClose={() => setFb(false)} />}
       <UpdateBanner />
       <Toasts />
+      <KeyHelp />
       <ResizeHandles />
       <Boot />
+    </div>
+  );
+}
+
+// Optional backdrops behind the app when no custom background is set.
+function BgMode({ mode }) {
+  const { favorites, recent } = useApp();
+  const art = mode === "art" ? (favorites[0] || recent[0])?.icon : null;
+  return <div className={"bg-mode bg-" + mode} aria-hidden>{art && <img src={art} alt="" />}</div>;
+}
+
+const KEYS = [["Ctrl K", "Search games and pages"], ["Ctrl 1 – 7", "Switch page"], ["Ctrl ,", "Settings"], ["Ctrl B", "Side panel"], ["Alt ←", "Back"], ["?", "This list"], ["Esc", "Close"]];
+function KeyHelp() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const t = () => setOpen((o) => !o);
+    const esc = (e) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("moony:keyhelp", t); window.addEventListener("keydown", esc);
+    return () => { window.removeEventListener("moony:keyhelp", t); window.removeEventListener("keydown", esc); };
+  }, []);
+  if (!open) return null;
+  return (
+    <div className="keyhelp" role="dialog" aria-label="Keyboard shortcuts" onClick={() => setOpen(false)}>
+      <div className="keyhelp-card" onClick={(e) => e.stopPropagation()}>
+        <b>Keyboard shortcuts</b>
+        <ul>{KEYS.map(([k, d]) => <li key={k}><span>{d}</span><kbd>{k}</kbd></li>)}</ul>
+      </div>
     </div>
   );
 }

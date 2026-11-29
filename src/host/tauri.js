@@ -36,6 +36,8 @@ async function checkUpdates() {
 }
 setInterval(checkUpdates, 15 * 60e3);
 
+// Set while multi-launch is on: never close every Roblox window when one game ends.
+let multiOn = false;
 async function setFps(fps) {
   const n = Number(fps);
   if (!Number.isInteger(n) || n < 0 || n > 1000) return { ok: false, error: "Invalid FPS value" };
@@ -172,7 +174,7 @@ tracker.on("server", async (s) => {
 });
 tracker.on("end", ({ reason, session }) => {
   if (reason === "left game" && prefs.autoCloseRoblox !== false) {
-    setTimeout(() => { if (tracker.current) return; rust("proc:kill-roblox").then(() => appWin.unminimize().then(() => appWin.setFocus())); }, 4000);
+    setTimeout(() => { if (tracker.current || multiOn) return; rust("proc:kill-roblox").then(() => appWin.unminimize().then(() => appWin.setFocus())); }, 4000);
   }
   const last = nowPlaying;
   nowPlaying = null;
@@ -237,6 +239,7 @@ if (window.__TAURI_INTERNALS__ && !window.orbit) {
     isDesktop: true,
     runtime: "tauri",
     update: { get: () => rust("update:get"), check: () => rust("update:check"), apply: () => rust("update:apply"), onState: on("update:state") },
+    multi: { get: () => rust("multi:get"), set: (on) => { multiOn = !!on; return rust("multi:set", on); } },
     startup: { get: () => rust("startup:get"), set: (on) => rust("startup:set", on) },
     win: {
       minimize: () => appWin.minimize(),

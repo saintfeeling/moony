@@ -134,7 +134,15 @@ export default function Wrapped() {
         <Segmented value={kind} onChange={setKind} options={[{ value: "month", label: "This month" }, { value: "last", label: "Last month" }, { value: "year", label: "This year" }]} />
       </div>
       {!d.total ? (
-        <Empty icon={Sparkles} title="Nothing played yet" text={`Play some games through Moony and your ${kind === "year" ? "year" : "month"} shows up here.`.replace(/ (S+)$/, " $1")} />
+        <div className="wr-sample">
+          <div className="wr-sample-card" aria-hidden>
+            <small>Sample</small>
+            <b className="wr-big">23h 40m</b><span>played this {kind === "year" ? "year" : "month"}</span>
+            <ul><li><i />Blox Fruits<em>9h</em></li><li><i />Adopt Me!<em>6h</em></li><li><i />Brookhaven<em>4h</em></li></ul>
+            <div className="wr-bars">{[3, 6, 4, 8, 5, 9, 7].map((h, i) => <i key={i} style={{ height: h * 8 }} />)}</div>
+          </div>
+          <div className="wr-sample-txt"><Sparkles size={20} /><b>Your card shows up here</b><p>Play some games through Moony and your {kind === "year" ? "year" : "month"} turns into a card like this one, ready to save and post.</p></div>
+        </div>
       ) : (
         <div className="wrapped-layout">
           <canvas ref={cv} width={W} height={H} className="wrapped-card" />

@@ -7,6 +7,7 @@ import { api } from "../lib/bridge";
 import { GameCard, GameCardSkeleton } from "../components/GameCard";
 import { Empty, ErrorState, Img } from "../components/ui";
 import { Scroller } from "../components/Scroller";
+import { NAV } from "../components/Shell";
 
 const SORT_OPTIONS = [
   { value: "all", label: "All games" },
@@ -48,6 +49,9 @@ function ForYou({ allGames }) {
   );
 }
 
+// Ctrl K also finds Moony's own pages.
+const pageHits = (q) => { const t = q.trim().toLowerCase(); return t.length < 2 ? [] : NAV.filter((n) => (n.label + " " + (n.desc || "")).toLowerCase().includes(t)).slice(0, 4); };
+
 function NoMatch({ q, names, onPick, trending }) {
   const { openGame } = useApp();
   const alt = suggest(q, names);
@@ -63,7 +67,7 @@ function NoMatch({ q, names, onPick, trending }) {
 }
 
 export default function Discover({ focusKey }) {
-  const { sorts, loadSorts, openGame } = useApp();
+  const { sorts, loadSorts, openGame, setPage, recent } = useApp();
   const [focused, setFocused] = useState(false);
   const [history, setHistory] = useState(loadSearches);
   const [query, setQuery] = useState("");
@@ -119,8 +123,14 @@ export default function Discover({ focusKey }) {
           <input ref={input} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search every game on Roblox" aria-label="Search games" />
           {query ? <button className="clear" onClick={() => setQuery("")} aria-label="Clear search"><X size={16} /></button> : <kbd>Ctrl K</kbd>}
         </label>
-        {focused && !query && (history.length > 0 || trending.length > 0) && (
+        {focused && query.trim() && pageHits(query).length > 0 && (
           <div className="dx-drop">
+            <div className="dx-drop-sec"><small>Pages</small>{pageHits(query).map((n) => <button key={n.id} className="dx-drop-row" onClick={() => setPage(n.id)}><n.icon size={14} />{n.label}<span className="dx-drop-sub">{n.desc}</span></button>)}</div>
+          </div>
+        )}
+        {focused && !query && (history.length > 0 || trending.length > 0 || recent.length > 0) && (
+          <div className="dx-drop">
+            {recent.length > 0 && <div className="dx-drop-sec"><small>Recently played</small>{recent.slice(0, 4).map((g) => <button key={g.universeId} className="dx-drop-row" onClick={() => openGame(g)}><Img src={g.icon} className="dx-drop-art" />{cleanName(g.name)}</button>)}</div>}
             {history.length > 0 && <div className="dx-drop-sec"><small>Recent searches</small>{history.map((h) => <button key={h} className="dx-drop-row" onClick={() => setQuery(h)}><Clock size={14} />{h}</button>)}
               <button className="dx-drop-clear" onClick={() => { setHistory([]); try { localStorage.removeItem(SEARCHES); } catch { /* storage blocked */ } }}>Clear</button></div>}
             {trending.length > 0 && <div className="dx-drop-sec"><small>Trending now</small>{trending.map((g) => <button key={g.universeId} className="dx-drop-row" onClick={() => openGame(g)}><Img src={g.icon} className="dx-drop-art" />{cleanName(g.name)}<TrendingUp size={13} className="dx-drop-t" /></button>)}</div>}

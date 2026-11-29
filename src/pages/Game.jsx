@@ -51,6 +51,7 @@ export default function Game({ seed }) {
         </div>
       </div>
 
+      <MiniHeader g={g} fav={fav} />
       <div className="page gp-body">
         <div className="underline-tabs">
           {TABS.filter(([id]) => isDesktop || id !== "stats").map(([id, label]) => (
@@ -87,11 +88,41 @@ function useReveal(id, tab) {
   return ref;
 }
 
+// A slim bar with the game and Play that appears once the big header scrolls away.
+function MiniHeader({ g }) {
+  const { play } = useApp();
+  const [show, setShow] = useState(false);
+  const probe = useRef(null);
+  useEffect(() => {
+    const el = probe.current; if (!el) return;
+    const io = new IntersectionObserver(([e]) => setShow(!e.isIntersecting && e.boundingClientRect.top < (e.rootBounds?.top ?? 0)), { root: el.closest(".content") });
+    io.observe(el); return () => io.disconnect();
+  }, []);
+  return (
+    <>
+      <i ref={probe} className="gp-mini-probe" aria-hidden />
+      <div className="gp-mini-wrap"><div className={"gp-mini" + (show ? " on" : "")} aria-hidden={!show}>
+        <Img src={g.icon} className="gp-mini-icon" /><b>{cleanName(g.name || "")}</b>
+        <button className="btn primary sm" tabIndex={show ? 0 : -1} onClick={() => play(g)}><Play size={13} fill="currentColor" /> Play</button>
+      </div></div>
+    </>
+  );
+}
+
 function Overview({ g, st, media }) {
   const [more, setMore] = useState(false);
   const [view, setView] = useState(null);
   const shotsRef = useRef(null);
   useDragScroll(shotsRef, media.status);
+  // Screenshots drift slowly until you hover them.
+  useEffect(() => {
+    const el = shotsRef.current; if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches || document.querySelector(".frame.reduce-motion")) return;
+    let hover = false, dir = 1;
+    const on = () => (hover = true), off = () => (hover = false);
+    el.addEventListener("mouseenter", on); el.addEventListener("mouseleave", off);
+    const t = setInterval(() => { if (hover || document.hidden) return; if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 1) dir = -1; else if (el.scrollLeft <= 0) dir = 1; el.scrollLeft += dir; }, 40);
+    return () => { clearInterval(t); el.removeEventListener("mouseenter", on); el.removeEventListener("mouseleave", off); };
+  }, [media.status]);
   const shots = media.data || [];
   const desc = g.description || "";
   return (

@@ -78,7 +78,9 @@ export function PlaytimeSection() {
     const games = Object.entries(playtime.games || {}).map(([id, g]) => ({ universeId: Number(id), ...g })).filter((g) => g.seconds > 0).sort((a, b) => b.seconds - a.seconds);
     const total = totalSeconds(games.map((g) => g.seconds));
     const week7 = Array.from({ length: 7 }, (_, i) => { const d = new Date(now - (6 - i) * 86400000); return { label: d.toLocaleDateString(undefined, { weekday: "short" }), secs: days[dayKey(d)] || 0 }; });
-    return { today, week, total, games, week7 };
+    const y = String(now.getFullYear());
+    const year = Object.entries(days).filter(([k]) => k.startsWith(y)).reduce((n, [, v]) => n + v, 0);
+    return { today, week, total, games, week7, year };
   }, [playtime]);
 
   if (!isDesktop) return null;
@@ -88,6 +90,7 @@ export function PlaytimeSection() {
   return (
     <section className="playtime">
       <header className="section-head"><h2><Hourglass size={16} />Your playtime</h2></header>
+      {stats.year > 0 && <p className="pt-year">Your {new Date().getFullYear()} so far: <b>{duration(stats.year)}</b> across <b>{stats.games.length}</b> {stats.games.length === 1 ? "game" : "games"}.</p>}
       {stats.total === 0 ? (
         <p className="rp-note">Play any Roblox game and Moony will track your time here automatically, even if you didn't launch it from Moony.</p>
       ) : (

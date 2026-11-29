@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { ImagePlus, Trash2, Bell, Check, ChevronRight, Cpu, Download, Gamepad2, Keyboard, LayoutDashboard, Lock, MessageCircle, Palette, Rocket, SlidersHorizontal, Swords, UsersRound, Wrench, Sparkles } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ImagePlus, Trash2, Bell, Check, ChevronRight, Cpu, Download, Gamepad2, Keyboard, LayoutDashboard, Lock, MessageCircle, Palette, Rocket, SlidersHorizontal, Swords, UsersRound, Wrench, Sparkles, Search, X } from "lucide-react";
 import { ACCENTS, DEFAULT_SETTINGS, useApp } from "../lib/store";
 import { clearBg, emitBgChange, loadBg, onBgChange, saveBg } from "../lib/custombg";
 const START_PAGES = ["home", "discover", "favorites", "friends"];
@@ -96,8 +96,39 @@ const Row = ({ title, desc, children, preview }) => (
   <div className={"setting" + (preview ? " has-prev" : "")}>{preview && <span className="set-prev" aria-hidden>{preview}</span>}<div><b>{title}</b>{desc && <small>{desc}</small>}</div><div className="setting-ctl">{children}</div></div>
 );
 
+const PANELS = { general: General, appearance: Appearance, updates: Updates, roblox: Performance, launch: Launch, hud: HudCat, performance: BoostCat, accounts: AccountsCat, notifications: Notifications, discord: Discord, privacy: Privacy, advanced: Advanced };
+
+// Search shows every section and hides the rows that don't match.
+function SearchResults({ q }) {
+  const ref = useRef(null);
+  const [none, setNone] = useState(false);
+  useEffect(() => {
+    const root = ref.current; if (!root) return;
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    root.querySelectorAll(".set-sec").forEach((sec) => {
+      let any = false;
+      sec.querySelectorAll(".setting").forEach((row) => {
+        const label = [...row.querySelectorAll(":scope > div:not(.setting-ctl) > :is(b, small)")].map((x) => x.textContent).join(" ").toLowerCase();
+        const hit = !!label && words.every((w) => label.includes(w)); row.hidden = !hit; if (hit) { any = true; shown++; }
+      });
+      // Groups inside a section (like Display's Background, Look, Interface) hide when none of their rows match.
+      sec.querySelectorAll(".ap-sec").forEach((g) => { g.hidden = !g.querySelector(".setting:not([hidden])"); });
+      sec.hidden = !any;
+    });
+    setNone(!shown);
+  });
+  return (
+    <div ref={ref}>
+      {CATS.map((c) => { const P = PANELS[c.id]; return <section key={c.id} className="set-sec"><h3 className="set-sec-h"><c.icon size={14} /> {c.label}</h3><P /></section>; })}
+      {none && <p className="set-none">No settings match “{q}”.</p>}
+    </div>
+  );
+}
+
 export default function Settings() {
   const [cat, setCat] = useState(() => new URLSearchParams(location.search).get("settings") || "general");
+  const [q, setQ] = useState("");
   const groups = [...new Set(CATS.map((c) => c.group))];
   const current = CATS.find((c) => c.id === cat) || CATS[0];
   return (
@@ -105,16 +136,17 @@ export default function Settings() {
       <div className="settings-layout">
         <nav className="settings-nav" aria-label="Settings sections">
           <h1 className="settings-title">Settings</h1>
+          <label className="set-search"><Search size={14} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search settings" aria-label="Search settings" />{q && <button onClick={() => setQ("")} aria-label="Clear"><X size={13} /></button>}</label>
           {groups.map((g) => (
             <div key={g} className="settings-nav-group">
               <span className="settings-nav-h">{g}</span>
               {CATS.filter((c) => c.group === g).map((c) => (
-                <button key={c.id} className={cat === c.id ? "on" : ""} aria-current={cat === c.id ? "page" : undefined} onClick={() => setCat(c.id)}><c.icon size={15} /> {c.label}</button>
+                <button key={c.id} className={cat === c.id && !q ? "on" : ""} aria-current={cat === c.id ? "page" : undefined} onClick={() => { setQ(""); setCat(c.id); }}><c.icon size={15} /> {c.label}</button>
               ))}
             </div>
           ))}
         </nav>
-        <div className="settings-panel" key={cat}>
+        {q.trim() ? <div className="settings-panel" key="search"><header className="settings-head"><h2>Results</h2><p>Settings that mention “{q.trim()}”.</p></header><SearchResults q={q.trim()} /></div> : <div className="settings-panel" key={cat}>
           <header className="settings-head"><h2>{current.label}</h2><p>{CAT_DESC[current.id]}</p></header>
           {cat === "general" && <General />}
           {cat === "appearance" && <Appearance />}
@@ -128,7 +160,7 @@ export default function Settings() {
           {cat === "discord" && <Discord />}
           {cat === "privacy" && <Privacy />}
           {cat === "advanced" && <Advanced />}
-        </div>
+        </div>}
       </div>
     </div>
   );
@@ -226,6 +258,24 @@ function Appearance() {
       <Section title="Background" desc="A picture, GIF or video behind the whole app.">
         <BackgroundCard s={s} u={u} />
       </Section>
+      <Section title="Look">
+        <div className="settings-group">
+          <Row title="Accent colour" desc="Buttons, highlights and the dock." preview={<i className="sp-accent" />}>
+            <div className="acc-swatches">
+              <button className={"acc-sw" + (!s.accent || s.accent === "theme" ? " on" : "")} style={{ background: "linear-gradient(135deg, #a6c8ff, #4a78ee)" }} aria-label="Moony blue" title="Moony blue" onClick={() => u({ accent: "theme" })} />
+              {Object.entries(ACCENTS).map(([k, [c]]) => <button key={k} className={"acc-sw" + (s.accent === k ? " on" : "")} style={{ background: c }} aria-label={k} title={k[0].toUpperCase() + k.slice(1)} onClick={() => u({ accent: k })} />)}
+            </div>
+          </Row>
+          <Row title="Background" desc="Shown when you haven't set your own picture above." preview={<i className={"sp-bg bg-" + (s.bgMode || "plain")} />}>
+            <div className="segmented">{[["plain", "Plain"], ["grid", "Grid"], ["stars", "Stars"], ["art", "Game art"]].map(([v, l]) => <button key={v} className={(s.bgMode || "plain") === v ? "on" : ""} onClick={() => u({ bgMode: v })}>{l}</button>)}</div>
+          </Row>
+          <Row title="Font" desc="The typeface across Moony." preview={<i className={"sp-font f-" + (s.font || "default")}>Aa</i>}>
+            <div className="segmented">{[["default", "Default"], ["rounded", "Rounded"], ["geometric", "Geometric"]].map(([v, l]) => <button key={v} className={(s.font || "default") === v ? "on" : ""} onClick={() => u({ font: v })}>{l}</button>)}</div>
+          </Row>
+          <Row title="Glass panels" desc="See-through panels over your background. Best with a picture or Game art." preview={<i className={"sp-glass" + (s.glass ? " on" : "")} />}><Toggle checked={!!s.glass} onChange={(v) => u({ glass: v })} /></Row>
+          <Row title="Compact mode" desc="Tighter spacing so more fits on screen." preview={<i className={"sp-compact" + (s.compact ? " on" : "")}><b /><b /><b /></i>}><Toggle checked={!!s.compact} onChange={(v) => u({ compact: v })} /></Row>
+        </div>
+      </Section>
       <Section title="Interface">
         <div className="settings-group">
           <Row title="Interface scale" desc="Makes everything larger or smaller." preview={<i className="sp-scale" style={{ "--s": (s.scale || 100) / 100 }}><b /><b /></i>}>
@@ -237,7 +287,7 @@ function Appearance() {
           <Row title="Corner style" desc="How round buttons, cards and panels are." preview={<i className={"sp-corner " + (s.corners || "medium")} />}>
             <div className="segmented">{[["sharp", "Sharp"], ["medium", "Medium"], ["round", "Round"]].map(([v, l]) => <button key={v} className={(s.corners || "medium") === v ? "on" : ""} onClick={() => u({ corners: v })}>{l}</button>)}</div>
           </Row>
-          <Row title="Seasonal effects" desc="Snow on Home in December."><Toggle checked={s.seasonal !== false} onChange={(v) => u({ seasonal: v })} /></Row>
+          <Row title="Seasonal effects" desc="Snow on Home in December." preview={<i className="sp-snow"><b /><b /><b /></i>}><Toggle checked={s.seasonal !== false} onChange={(v) => u({ seasonal: v })} /></Row>
           <Row title="Reduce motion" desc="Turns off most animations. Also saves CPU." preview={<i className={"sp-motion" + (s.reduceMotion ? " still" : "")}><b /></i>}><Toggle checked={s.reduceMotion} onChange={(v) => u({ reduceMotion: v })} /></Row>
         </div>
       </Section>
@@ -277,6 +327,9 @@ function Launch() {
       <Row title="Rejoin automatically when disconnected" desc="Puts you back in the same server a few seconds after Roblox drops you (up to 3 tries).">
         <Toggle checked={!!s.autoRejoin} onChange={(v) => u({ autoRejoin: v })} />
       </Row>
+      {window.orbit?.multi && <Row title="Multi-launch" desc="Run more than one Roblox at once, for example two accounts. Switch account on the Accounts page, then press Play again. Close Roblox before turning this on. While it's on, Moony won't close Roblox when you leave a game.">
+        <Toggle checked={!!s.multiLaunch} onChange={(v) => u({ multiLaunch: v })} />
+      </Row>}
       <Row title="Ask before launching" desc="Show a confirmation before opening Roblox.">
         <Toggle checked={s.confirmLaunch} onChange={(v) => u({ confirmLaunch: v })} />
       </Row>
