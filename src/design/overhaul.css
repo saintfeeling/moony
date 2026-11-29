@@ -506,3 +506,34 @@
 .frame.nf .avatar-img { background: var(--surface-2); }
 @keyframes nf-sweep { to { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { .frame.nf .skeleton::after, .frame.nf .img.pending::after { animation: none; } }
+
+/* Game card: compact action strip so clicking the art opens the game page instead of hitting Play */
+.frame.nf .gcard-actions { grid-template-columns: 1fr 1fr; padding: 28px 8px 8px; background: linear-gradient(transparent, rgba(4, 7, 14, .9) 55%) !important; }
+.frame.nf .gcard-actions .btn { padding-inline: 6px; font-size: 12px; }
+
+/* Title bar follows the open game's colour */
+html.gp-tinted .frame.nf .tb-crumb { border-color: rgb(var(--gp-tint) / .45) !important; background: rgb(var(--gp-tint) / .12) !important; }
+html.gp-tinted .frame.nf .tb-crumb-ic { color: rgb(var(--gp-tint)) !important; background: rgb(var(--gp-tint) / .18) !important; }
+html.gp-tinted .frame.nf .titlebar::after { background: linear-gradient(90deg, transparent, rgb(var(--gp-tint) / .6), transparent) !important; }
+html.gp-tinted .frame.nf .dock-pill { background: rgb(var(--gp-tint) / .2) !important; box-shadow: inset 0 0 0 1px rgb(var(--gp-tint) / .35) !important; }
+.frame.nf .tb-crumb, .frame.nf .tb-crumb-ic, .frame.nf .dock-pill { transition: background .4s, border-color .4s, color .4s, transform .3s cubic-bezier(.2,.8,.2,1), width .3s cubic-bezier(.2,.8,.2,1); }
+
+/* Launch bar: shows while Roblox starts, fills, and leaves when the game is running */
+.frame.nf .launch-bar { position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; width: 340px; padding: 10px 10px 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line, rgb(255 255 255 / .08)); box-shadow: 0 18px 40px -12px rgb(0 0 0 / .6); animation: lb-in .35s cubic-bezier(.2,.8,.2,1); }
+.frame.nf .launch-bar img { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; }
+.frame.nf .launch-bar small { display: block; font-size: 11px; color: var(--text-3, #8a90a6); }
+.frame.nf .launch-bar b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.frame.nf .launch-bar small::after { content: "…"; animation: lb-dots 1.2s steps(3) infinite; display: inline-block; width: 1ch; overflow: hidden; vertical-align: bottom; }
+.frame.nf .launch-fill { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--accent); transform-origin: left; animation: lb-fill 12s cubic-bezier(.1,.7,.3,1) forwards; }
+@keyframes lb-in { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+@keyframes lb-fill { from { transform: scaleX(0); } to { transform: scaleX(.92); } }
+@keyframes lb-dots { from { width: 0; } to { width: 3ch; } }
+
+/* Game page sections rise in once */
+.frame.nf .gp-rev { opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .5s cubic-bezier(.2,.8,.2,1); }
+.frame.nf .gp-rev.in { opacity: 1; transform: none; }
+
+/* Dock steps back while you scroll */
+.frame.nf .dock { transition: opacity .3s ease, transform .3s ease; }
+.frame.nf .dock.quiet:not(:hover):not(:focus-within) { opacity: .45; transform: translateY(6px); }
+@media (prefers-reduced-motion: reduce) { .frame.nf .launch-bar, .frame.nf .launch-fill, .frame.nf .launch-bar small::after { animation: none; } .frame.nf .dock { transition: none; } }

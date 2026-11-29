@@ -205,6 +205,13 @@ export function Dock() {
   // A highlight that slides to the active dock button instead of jumping.
   const inRef = useRef(null);
   const [pill, setPill] = useState(null);
+  const [scrolling, setScrolling] = useState(false);
+  useEffect(() => {
+    let t;
+    const on = (e) => { if (e.target === document || ref.current?.contains(e.target)) return; setScrolling(true); clearTimeout(t); t = setTimeout(() => setScrolling(false), 450); };
+    window.addEventListener("scroll", on, { capture: true, passive: true });
+    return () => { window.removeEventListener("scroll", on, { capture: true }); clearTimeout(t); };
+  }, []);
   useLayoutEffect(() => {
     const measure = () => { const b = inRef.current?.querySelector(".dock-btn.on"); setPill(b ? { x: b.offsetLeft, w: b.offsetWidth } : null); };
     measure();
@@ -212,7 +219,7 @@ export function Dock() {
     return () => ro.disconnect();
   }, [page, inMore]);
   return (
-    <nav className="dock" aria-label="Main" ref={ref}>
+    <nav className={"dock" + (scrolling && !more ? " quiet" : "")} aria-label="Main" ref={ref}>
       <div className={"dock-more" + (more ? " open" : "")} role="menu" aria-hidden={!more}>
         {NAV_GROUPS.map((label, grp) => {
           const items = rest.filter((n) => n.group === grp);
@@ -324,10 +331,24 @@ export function ResizeHandles() {
   return EDGES.map((e) => <div key={e} className={"rz rz-" + e} onPointerDown={start(e)} />);
 }
 
+export function LaunchBar() {
+  const { launching, setLaunching } = useApp();
+  if (!launching) return null;
+  return (
+    <div className="launch-bar" key={launching.at} role="status">
+      {launching.icon && <img src={launching.icon} alt="" />}
+      <div className="grow"><small>Starting Roblox</small><b>{cleanName(launching.name || "your game")}</b></div>
+      <button className="icon-btn" aria-label="Hide" onClick={() => setLaunching(null)}><X size={14} /></button>
+      <i className="launch-fill" />
+    </div>
+  );
+}
+
 export function Toasts() {
   const { toasts } = useApp();
   return (
     <div className="toasts">
+      <LaunchBar />
       {toasts.map((t) => (
         <div key={t.id} className={"toast " + t.kind}>
           {t.kind === "error" ? <AlertCircle size={16} /> : t.kind === "success" ? <CheckCircle2 size={16} /> : <Info size={16} />}

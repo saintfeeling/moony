@@ -21,6 +21,9 @@ export default function Game({ seed }) {
   const fav = isFavorite(g.universeId);
   const mine = playtime.games?.[g.universeId];
   const tint = useImageTint(g.icon);
+  // The title bar sits outside this page, so the tint goes on the document while the page is open.
+  useEffect(() => { if (!tint) return; const r = document.documentElement; r.style.setProperty("--gp-tint", tint.join(" ")); r.classList.add("gp-tinted"); return () => { r.classList.remove("gp-tinted"); r.style.removeProperty("--gp-tint"); }; }, [tint]);
+  const body = useReveal(g.universeId, tab);
   useEffect(() => setTab(seed.tab || "overview"), [seed.universeId, seed.tab]);
 
   return (
@@ -55,7 +58,7 @@ export default function Game({ seed }) {
           ))}
         </div>
 
-        <div key={tab} className="tab-body">
+        <div key={tab} className="tab-body" ref={body}>
           {tab === "overview" && <Overview g={g} st={st} media={media} />}
           {tab === "servers" && <ServerList game={g} />}
           {tab === "badges" && <Badges universeId={g.universeId} />}
@@ -65,6 +68,23 @@ export default function Game({ seed }) {
       </div>
     </div>
   );
+}
+
+// Sections rise in as they scroll into view, but only the first time a game is opened this session.
+const seen = new Set();
+function useReveal(id, tab) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const root = ref.current; if (!root) return;
+    const key = id + ":" + tab, first = !seen.has(key); seen.add(key);
+    if (!first || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -40px" });
+    const mark = () => [...root.children].forEach((el) => { if (!el.classList.contains("gp-rev")) { el.classList.add("gp-rev"); io.observe(el); } });
+    mark(); const mo = new MutationObserver(mark); mo.observe(root, { childList: true });
+    // on cleanup nothing may stay hidden (also covers React running effects twice in development)
+    return () => { io.disconnect(); mo.disconnect(); root.querySelectorAll(".gp-rev").forEach((el) => el.classList.add("in")); };
+  }, [id, tab]);
+  return ref;
 }
 
 function Overview({ g, st, media }) {

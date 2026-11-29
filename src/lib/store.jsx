@@ -161,6 +161,9 @@ export function AppProvider({ children }) {
 
   const [playtime, setPlaytime] = useState({ games: {}, days: {} });
   const [nowPlaying, setNowPlaying] = useState(null);
+  const [launching, setLaunching] = useState(null);
+  useEffect(() => { if (nowPlaying) setLaunching(null); }, [nowPlaying]);
+  useEffect(() => { if (!launching) return; const t = setTimeout(() => setLaunching(null), 14000); return () => clearTimeout(t); }, [launching]);
   useEffect(() => {
     if (!playtimeApi) return;
     playtimeApi.get().then((p) => { setPlaytime({ games: p.games, days: p.days, history: p.history || [], sessions: p.sessions || [] }); setNowPlaying(p.now ?? null); }).catch(() => {});
@@ -233,6 +236,7 @@ export function AppProvider({ children }) {
     if (s.confirmLaunch && !window.confirm(`Launch ${game.name}${launchAs ? ` as ${launchAs.displayName}` : ""}?`)) return;
     const r = await launchGame(game.placeId, { accountId: launchAs?.id, jobId: opts.jobId, linkCode: opts.linkCode, name: game.name, icon: game.icon });
     if (!r?.ok) return handleLaunchError(r);
+    setLaunching({ name: game.name, icon: game.icon, at: Date.now() });
     const where = opts.linkCode ? " (private server)" : opts.jobId ? " (chosen server)" : "";
     if (!window.orbit) toast(r.as ? `Opening ${game.name}${where} as ${launchAs.displayName}…` : `Opening ${game.name}${where} in Roblox…`, "success");
     if (s.keepHistory) setRecent((list) => [{ ...slim(game), playedAt: Date.now() }, ...list.filter((g) => g.universeId !== game.universeId)].slice(0, 20));
@@ -353,8 +357,8 @@ export function AppProvider({ children }) {
     favorites, setFavorites, isFavorite, toggleFavorite,
     recent, setRecent, tracked, setTracked,
     sorts, loadSorts, play, joinFriend, toast, toasts,
-    isSignedIn, signIn, signOut, launchAs, friends, loadFriends, playtime, nowPlaying, discordState,
-  }), [party, rejoinOffer, route, back, canGoBack, openGame, openProfile, robux, refreshRobux, privateServers, setPrivateServers, playtime, nowPlaying, discordState, friends, loadFriends, s, updateSettings, page, gameOpen, accounts, setAccounts, activeAccount, setActiveId, favorites, setFavorites, isFavorite, toggleFavorite, recent, setRecent, tracked, setTracked, sorts, loadSorts, play, joinFriend, toast, toasts, isSignedIn, signIn, signOut, launchAs]);
+    isSignedIn, signIn, signOut, launchAs, friends, loadFriends, playtime, nowPlaying, discordState, launching, setLaunching,
+  }), [launching, party, rejoinOffer, route, back, canGoBack, openGame, openProfile, robux, refreshRobux, privateServers, setPrivateServers, playtime, nowPlaying, discordState, friends, loadFriends, s, updateSettings, page, gameOpen, accounts, setAccounts, activeAccount, setActiveId, favorites, setFavorites, isFavorite, toggleFavorite, recent, setRecent, tracked, setTracked, sorts, loadSorts, play, joinFriend, toast, toasts, isSignedIn, signIn, signOut, launchAs]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

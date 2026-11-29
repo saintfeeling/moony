@@ -17,7 +17,7 @@ export function GameCard({ game }) {
           onClick={(e) => { e.stopPropagation(); toggleFavorite(game); }}><Heart size={14} fill={fav ? "currentColor" : "none"} /></button>
         <div className="gcard-actions">
           <button className="btn primary sm" onClick={(e) => { e.stopPropagation(); play(game); }}><Play size={13} fill="currentColor" /> Play</button>
-          <button className="btn secondary sm" onClick={(e) => { e.stopPropagation(); openGame(game); }}><Server size={13} /> Servers</button>
+          <button className="btn secondary sm" onClick={(e) => { e.stopPropagation(); openGame({ ...game, tab: "servers" }); }}><Server size={13} /> Servers</button>
         </div>
       </div>
       <h3 className="gcard-title" title={game.name}>{name}</h3>
