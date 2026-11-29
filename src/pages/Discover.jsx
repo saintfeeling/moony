@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Search, SearchX, X } from "lucide-react";
+import { Clock, Search, SearchX, TrendingUp, X } from "lucide-react";
+import { suggest } from "../lib/fuzzy";
+import { cleanName } from "../lib/format";
 import { useApp, useAsync } from "../lib/store";
 import { api } from "../lib/bridge";
 import { GameWide, GameWideSkeleton } from "../components/GameCard";
-import { Empty, ErrorState } from "../components/ui";
+import { Empty, ErrorState, Img } from "../components/ui";
 import { Scroller } from "../components/Scroller";
 
 const SORT_OPTIONS = [
@@ -17,6 +19,8 @@ const SORT_OPTIONS = [
 
 const GENRES = ["Action", "Adventure", "Entertainment", "Obby & Platformer", "Party & Casual", "Puzzle", "RPG", "Roleplay & Avatar Sim", "Shooter", "Shopping", "Simulation", "Social", "Sports & Racing", "Strategy", "Survival", "Education"];
 const PAGE = 60;
+const SEARCHES = "moony:searches";
+const loadSearches = () => { try { return JSON.parse(localStorage.getItem(SEARCHES)) || []; } catch { return []; } };
 const SUGGEST = ["tycoon", "obby", "horror", "simulator", "anime", "racing"];
 
 function ForYou({ allGames }) {
@@ -44,8 +48,24 @@ function ForYou({ allGames }) {
   );
 }
 
+function NoMatch({ q, names, onPick, trending }) {
+  const { openGame } = useApp();
+  const alt = suggest(q, names);
+  return (
+    <div className="dx-nomatch">
+      <SearchX size={26} />
+      <b>No games match “{q}”</b>
+      {alt.length > 0 ? <p>Did you mean {alt.map((w, i) => <span key={w}>{i ? (i === alt.length - 1 ? " or " : ", ") : ""}<button className="link" onClick={() => onPick(w)}>{w}</button></span>)}?</p>
+        : <p>Check the spelling, or search for a word from the game's name.</p>}
+      {trending.length > 0 && <div className="dx-nomatch-t"><small>Popular instead</small>{trending.map((g) => <button key={g.universeId} onClick={() => openGame(g)}><Img src={g.icon} />{cleanName(g.name)}</button>)}</div>}
+    </div>
+  );
+}
+
 export default function Discover({ focusKey }) {
-  const { sorts, loadSorts } = useApp();
+  const { sorts, loadSorts, openGame } = useApp();
+  const [focused, setFocused] = useState(false);
+  const [history, setHistory] = useState(loadSearches);
   const [query, setQuery] = useState("");
   const [debounced, setDebounced] = useState("");
   const [sortId, setSortId] = useState("all");
@@ -59,6 +79,11 @@ export default function Discover({ focusKey }) {
 
   const searching = !!debounced;
   const results = useAsync(() => (debounced ? api("searchMany", debounced, 3) : null), [debounced]);
+  useEffect(() => {
+    if (!debounced || !results.data?.length) return;
+    setHistory((h) => { const n = [debounced, ...h.filter((x) => x.toLowerCase() !== debounced.toLowerCase())].slice(0, 6); try { localStorage.setItem(SEARCHES, JSON.stringify(n)); } catch { /* storage blocked */ } return n; });
+  }, [debounced, results.data]);
+  const trending = (sorts.data.find((s) => s.id === "top-trending")?.games || []).slice(0, 5);
   const genreList = useAsync(() => (!searching && genre !== "All" ? api("genreGames", genre) : null), [genre, searching]);
 
   const allGames = useMemo(() => {
@@ -88,11 +113,20 @@ export default function Discover({ focusKey }) {
       </div>
 
       <section className="dx-search">
+        <div className="dx-wrap" onFocus={() => setFocused(true)} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setFocused(false)}>
         <label className={"dx-field" + (query ? " has" : "")}>
           <Search size={20} />
           <input ref={input} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search every game on Roblox" aria-label="Search games" />
           {query ? <button className="clear" onClick={() => setQuery("")} aria-label="Clear search"><X size={16} /></button> : <kbd>Ctrl K</kbd>}
         </label>
+        {focused && !query && (history.length > 0 || trending.length > 0) && (
+          <div className="dx-drop">
+            {history.length > 0 && <div className="dx-drop-sec"><small>Recent searches</small>{history.map((h) => <button key={h} className="dx-drop-row" onClick={() => setQuery(h)}><Clock size={14} />{h}</button>)}
+              <button className="dx-drop-clear" onClick={() => { setHistory([]); try { localStorage.removeItem(SEARCHES); } catch { /* storage blocked */ } }}>Clear</button></div>}
+            {trending.length > 0 && <div className="dx-drop-sec"><small>Trending now</small>{trending.map((g) => <button key={g.universeId} className="dx-drop-row" onClick={() => openGame(g)}><Img src={g.icon} className="dx-drop-art" />{cleanName(g.name)}<TrendingUp size={13} className="dx-drop-t" /></button>)}</div>}
+          </div>
+        )}
+        </div>
         {!query && (
           <div className="dx-try">
             <span>Try</span>
@@ -121,7 +155,7 @@ export default function Discover({ focusKey }) {
 
       {error ? <ErrorState message={error} onRetry={searching ? () => setDebounced((d) => d + " ") : loadSorts} />
         : loading ? <div className="wide-grid">{Array.from({ length: 9 }, (_, i) => <GameWideSkeleton key={i} />)}</div>
-        : list.length === 0 ? <Empty icon={SearchX} title="No games found" text={genre !== "All" ? `No ${genre} games matched. Try another category or search.` : "Try a different search."} />
+        : list.length === 0 ? (searching ? <NoMatch q={debounced} names={allGames.map((g) => g.name)} onPick={setQuery} trending={trending} /> : <Empty icon={SearchX} title="No games found" text={genre !== "All" ? `No ${genre} games matched. Try another category or search.` : "Try a different search."} />)
         : (
           <>
             <div className="wide-grid">{list.slice(0, shown).map((g) => <GameWide key={g.universeId} game={g} />)}</div>

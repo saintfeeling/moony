@@ -1,4 +1,5 @@
-import { Heart, Play, Server, ThumbsUp, Users } from "lucide-react";
+import { Flame, Heart, Play, Server, ThumbsUp, Users } from "lucide-react";
+import { isHot } from "../lib/hot";
 import { useApp } from "../lib/store";
 import { ago, cleanName, compact } from "../lib/format";
 import { Img, Skeleton } from "./ui";
@@ -13,6 +14,7 @@ export function GameCard({ game }) {
       <div className="gcard-art">
         <Img src={game.icon} alt="" />
         {game.playing != null && <span className="gcard-live"><i />{compact(game.playing)}</span>}
+        {isHot(game) && <span className="gcard-hot" title="Player count is way up today"><Flame size={11} fill="currentColor" />Hot</span>}
         <button className={"gcard-fav" + (fav ? " on" : "")} aria-label={fav ? "Remove from favorites" : "Add to favorites"} aria-pressed={fav}
           onClick={(e) => { e.stopPropagation(); toggleFavorite(game); }}><Heart size={14} fill={fav ? "currentColor" : "none"} /></button>
         <div className="gcard-actions">

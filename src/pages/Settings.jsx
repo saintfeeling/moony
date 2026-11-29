@@ -92,8 +92,8 @@ const CAT_DESC = {
   advanced: "Resets and keyboard shortcuts.",
 };
 
-const Row = ({ title, desc, children }) => (
-  <div className="setting"><div><b>{title}</b>{desc && <small>{desc}</small>}</div><div className="setting-ctl">{children}</div></div>
+const Row = ({ title, desc, children, preview }) => (
+  <div className={"setting" + (preview ? " has-prev" : "")}>{preview && <span className="set-prev" aria-hidden>{preview}</span>}<div><b>{title}</b>{desc && <small>{desc}</small>}</div><div className="setting-ctl">{children}</div></div>
 );
 
 export default function Settings() {
@@ -168,7 +168,7 @@ function BoostCat() {
   const { settings: s, updateSettings: u, setPage } = useApp();
   return (
     <div className="settings-group">
-      <Row title="Boost mode" desc="While a game runs, Roblox gets high CPU priority and Windows uses the High performance power plan. Both go back to normal when you leave.">
+      <Row preview={<i className={"sp-boost" + (s.boost ? " on" : "")}><b /></i>} title="Boost mode" desc="While a game runs, Roblox gets high CPU priority and Windows uses the High performance power plan. Both go back to normal when you leave.">
         <Toggle checked={!!s.boost} onChange={(v) => u({ boost: v })} label="Boost mode" />
       </Row>
       <Row title="Session stats" desc="Ping, CPU and RAM for every game you play.">
@@ -188,7 +188,7 @@ function General() {
       <Row title="Start page" desc="The page Moony opens on.">
         <Select value={START_PAGES.includes(s.startPage) ? s.startPage : "home"} onChange={(v) => u({ startPage: v })} options={[{ value: "home", label: "Home" }, { value: "discover", label: "Discover" }, { value: "favorites", label: "Favorites" }, { value: "friends", label: "Friends" }]} />
       </Row>
-      <Row title="Side panel" desc="Accounts, players online and recent games on the right. Hidden when the window is narrow. Toggle with Ctrl+B.">
+      <Row title="Side panel" desc="Accounts, players online and recent games on the right. Hidden when the window is narrow. Toggle with Ctrl+B." preview={<i className={"sp-panel" + (s.rightPanel ? " on" : "")}><b /></i>}>
         <Toggle checked={s.rightPanel} onChange={(v) => u({ rightPanel: v })} />
       </Row>
     </div>
@@ -210,13 +210,16 @@ function Appearance() {
       </Section>
       <Section title="Interface">
         <div className="settings-group">
-          <Row title="Interface scale" desc="Makes everything larger or smaller.">
+          <Row title="Interface scale" desc="Makes everything larger or smaller." preview={<i className="sp-scale" style={{ "--s": (s.scale || 100) / 100 }}><b /><b /></i>}>
             <div className="ap-scale">
               {[90, 100, 110, 125].map((v) => <button key={v} className={"chip" + (s.scale === v ? " on" : "")} onClick={() => u({ scale: v })}>{v}%</button>)}
               <Slider value={s.scale} min={75} max={150} step={5} onChange={(v) => u({ scale: v })} format={(v) => v + "%"} />
             </div>
           </Row>
-          <Row title="Reduce motion" desc="Turns off most animations. Also saves CPU."><Toggle checked={s.reduceMotion} onChange={(v) => u({ reduceMotion: v })} /></Row>
+          <Row title="Corner style" desc="How round buttons, cards and panels are." preview={<i className={"sp-corner " + (s.corners || "medium")} />}>
+            <div className="segmented">{[["sharp", "Sharp"], ["medium", "Medium"], ["round", "Round"]].map(([v, l]) => <button key={v} className={(s.corners || "medium") === v ? "on" : ""} onClick={() => u({ corners: v })}>{l}</button>)}</div>
+          </Row>
+          <Row title="Reduce motion" desc="Turns off most animations. Also saves CPU." preview={<i className={"sp-motion" + (s.reduceMotion ? " still" : "")}><b /></i>}><Toggle checked={s.reduceMotion} onChange={(v) => u({ reduceMotion: v })} /></Row>
         </div>
       </Section>
     </div>

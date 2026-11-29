@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { History, Play, Rocket, Server, Sparkles, TrendingUp, Users } from "lucide-react";
 import { useApp } from "../lib/store";
 import { cleanName, compact, duration } from "../lib/format";
@@ -6,7 +6,7 @@ import { dayKey } from "../lib/stats";
 import { Carousel } from "../components/Carousel";
 import { GameCard, GameCardSkeleton } from "../components/GameCard";
 import { NowPlaying, PlaytimeSection } from "../components/Playtime";
-import { ErrorState, Img, Skeleton } from "../components/ui";
+import { ErrorState, Img, Odo, Skeleton } from "../components/ui";
 
 const pick = (sorts, id) => (sorts.find((s) => s.id === id)?.games ?? []).slice(0, 30);
 
@@ -18,7 +18,7 @@ export default function Home() {
 
   return (
     <div className="page home nf-home">
-      <Hero game={recent[0] || popular[0]} isRecent={!!recent[0]} />
+      <Hero game={recent[0] || popular[0]} isRecent={!!recent[0]} art={(recent.length >= 3 ? recent : [...recent, ...popular]).map((g) => g.icon).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 6)} />
       <NowPlaying />
       {sorts.status === "error" && !recent.length ? <ErrorState message={sorts.error} onRetry={loadSorts} /> : (
         <section className="covers-sec">
@@ -38,13 +38,22 @@ export default function Home() {
   );
 }
 
-function Hero({ game, isRecent }) {
+// Art from your recent games slowly crossfades behind the hero.
+function HeroArt({ art }) {
+  const [i, setI] = useState(0);
+  useEffect(() => { if (art.length < 2) return; const t = setInterval(() => !document.hidden && setI((n) => (n + 1) % art.length), 7000); return () => clearInterval(t); }, [art.length]);
+  if (!art.length) return null;
+  return <div className="tw-hero-art" aria-hidden>{art.map((src, k) => <img key={src} src={src} alt="" className={k === i % art.length ? "on" : ""} />)}</div>;
+}
+
+function Hero({ game, isRecent, art = [] }) {
   const { play, openGame, launchAs, friends, settings, playtime, setPage } = useApp();
   const online = launchAs ? friends.data.filter((f) => f.presence?.type > 0).length : null;
   let week = 0;
   for (let i = 0; i < 7; i++) week += playtime.days?.[dayKey(new Date(Date.now() - i * 86400000))] || 0;
   return (
     <header className="tw-hero">
+      <HeroArt art={art} />
       <h1>Roblox, <b>launched your way.</b></h1>
       <p>
         {game ? <>{isRecent ? "Pick up " : "Try "}<b>{cleanName(game.name)}</b>{isRecent ? " where you left off" : ", the most played game right now"}</> : "Loading games…"}
@@ -57,8 +66,8 @@ function Hero({ game, isRecent }) {
       <ul className="tw-stats">
         {online == null
           ? <li><button className="tw-link" onClick={() => setPage("accounts")}>Sign in to see friends</button></li>
-          : <li><i className="tw-dot" /><b>{online}</b> friends online</li>}
-        {game?.playing != null && <li><b>{compact(game.playing)}</b> playing {isRecent ? "it" : "now"}</li>}
+          : <li><i className="tw-dot" /><b><Odo value={online} /></b> friends online</li>}
+        {game?.playing != null && <li><b><Odo value={compact(game.playing)} /></b> playing {isRecent ? "it" : "now"}</li>}
         <li><button className="tw-chip-btn" onClick={() => setPage("performance")}><Rocket size={13} />Boost <b>{settings.boost ? "on" : "off"}</b></button></li>
       </ul>
     </header>

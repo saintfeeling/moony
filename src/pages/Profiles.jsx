@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Crosshair, Flag, Gauge, LayoutDashboard, Plus, SlidersHorizontal, Trash2 } from "lucide-react";
+import { Check, Crosshair, Flag, Gauge, LayoutDashboard, Plus, RotateCcw, SlidersHorizontal, Trash2 } from "lucide-react";
 import { useApp } from "../lib/store";
 import { fflagsApi, modsApi } from "../lib/bridge";
 import { STARTERS, applyProfile, snapshot } from "../lib/profiles";
@@ -25,6 +25,7 @@ function Facts({ p }) {
 export default function Profiles() {
   const { settings, updateSettings, toast } = useApp();
   const [busy, setBusy] = useState(null);
+  const [flipped, setFlipped] = useState(null);
   const mine = settings.profiles || [];
   const active = settings.activeProfile;
 
@@ -49,17 +50,26 @@ export default function Profiles() {
     const art = skyArt(p.visuals);
     const on = active === p.id;
     return (
-      <article key={p.id} className={"pf-card" + (on ? " on" : "")}>
+      <article key={p.id + (flipped === p.id ? ":b" : "")} className={"pf-card" + (on ? " on" : "") + (flipped === p.id ? " back" : "")}>
         <div className="pf-art">{art ? <img src={art} alt="" loading="lazy" /> : <span />}{on && <em><Check size={12} /> In use</em>}</div>
+        {flipped === p.id ? (
+        <div className="pf-body pf-flags">
+          <div className="pf-title"><b>{p.name}</b><small>{p.flags ? `${Object.keys(p.flags).length} FFlags` : "No FFlags"}</small></div>
+          {p.flags && Object.keys(p.flags).length ? <ul>{Object.entries(p.flags).map(([k, v]) => <li key={k}><code>{k}</code><b>{String(v)}</b></li>)}</ul> : <p>This profile leaves Roblox's FFlags as they are.</p>}
+          <div className="pf-actions"><button className="btn ghost sm" onClick={() => setFlipped(null)}><RotateCcw size={13} /> Back</button></div>
+        </div>
+        ) : (
         <div className="pf-body">
           <div className="pf-title"><b>{p.name}</b><small>{skyName(p.visuals)}</small></div>
           {p.desc && <p>{p.desc}</p>}
           <Facts p={p} />
           <div className="pf-actions">
             <button className={"btn sm " + (on ? "secondary" : "primary")} disabled={!!busy} onClick={() => use(p)}>{busy === p.id ? "Switching…" : on ? "Apply again" : "Use"}</button>
+            <button className="btn ghost sm" onClick={() => setFlipped(p.id)}><Flag size={13} /> FFlags</button>
             {own && <button className="icon-btn" aria-label={`Delete ${p.name}`} onClick={() => remove(p)}><Trash2 size={14} /></button>}
           </div>
         </div>
+        )}
       </article>
     );
   };

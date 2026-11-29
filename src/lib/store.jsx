@@ -237,11 +237,12 @@ export function AppProvider({ children }) {
     const r = await launchGame(game.placeId, { accountId: launchAs?.id, jobId: opts.jobId, linkCode: opts.linkCode, name: game.name, icon: game.icon });
     if (!r?.ok) return handleLaunchError(r);
     setLaunching({ name: game.name, icon: game.icon, at: Date.now() });
+    if (!playtime.games?.[game.universeId] && !recent.some((g) => g.universeId === game.universeId)) import("./confetti").then((m) => m.confetti(innerWidth - 190, innerHeight - 70));
     const where = opts.linkCode ? " (private server)" : opts.jobId ? " (chosen server)" : "";
     if (!window.orbit) toast(r.as ? `Opening ${game.name}${where} as ${launchAs.displayName}…` : `Opening ${game.name}${where} in Roblox…`, "success");
     if (s.keepHistory) setRecent((list) => [{ ...slim(game), playedAt: Date.now() }, ...list.filter((g) => g.universeId !== game.universeId)].slice(0, 20));
     afterLaunch();
-  }, [s.confirmLaunch, s.keepHistory, launchAs, handleLaunchError, afterLaunch, setRecent, toast]);
+  }, [s.confirmLaunch, s.keepHistory, launchAs, handleLaunchError, afterLaunch, setRecent, toast, playtime.games, recent]);
 
   const joinFriend = useCallback(async (friend) => {
     if (!launchAs) return toast("Sign in to join friends", "error");

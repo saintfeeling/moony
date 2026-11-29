@@ -1,9 +1,20 @@
 import { useMemo, useState } from "react";
-import { Clock, Compass, Heart, Library as LibraryIcon, Play, Search, X } from "lucide-react";
+import { Clock, Compass, Heart, LayoutGrid, Library as LibraryIcon, List, Play, Search, X } from "lucide-react";
 import { useApp } from "../lib/store";
 import { ago, cleanName, duration, totalSeconds } from "../lib/format";
 import { Empty, Img, Select } from "../components/ui";
 import { PopularShelf } from "../components/PopularShelf";
+
+export function ViewToggle() {
+  const { settings, updateSettings } = useApp();
+  const v = settings.libView || "grid";
+  return (
+    <div className="segmented view-toggle" role="group" aria-label="Layout">
+      <button className={v === "grid" ? "on" : ""} aria-pressed={v === "grid"} aria-label="Grid" title="Grid" onClick={() => updateSettings({ libView: "grid" })}><LayoutGrid size={14} /></button>
+      <button className={v === "list" ? "on" : ""} aria-pressed={v === "list"} aria-label="List" title="List" onClick={() => updateSettings({ libView: "list" })}><List size={14} /></button>
+    </div>
+  );
+}
 
 const SORTS = [
   { value: "time", label: "Most played" },
@@ -13,7 +24,8 @@ const SORTS = [
 const FILTERS = [["all", "All games"], ["played", "Played"], ["favorites", "Favorites"]];
 
 export default function Library() {
-  const { playtime, favorites, recent, isFavorite, toggleFavorite, openGame, play, setPage } = useApp();
+  const { playtime, favorites, recent, isFavorite, toggleFavorite, openGame, play, setPage, settings } = useApp();
+  const asList = settings.libView === "list";
   const [sort, setSort] = useState("time");
   const [filter, setFilter] = useState("all");
   const [q, setQ] = useState("");
@@ -55,6 +67,7 @@ export default function Library() {
         </label>
         <div className="segmented">{FILTERS.map(([v, l]) => <button key={v} className={filter === v ? "on" : ""} onClick={() => setFilter(v)}>{l}</button>)}</div>
         <Select value={sort} onChange={setSort} options={SORTS} width={170} />
+        <ViewToggle />
       </div>
 
       {games.length === 0 ? (
@@ -63,7 +76,7 @@ export default function Library() {
       ) : list.length === 0 ? (
         <Empty icon={Search} title="Nothing matches" text="Try another filter or search." />
       ) : (
-        <div className="lib-grid">
+        <div className={"lib-grid" + (asList ? " list" : "")}>
           {list.map((g) => {
             const fav = isFavorite(g.universeId);
             return (

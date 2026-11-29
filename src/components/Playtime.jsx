@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { CalendarDays, Clock, Gamepad2, Hourglass, Radio, RotateCcw, Shuffle } from "lucide-react";
 import { pickServer } from "../lib/servers";
-import { useApp } from "../lib/store";
-import { isDesktop } from "../lib/bridge";
+import { useApp, useAsync } from "../lib/store";
+import { api, isDesktop } from "../lib/bridge";
 import { ago, cleanName, duration, totalSeconds } from "../lib/format";
 import { Img } from "./ui";
 
@@ -38,6 +38,31 @@ export function NowPlaying({ compact }) {
         try { const s = await pickServer(nowPlaying.placeId, "hop", nowPlaying.jobId); if (s) play({ placeId: nowPlaying.placeId, universeId: nowPlaying.universeId, name: nowPlaying.name || "Roblox", icon: nowPlaying.icon }, { jobId: s.id }); else toast?.("No other open server found"); } catch (err) { toast?.(err.message); }
         setHopping(false);
       }}><Shuffle size={13} /> {hopping ? "Hopping…" : "Hop"}</button>}
+    </div>
+  );
+}
+
+const RING = ["var(--accent)", "#ffb84d", "#3ff0ff", "#ff5ad8", "#7dff8a", "#8a90a6"];
+function GenreRing({ games }) {
+  const top = games.slice(0, 8);
+  const ids = top.map((g) => g.universeId).join(",");
+  const st = useAsync(() => (top.length ? Promise.all(top.map((g) => api("gameDetails", g.universeId).catch(() => null))) : null), [ids]);
+  if (!st.data) return null;
+  const by = {};
+  top.forEach((g, i) => { const k = st.data[i]?.genre || "Other"; by[k] = (by[k] || 0) + g.seconds; });
+  let rows = Object.entries(by).sort((a, b) => b[1] - a[1]);
+  if (rows.length > 5) rows = [...rows.slice(0, 5), ["Other", rows.slice(5).reduce((n, r) => n + r[1], 0)]];
+  const total = rows.reduce((n, r) => n + r[1], 0) || 1;
+  let at = 0;
+  const C = 2 * Math.PI * 40;
+  return (
+    <div className="pt-card pt-genres">
+      <svg viewBox="0 0 100 100" className="pt-ring" role="img" aria-label="Playtime by genre">
+        <circle cx="50" cy="50" r="40" className="pt-ring-bg" />
+        {rows.map(([k, v], i) => { const len = (v / total) * C; const el = <circle key={k} cx="50" cy="50" r="40" stroke={RING[i]} strokeDasharray={`${Math.max(0, len - 1.5)} ${C}`} strokeDashoffset={-at} />; at += len; return el; })}
+        <text x="50" y="49">{rows.length}</text><text x="50" y="61" className="sm">{rows.length === 1 ? "genre" : "genres"}</text>
+      </svg>
+      <ul>{rows.map(([k, v], i) => <li key={k}><i style={{ background: RING[i] }} />{k}<b>{Math.round((v / total) * 100)}%</b></li>)}</ul>
     </div>
   );
 }
@@ -82,6 +107,7 @@ export function PlaytimeSection() {
               ))}
             </div>
           </div>
+          <GenreRing games={stats.games} />
           <div className="pt-card pt-top">
             {stats.games.slice(0, 5).map((g) => (
               <button key={g.universeId} className="pt-game" onClick={() => openGame({ universeId: g.universeId, placeId: g.placeId, name: g.name || "Game", icon: g.icon })}>

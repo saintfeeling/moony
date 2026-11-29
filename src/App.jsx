@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { RotateCcw, WifiOff, X } from "lucide-react";
 import { AppProvider, useApp } from "./lib/store";
 import { isDesktop } from "./lib/bridge";
@@ -123,15 +123,19 @@ function Frame() {
     return () => { window.removeEventListener("mousemove", onMove); cancelAnimationFrame(raf); };
   }, [settings.reduceMotion]);
   const style = { "--win-r": `${settings.winRadius ?? 16}px`, ...theme.vars, "--accent": a, "--accent-2": b, "--amb-1": theme.ambient[0], "--amb-2": theme.ambient[1], "--amb-3": theme.ambient[2], "--wm-1": theme.wordmark[0], "--wm-2": theme.wordmark[1], "--wm-3": theme.wordmark[2] };
-  const cls = ["frame", "nf", "theme-moonlight", settings.navCollapsed && "nav-collapsed", isDesktop && "desktop", max && "maximized", settings.reduceMotion && "reduce-motion no-anim", showPanel && "with-panel", bgUrl && "has-bg has-art", idle && "idle"].filter(Boolean).join(" ");
+  const cls = ["frame", "nf", "theme-moonlight", settings.navCollapsed && "nav-collapsed", isDesktop && "desktop", max && "maximized", settings.reduceMotion && "reduce-motion no-anim", showPanel && "with-panel", bgUrl && "has-bg has-art", idle && "idle", "corners-" + (settings.corners || "medium")].filter(Boolean).join(" ");
   const key = page + JSON.stringify(route.param?.id ?? route.param?.universeId ?? "");
+  // Pages slide in from the side of the dock button you came from.
+  const order = (p) => { const i = NAV.findIndex((n) => n.id === p); return i < 0 ? NAV.length : i; };
+  const prevPage = useRef(page), dir = useRef("f");
+  if (prevPage.current !== page) { dir.current = order(page) >= order(prevPage.current) ? "f" : "b"; prevPage.current = page; }
 
   return (
     <div className={cls} style={style}>
       
       {bgUrl && <div className={"custom-bg fit-" + (settings.bgFit || "cover")} aria-hidden style={{ "--bg-dim": (settings.bgDim ?? 55) / 100, "--bg-blur": `${settings.bgBlur ?? 0}px` }}>{bgKind === "video" ? <video src={bgUrl} autoPlay loop muted playsInline /> : <img src={bgUrl} alt="" />}</div>}
       <TitleBar onSearch={openSearch} />
-      <main className={"content" + (page === "game" ? " flush" : "")} key={key}>
+      <main className={"content slide-" + dir.current + (page === "game" ? " flush" : "")} key={key}>
         <ErrorBoundary resetKey={key}>
         <Suspense fallback={<PageLoading />}>
         {page === "home" && <Home />}

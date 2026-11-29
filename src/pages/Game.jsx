@@ -104,7 +104,7 @@ function Overview({ g, st, media }) {
         )}
       <div className="stats">
         <Stat icon={Users} label="Playing" value={st.data ? compact(g.playing) : null} />
-        <Stat icon={ThumbsUp} label="Rating" value={st.data ? (g.rating != null ? g.rating + "%" : "—") : null} />
+        <Stat icon={ThumbsUp} label="Rating" value={st.data ? (g.rating != null ? g.rating + "%" : "—") : null} bar={st.data ? g.rating : null} />
         <Stat icon={Eye} label="Visits" value={st.data ? compact(g.visits) : null} />
         <Stat icon={Star} label="Favorites" value={st.data ? compact(g.favorites) : null} />
         <Stat icon={CalendarClock} label="Updated" value={st.data ? ago(g.updated) : null} />
@@ -135,8 +135,9 @@ function Overview({ g, st, media }) {
   );
 }
 
-const Stat = ({ icon: Icon, label, value }) => (
-  <div className="stat"><span className="stat-label"><Icon size={12} /> {label}</span>{value == null ? <Skeleton w={54} h={16} style={{ marginTop: 6 }} /> : <b>{value}</b>}</div>
+const Stat = ({ icon: Icon, label, value, bar }) => (
+  <div className="stat"><span className="stat-label"><Icon size={12} /> {label}</span>{value == null ? <Skeleton w={54} h={16} style={{ marginTop: 6 }} /> : <b>{value}</b>}
+    {bar != null && <span className="stat-bar" title={`${bar}% likes · ${100 - bar}% dislikes`}><i style={{ width: bar + "%" }} /></span>}</div>
 );
 
 function Badges({ universeId }) {

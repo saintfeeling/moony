@@ -6,7 +6,7 @@ import { SlidersHorizontal, CloudMoon, MessageSquareHeart, LayoutDashboard, Mess
 import { useApp } from "../lib/store";
 import { win } from "../lib/bridge";
 import { cleanName } from "../lib/format";
-import { Avatar, Img } from "./ui";
+import { Avatar, Img, Odo } from "./ui";
 import { Logo } from "./Logo";
 import { themeById } from "../lib/themes";
 import { NowPlaying, RecentServers } from "./Playtime";
@@ -90,7 +90,7 @@ export function TitleBar({ onSearch }) {
       <div className="tb-right">
         {nowPlaying ? <button className="tb-status live" onClick={() => setPage("performance")} title="Roblox is running"><i />Playing{nowPlaying.name ? <b>{nowPlaying.name}</b> : null}</button>
           : online != null && <button className="tb-status" onClick={() => setPage("friends")} title="Friends online"><i className={online ? "on" : ""} /><b>{online}</b> online</button>}
-        {robux != null && <button className="robux-pill" title="Your Robux" onClick={() => setPage("market")}><Robux size={13} /> {robux.toLocaleString()}</button>}
+        {robux != null && <button className="robux-pill" title="Your Robux" onClick={() => setPage("market")}><Robux size={13} /> <Odo value={robux} /></button>}
         <div className="tb-group">
         <button className="tb-icon" title="Send feedback" aria-label="Send feedback" onClick={() => window.dispatchEvent(new Event("moony:feedback"))}><MessageSquareHeart size={16} /></button>
         {DISCORD_URL ? <a className="tb-icon discord" href={DISCORD_URL} target="_blank" rel="noreferrer" title="Join the Moony Discord" aria-label="Moony Discord"><DiscordIcon size={16} /></a>

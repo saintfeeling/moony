@@ -77,6 +77,18 @@ export function Img({ src, alt = "", className = "", ...rest }) {
   );
 }
 
+// Numbers that roll digit by digit when they change, like an odometer.
+export function Odo({ value }) {
+  const text = typeof value === "number" ? value.toLocaleString() : String(value ?? "");
+  return (
+    <span className="odo" aria-label={text}>
+      {[...text].map((ch, i) => /\d/.test(ch)
+        ? <span className="odo-d" key={text.length - i} aria-hidden><span style={{ transform: `translateY(-${Number(ch) * 10}%)` }}>{"0123456789".split("").map((n) => <i key={n}>{n}</i>)}</span></span>
+        : <span key={"c" + (text.length - i)} aria-hidden>{ch}</span>)}
+    </span>
+  );
+}
+
 export function Avatar({ src, size = 32, status, alt = "" }) {
   return (
     <span className="avatar-img" style={{ width: size, height: size }}>
