@@ -20,7 +20,7 @@ export default function Party() {
   }, [friends.data, q]);
 
   if (!launchAs) return (
-    <div className="page"><div className="page-head"><h1>Party</h1></div>
+    <div className="page"><div className="page-head"><h1>Party</h1><p>Follow a friend into every server they join.</p></div>
       <Empty icon={PartyPopper} title="Sign in to start a party" text="Party mode follows a friend into their servers, so it needs your Roblox account." action={<button className="btn primary" onClick={() => setPage("accounts")}>Sign in</button>} />
     </div>
   );

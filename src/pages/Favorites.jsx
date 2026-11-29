@@ -2,6 +2,7 @@ import { Compass, Heart, History, Trash2 } from "lucide-react";
 import { useApp } from "../lib/store";
 import { GameTile } from "../components/GameCard";
 import { Empty } from "../components/ui";
+import { PopularShelf } from "../components/PopularShelf";
 
 export default function Favorites() {
   const { favorites, recent, setRecent, setPage } = useApp();
@@ -13,8 +14,8 @@ export default function Favorites() {
       </div>
 
       {favorites.length === 0 ? (
-        <Empty icon={Heart} title="No favorites yet" text="Tap the heart on any game to keep it here."
-          action={<button className="btn primary" onClick={() => setPage("discover")}><Compass size={15} /> Browse games</button>} />
+        <><Empty icon={Heart} title="No favorites yet" text="Tap the heart on any game to keep it here."
+          action={<button className="btn primary" onClick={() => setPage("discover")}><Compass size={15} /> Browse games</button>} /><PopularShelf title="Start with these" /></>
       ) : (
         <div className="tile-grid">{favorites.map((g) => <GameTile key={g.universeId} game={g} />)}</div>
       )}

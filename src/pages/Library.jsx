@@ -3,6 +3,7 @@ import { Clock, Compass, Heart, Library as LibraryIcon, Play, Search, X } from "
 import { useApp } from "../lib/store";
 import { ago, cleanName, duration, totalSeconds } from "../lib/format";
 import { Empty, Img, Select } from "../components/ui";
+import { PopularShelf } from "../components/PopularShelf";
 
 const SORTS = [
   { value: "time", label: "Most played" },
@@ -57,7 +58,8 @@ export default function Library() {
       </div>
 
       {games.length === 0 ? (
-        <Empty icon={LibraryIcon} title="Your library is empty" text="Games you play, launch or favorite collect here." action={<button className="btn primary" onClick={() => setPage("discover")}><Compass size={15} /> Find games</button>} />
+        <><Empty icon={LibraryIcon} title="Your library is empty" text="Games you play, launch or favorite collect here." action={<button className="btn primary" onClick={() => setPage("discover")}><Compass size={15} /> Find games</button>} />
+        <PopularShelf title="Start with these" /></>
       ) : list.length === 0 ? (
         <Empty icon={Search} title="Nothing matches" text="Try another filter or search." />
       ) : (

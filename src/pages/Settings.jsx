@@ -188,7 +188,7 @@ function General() {
       <Row title="Start page" desc="The page Moony opens on.">
         <Select value={START_PAGES.includes(s.startPage) ? s.startPage : "home"} onChange={(v) => u({ startPage: v })} options={[{ value: "home", label: "Home" }, { value: "discover", label: "Discover" }, { value: "favorites", label: "Favorites" }, { value: "friends", label: "Friends" }]} />
       </Row>
-      <Row title="Side panel" desc="Accounts, players online and recent games on the right. Toggle with Ctrl+B.">
+      <Row title="Side panel" desc="Accounts, players online and recent games on the right. Hidden when the window is narrow. Toggle with Ctrl+B.">
         <Toggle checked={s.rightPanel} onChange={(v) => u({ rightPanel: v })} />
       </Row>
     </div>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Heart, Play, Server, ThumbsUp, Users } from "lucide-react";
 import { useApp } from "../lib/store";
 import { cleanName, compact } from "../lib/format";
@@ -12,10 +12,30 @@ const CHARTS = [
   { id: "fun-with-friends", label: "With friends" },
 ];
 
+// Each chart remembers yesterday's ranks on this PC, so rows can show how far a game moved.
+const RANKS_KEY = "moony:chartRanks";
+function useRankMoves(chart, games) {
+  return useMemo(() => {
+    if (!games.length) return {};
+    const today = new Date().toDateString();
+    let all = {};
+    try { all = JSON.parse(localStorage.getItem(RANKS_KEY)) || {}; } catch { /* starts fresh */ }
+    let entry = all[chart];
+    const now = Object.fromEntries(games.map((g, i) => [g.universeId, i + 1]));
+    if (!entry || entry.date !== today) entry = { date: today, prev: entry?.ranks || null, ranks: now };
+    else entry = { ...entry, ranks: now };
+    all[chart] = entry;
+    try { localStorage.setItem(RANKS_KEY, JSON.stringify(all)); } catch { /* not saved, still shows */ }
+    return entry.prev || {};
+  }, [chart, games]);
+}
+
 export default function Charts() {
   const { sorts, loadSorts, play, openGame, isFavorite, toggleFavorite } = useApp();
   const [chart, setChart] = useState(CHARTS[0].id);
-  const games = sorts.data.find((s) => s.id === chart)?.games ?? [];
+  const games = useMemo(() => sorts.data.find((s) => s.id === chart)?.games ?? [], [sorts.data, chart]);
+  const prev = useRankMoves(chart, games);
+  const hasPrev = Object.keys(prev).length > 0;
 
   return (
     <div className="page charts">
@@ -32,7 +52,7 @@ export default function Charts() {
               const fav = isFavorite(g.universeId);
               return (
                 <div className="chart-row" key={g.universeId} style={{ animationDelay: `${Math.min(i, 15) * 22}ms` }} onClick={() => openGame(g)}>
-                  <span className={"rank" + (i < 3 ? " top" : "")}>{i + 1}</span>
+                  <span className={"rank" + (i < 3 ? " top" : "")}>{i + 1}{hasPrev && (() => { const was = prev[g.universeId]; if (!was) return <em className="move new">New</em>; const d = was - (i + 1); return d ? <em className={"move " + (d > 0 ? "up" : "down")}>{d > 0 ? "▲" : "▼"}{Math.abs(d)}</em> : null; })()}</span>
                   <Img src={g.icon} className="chart-art" />
                   <div className="grow chart-info">
                     <b title={g.name}>{cleanName(g.name)}</b>

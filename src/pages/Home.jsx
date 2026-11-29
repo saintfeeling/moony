@@ -59,7 +59,7 @@ function Hero({ game, isRecent }) {
           ? <li><button className="tw-link" onClick={() => setPage("accounts")}>Sign in to see friends</button></li>
           : <li><i className="tw-dot" /><b>{online}</b> friends online</li>}
         {game?.playing != null && <li><b>{compact(game.playing)}</b> playing {isRecent ? "it" : "now"}</li>}
-        <li>Boost <b>{settings.boost ? "on" : "off"}</b></li>
+        <li><button className="tw-chip-btn" onClick={() => setPage("performance")}><Rocket size={13} />Boost <b>{settings.boost ? "on" : "off"}</b></button></li>
       </ul>
     </header>
   );

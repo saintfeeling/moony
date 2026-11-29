@@ -87,7 +87,10 @@ export default function Performance() {
         {log.sessions.length > 0 && <button className="btn ghost sm" onClick={() => window.orbit?.perf?.clear().then(() => { setLog({ sessions: [] }); toast?.("Cleared"); })}><Trash2 size={13} /> Clear</button>}
       </div>
       {!log.sessions.length ? (
-        <Empty icon={Activity} title="No sessions yet" text="Play a game and Moony records your ping, CPU and RAM every 5 seconds." />
+        <div className="perf-sample">
+          <svg viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,80 40,74 80,78 120,60 160,66 200,52 240,58 280,40 320,48 360,44 400,62 440,50 480,56 520,38 560,46 600,42" /><polyline className="b" points="0,100 60,96 120,98 180,90 240,94 300,86 360,90 420,84 480,88 540,82 600,86" /></svg>
+          <div><b>No sessions yet</b><p>Play a game and Moony records your ping, CPU and RAM every 5 seconds. Each session shows up here as a graph like this one.</p></div>
+        </div>
       ) : (
         <div className="perf-layout">
           <div className="perf-list">

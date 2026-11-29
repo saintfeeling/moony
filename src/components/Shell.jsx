@@ -2,7 +2,7 @@ import { DiscordIcon } from "./DiscordIcon";
 import { api } from "../lib/bridge";
 import { DISCORD_URL } from "../lib/links";
 import { useEffect, useRef, useState } from "react";
-import { CloudMoon, MessageSquareHeart, LayoutDashboard, MessageSquare, Newspaper, Shirt, Wand2, ArrowLeft, LibraryBig, ShoppingBag, ChartNoAxesColumn, Server, CheckCircle2, ChevronDown, Compass, Heart, Home, Info, Minus, PanelRight, Play, Search, Settings, Square, Copy, UserPlus, Users, UsersRound, X, AlertCircle, Layers, Gauge, PartyPopper, Sparkles, PanelLeft } from "lucide-react";
+import { SlidersHorizontal, CloudMoon, MessageSquareHeart, LayoutDashboard, MessageSquare, Newspaper, Shirt, Wand2, ArrowLeft, LibraryBig, ShoppingBag, ChartNoAxesColumn, Server, CheckCircle2, ChevronDown, Compass, Heart, Home, Info, Minus, PanelRight, Play, Search, Settings, Square, Copy, UserPlus, Users, UsersRound, X, AlertCircle, Layers, Gauge, PartyPopper, Sparkles, PanelLeft } from "lucide-react";
 import { useApp } from "../lib/store";
 import { win } from "../lib/bridge";
 import { cleanName } from "../lib/format";
@@ -29,6 +29,7 @@ export const NAV = [
   { id: "hud", label: "HUD", icon: LayoutDashboard, group: 3, desc: "The overlay you see on top of Roblox" },
   { id: "tweaks", label: "Tweaks", icon: Wand2, group: 3, desc: "Mods and engine settings (FFlags)" },
   { id: "visuals", label: "Visuals", icon: CloudMoon, group: 3, desc: "Custom skies and graphics looks for Roblox" },
+  { id: "profiles", label: "Profiles", icon: SlidersHorizontal, group: 3, desc: "Switch Visuals, Tweaks, HUD and Boost together" },
   { id: "versions", label: "Versions", icon: Layers, group: 3, desc: "Pick or download a Roblox version" },
   { id: "wrapped", label: "Wrapped", icon: Sparkles, group: 3, desc: "Your Roblox month and year, as a card to share" },
   { id: "accounts", label: "Accounts", icon: UsersRound, group: 4, desc: "Sign in and switch accounts" },
