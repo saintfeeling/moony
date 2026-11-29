@@ -72,7 +72,7 @@ export function createTracker(rust, emit) {
       offset = r.offset;
       if (r.text) for (const l of r.text.split(/\r?\n/)) line(l);
       flush(false);
-    } catch { }
+    } catch { /* best effort: ignore */ }
   }
   async function checkProcess() {
     if (!current) return;

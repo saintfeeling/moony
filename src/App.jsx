@@ -3,7 +3,7 @@ import { RotateCcw, WifiOff, X } from "lucide-react";
 import { AppProvider, useApp } from "./lib/store";
 import { isDesktop } from "./lib/bridge";
 import { cleanName } from "./lib/format";
-import { NAV, ResizeHandles, RightPanel, Dock, TitleBar, Toasts, Tour, useMaximized } from "./components/Shell";
+import { NAV, OfflineBar, ResizeHandles, RightPanel, Dock, TitleBar, Toasts, Tour, useMaximized } from "./components/Shell";
 import { themeById } from "./lib/themes";
 import { loadBg, onBgChange } from "./lib/custombg";
 import { Img, Skeleton } from "./components/ui";
@@ -12,29 +12,31 @@ import { UpdateBanner } from "./components/UpdateBanner";
 import { WhatsNew, FoundUs, FeedbackModal, FeedbackNudge, useLaunchCounter } from "./components/Engage";
 import Home from "./pages/Home";
 import { Boot } from "./components/Boot";
+import { PAGES } from "./lib/pages";
+const Snow = lazy(() => import("./components/Festive").then((m) => ({ default: m.Snow })));
 
-const Discover = lazy(() => import("./pages/Discover"));
-const Favorites = lazy(() => import("./pages/Favorites"));
-const Visuals = lazy(() => import("./pages/Visuals"));
-const Profiles = lazy(() => import("./pages/Profiles"));
-const Charts = lazy(() => import("./pages/Charts"));
-const Servers = lazy(() => import("./pages/Servers"));
-const Friends = lazy(() => import("./pages/Friends"));
-const Accounts = lazy(() => import("./pages/Accounts"));
-const Settings = lazy(() => import("./pages/Settings"));
-const Game = lazy(() => import("./pages/Game"));
-const Profile = lazy(() => import("./pages/Profile"));
-const Library = lazy(() => import("./pages/Library"));
-const Market = lazy(() => import("./pages/Market"));
-const News = lazy(() => import("./pages/News"));
-const AvatarPage = lazy(() => import("./pages/AvatarPage"));
-const Tweaks = lazy(() => import("./pages/Tweaks"));
-const Versions = lazy(() => import("./pages/Versions"));
-const Chat = lazy(() => import("./pages/Chat"));
-const Hud = lazy(() => import("./pages/Hud"));
-const Performance = lazy(() => import("./pages/Performance"));
-const Party = lazy(() => import("./pages/Party"));
-const Wrapped = lazy(() => import("./pages/Wrapped"));
+const Discover = lazy(PAGES.discover);
+const Favorites = lazy(PAGES.favorites);
+const Visuals = lazy(PAGES.visuals);
+const Profiles = lazy(PAGES.profiles);
+const Charts = lazy(PAGES.charts);
+const Servers = lazy(PAGES.servers);
+const Friends = lazy(PAGES.friends);
+const Accounts = lazy(PAGES.accounts);
+const Settings = lazy(PAGES.settings);
+const Game = lazy(PAGES.game);
+const Profile = lazy(PAGES.profile);
+const Library = lazy(PAGES.library);
+const Market = lazy(PAGES.market);
+const News = lazy(PAGES.news);
+const AvatarPage = lazy(PAGES.avatar);
+const Tweaks = lazy(PAGES.tweaks);
+const Versions = lazy(PAGES.versions);
+const Chat = lazy(PAGES.chat);
+const Hud = lazy(PAGES.hud);
+const Performance = lazy(PAGES.performance);
+const Party = lazy(PAGES.party);
+const Wrapped = lazy(PAGES.wrapped);
 const PageLoading = () => <div className="page"><Skeleton w={180} h={26} /><Skeleton w="45%" h={12} style={{ marginTop: 12 }} /></div>;
 
 export default function App() {
@@ -42,7 +44,7 @@ export default function App() {
 }
 
 function Frame() {
-  const { page, route, setPage, back, settings, updateSettings, toast } = useApp();
+  const { page, route, setPage, back, settings, updateSettings } = useApp();
   const max = useMaximized();
   const [searchKey, setSearchKey] = useState(0);
   const [fb, setFb] = useState(false);
@@ -80,9 +82,14 @@ function Frame() {
     const off = () => { clearTimeout(t); t = setTimeout(() => setIdle(true), 3000); };
     const on = () => { clearTimeout(t); setIdle(false); };
     window.addEventListener("blur", off); window.addEventListener("focus", on);
-    document.addEventListener("visibilitychange", () => (document.hidden ? setIdle(true) : on()));
-    return () => { clearTimeout(t); window.removeEventListener("blur", off); window.removeEventListener("focus", on); };
+    const vis = () => (document.hidden ? setIdle(true) : on());
+    document.addEventListener("visibilitychange", vis);
+    return () => { clearTimeout(t); window.removeEventListener("blur", off); window.removeEventListener("focus", on); document.removeEventListener("visibilitychange", vis); };
   }, []);
+  // Background videos stop while Moony is in the background.
+  useEffect(() => { document.querySelectorAll(".custom-bg video").forEach((v) => (idle ? v.pause() : v.play().catch(() => {}))); }, [idle]);
+  // Snow only in December, and only if seasonal effects are on.
+  const seasonal = new Date().getMonth() === 11 && settings.seasonal !== false && !settings.reduceMotion;
   const [narrow, setNarrow] = useState(false);
   useEffect(() => {
     const check = () => setNarrow(window.innerWidth / ((settings.scale || 100) / 100) < 1180);
@@ -135,6 +142,8 @@ function Frame() {
       
       {bgUrl && <div className={"custom-bg fit-" + (settings.bgFit || "cover")} aria-hidden style={{ "--bg-dim": (settings.bgDim ?? 55) / 100, "--bg-blur": `${settings.bgBlur ?? 0}px` }}>{bgKind === "video" ? <video src={bgUrl} autoPlay loop muted playsInline /> : <img src={bgUrl} alt="" />}</div>}
       <TitleBar onSearch={openSearch} />
+      <OfflineBar />
+      {seasonal && page === "home" && <Suspense fallback={null}><Snow density={0.5} /></Suspense>}
       <main className={"content slide-" + dir.current + (page === "game" ? " flush" : "")} key={key}>
         <ErrorBoundary resetKey={key}>
         <Suspense fallback={<PageLoading />}>

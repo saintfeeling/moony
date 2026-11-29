@@ -2,13 +2,13 @@ import { DiscordIcon } from "./DiscordIcon";
 import { api } from "../lib/bridge";
 import { DISCORD_URL } from "../lib/links";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { SlidersHorizontal, CloudMoon, MessageSquareHeart, LayoutDashboard, MessageSquare, Newspaper, Shirt, Wand2, ArrowLeft, LibraryBig, ShoppingBag, ChartNoAxesColumn, Server, CheckCircle2, ChevronDown, Compass, Heart, Home, Info, Minus, PanelRight, Play, Search, Settings, Square, Copy, UserPlus, Users, UsersRound, X, AlertCircle, Layers, Gauge, PartyPopper, Sparkles, PanelLeft } from "lucide-react";
+import { SlidersHorizontal, CloudMoon, MessageSquareHeart, LayoutDashboard, MessageSquare, Newspaper, Shirt, Wand2, ArrowLeft, LibraryBig, ShoppingBag, ChartNoAxesColumn, Server, CheckCircle2, ChevronDown, Compass, Heart, Home, Info, Minus, PanelRight, Play, Search, Settings, Square, Copy, UserPlus, Users, UsersRound, X, AlertCircle, Layers, Gauge, PartyPopper, Sparkles, PanelLeft, WifiOff } from "lucide-react";
 import { useApp } from "../lib/store";
 import { win } from "../lib/bridge";
 import { cleanName } from "../lib/format";
+import { prefetch } from "../lib/pages";
 import { Avatar, Img, Odo } from "./ui";
 import { Logo } from "./Logo";
-import { themeById } from "../lib/themes";
 import { NowPlaying, RecentServers } from "./Playtime";
 import { Robux } from "./RobuxIcon";
 
@@ -103,7 +103,7 @@ export function TitleBar({ onSearch }) {
           <div className="winctl">
             <button onClick={() => win.minimize()} aria-label="Minimize"><Minus size={15} /></button>
             <button onClick={() => win.toggleMaximize()} aria-label={max ? "Restore" : "Maximize"}>{max ? <Copy size={12} style={{ transform: "scaleX(-1)" }} /> : <Square size={12} />}</button>
-            <button className="close" onClick={() => win.close()} aria-label="Close"><X size={16} /></button>
+            <button className="close" onClick={() => (settings.closeToTray && win.hide ? win.hide() : win.close())} aria-label={settings.closeToTray ? "Close to tray" : "Close"} title={settings.closeToTray ? "Moony keeps running in the tray" : undefined}><X size={16} /></button>
           </div>
         )}
       </div>
@@ -240,7 +240,7 @@ export function Dock() {
         {pill && <i className="dock-pill" aria-hidden style={{ transform: `translateX(${pill.x}px)`, width: pill.w }} />}
         <SideNowPlaying />
         {main.map((n) => (
-          <button key={n.id} data-tip={n.label} className={"dock-btn" + (page === n.id ? " on" : "")} onClick={() => go(n.id)} aria-current={page === n.id ? "page" : undefined}>
+          <button key={n.id} data-tip={n.label} className={"dock-btn" + (page === n.id ? " on" : "")} onMouseEnter={() => prefetch(n.id)} onFocus={() => prefetch(n.id)} onClick={() => go(n.id)} aria-current={page === n.id ? "page" : undefined}>
             <n.icon size={17} strokeWidth={page === n.id ? 2.1 : 1.75} /><span>{n.label}</span>
           </button>
         ))}
@@ -329,6 +329,18 @@ export function ResizeHandles() {
     window.addEventListener("pointerup", up);
   };
   return EDGES.map((e) => <div key={e} className={"rz rz-" + e} onPointerDown={start(e)} />);
+}
+
+export function OfflineBar() {
+  const { offline, loadSorts } = useApp();
+  if (!offline) return null;
+  return (
+    <div className="offline-bar" role="status">
+      <WifiOff size={15} />
+      <span><b>You're offline.</b> Showing the games and details Moony saved last time.</span>
+      <button className="btn ghost sm" onClick={loadSorts}>Try again</button>
+    </div>
+  );
 }
 
 export function LaunchBar() {

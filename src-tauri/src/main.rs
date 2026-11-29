@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod auth;
+mod tray;
 mod boost;
 mod discord;
 mod flags;
@@ -51,6 +52,8 @@ async fn ipc(app: tauri::AppHandle, channel: String, args: Vec<Value>) -> Result
         "update:get" => Ok(updater::get(&app)),
         "update:check" => Ok(updater::check(&app).await),
         "update:apply" => Ok(json!(updater::apply(&app))),
+        "startup:get" => Ok(tray::startup_get()),
+        "startup:set" => Ok(tray::startup_set(a(0).as_bool().unwrap_or(false))),
         "app:argv" => Ok(json!(std::env::args().collect::<Vec<_>>())),
         "feedback:send" => {
             let Some(hook) = option_env!("MOONY_FEEDBACK_WEBHOOK") else { return Err("Feedback isn't set up yet. Post it in the Moony Discord instead!".into()) };
@@ -257,6 +260,9 @@ fn main() {
             let dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dir)?;
             hud::start(app.handle().clone());
+            if let Err(e) = tray::start(app.handle()) { eprintln!("tray: {e}"); }
+            // Started with Windows: stay in the tray until opened.
+            if std::env::args().any(|a| a == "--hidden") { if let Some(w) = app.get_webview_window("main") { let _ = w.hide(); } }
             if let Some(w) = app.get_webview_window("main") {
                 round(&w);
                 let w2 = w.clone();

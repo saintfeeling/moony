@@ -25,8 +25,7 @@
 .frame.nf .sv-bucket { display: grid; grid-template-rows: 1fr auto; grid-template-columns: 1fr auto; gap: 3px 4px; height: 100%; }
 .frame.nf .sv-bucket-bar { grid-column: 1 / -1; display: flex; align-items: flex-end; height: 30px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
 .frame.nf .sv-bucket-bar i { display: block; width: 100%; border-radius: 4px; transition: height var(--nf-slow) var(--nf-ease); min-height: 2px; }
-.frame.nf .sv-bucket.t4 i { background: var(--t-great); } .frame.nf .sv-bucket.t3 i { background: var(--t-good); }
-.frame.nf .sv-bucket.t2 i { background: var(--t-ok); } .frame.nf .sv-bucket.t1 i, .frame.nf .sv-bucket.t0 i { background: var(--t-bad); }
+.frame.nf .sv-bucket.t2 i { background: var(--t-ok); } .frame.nf .sv-bucket.t1 i { background: var(--t-bad); }
 .frame.nf .sv-bucket small { font-size: 10.5px; color: var(--text-3); white-space: nowrap; }
 .frame.nf .sv-bucket em { font-style: normal; font-size: 10.5px; color: var(--text-2); font-variant-numeric: tabular-nums; }
 

@@ -1,7 +1,20 @@
 const desktop = typeof window !== "undefined" ? window.orbit : undefined;
 export const isDesktop = !!desktop?.isDesktop;
 
-export async function api(method, ...args) {
+import { cached, prune, read, keyOf } from "./apicache";
+
+const store = typeof localStorage !== "undefined" ? localStorage : null;
+const netEvent = (online) => window.dispatchEvent(new CustomEvent("moony:net", { detail: online }));
+if (store) setTimeout(() => { try { prune(store); } catch { /* storage blocked */ } }, 8000);
+
+/** The last saved copy of a call, whatever its age (for showing something instantly on start). */
+export const cachedCopy = (method, ...args) => (store ? read(store, keyOf(method, args))?.data ?? null : null);
+
+export function api(method, ...args) {
+  return store ? cached(store, method, args, () => rawApi(method, ...args), netEvent) : rawApi(method, ...args);
+}
+
+async function rawApi(method, ...args) {
   if (isDesktop) return desktop.api(method, ...args);
   const res = await fetch(`/__orbit/${method}`, { method: "POST", body: JSON.stringify(args) });
   const json = await res.json();
@@ -25,6 +38,7 @@ export async function launchGame(placeId, opts = {}) {
 export const robloxInstall = () => (isDesktop ? desktop.install() : Promise.resolve(null));
 export const setFpsCap = (fps) => (isDesktop ? desktop.setFps(fps) : Promise.resolve({ ok: false, error: "Only available in the desktop app" }));
 export const win = desktop?.win ?? null;
+export const startupApi = desktop?.startup ?? null;
 export const avatarApi = desktop?.avatar ?? null;
 export const gameViewApi = desktop?.gameView ?? null;
 export const fflagsApi = desktop?.fflags ?? null;

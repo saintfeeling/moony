@@ -69,7 +69,7 @@ export function Visualizer({ bars = 36, media, demo }) {
     const data = new Uint8Array(256);
     (async () => {
       if (window.__TAURI_INTERNALS__) {
-        const poll = async () => { if (stopped) return; try { tauriLevel = await window.__TAURI_INTERNALS__.invoke("ipc", { channel: "media:level", args: [] }); } catch { } setTimeout(poll, 50); };
+        const poll = async () => { if (stopped) return; try { tauriLevel = await window.__TAURI_INTERNALS__.invoke("ipc", { channel: "media:level", args: [] }); } catch { /* best effort: ignore */ } setTimeout(poll, 50); };
         poll();
         if (!stopped) setLive(true);
         return;
@@ -84,7 +84,7 @@ export function Visualizer({ bars = 36, media, demo }) {
         analyser.smoothingTimeConstant = 0.78;
         ctx.createMediaStreamSource(stream).connect(analyser);
         if (!stopped) setLive(true);
-      } catch { }
+      } catch { /* best effort: ignore */ }
     })();
     const draw = (t) => {
       const c = canvas.current;
@@ -134,9 +134,6 @@ export function Visualizer({ bars = 36, media, demo }) {
   );
 }
 
-function useEvery(ms, fn, deps = []) {
-  useEffect(() => { fn(); const t = setInterval(fn, ms); return () => clearInterval(t); }, deps);
-}
 function PingWidget({ ms }) {
   const c = ms == null || ms < 0 ? "" : ms < 80 ? "good" : ms < 160 ? "ok" : "bad";
   return <div className={"hw hw-ping " + c}><small>Ping</small><b>{ms == null ? "…" : ms < 0 ? "No connection" : ms + " ms"}</b></div>;

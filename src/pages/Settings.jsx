@@ -46,7 +46,7 @@ function BackgroundCard({ s, u }) {
     </div>
   );
 }
-import { isDesktop, notifyApi, robloxInstall, setFpsCap } from "../lib/bridge";
+import { isDesktop, notifyApi, robloxInstall, startupApi } from "../lib/bridge";
 import { Segmented, Select, Slider, Toggle } from "../components/ui";
 import { useUpdate } from "../components/UpdateBanner";
 
@@ -135,7 +135,7 @@ export default function Settings() {
 }
 
 function Updates() {
-  const { settings: s, updateSettings: u, setPage } = useApp();
+  const { settings: s, updateSettings: u } = useApp();
   return (
     <div className="settings-group">
       <UpdateRow />
@@ -191,7 +191,25 @@ function General() {
       <Row title="Side panel" desc="Accounts, players online and recent games on the right. Hidden when the window is narrow. Toggle with Ctrl+B." preview={<i className={"sp-panel" + (s.rightPanel ? " on" : "")}><b /></i>}>
         <Toggle checked={s.rightPanel} onChange={(v) => u({ rightPanel: v })} />
       </Row>
+      <StartupRows />
     </div>
+  );
+}
+
+function StartupRows() {
+  const { settings: s, updateSettings: u, toast } = useApp();
+  const [on, setOn] = useState(null);
+  useEffect(() => { startupApi?.get().then(setOn).catch(() => setOn(false)); }, []);
+  if (!startupApi) return null;
+  return (
+    <>
+      <Row title="Start with Windows" desc="Moony opens in the tray when you sign in, so launching a game is instant.">
+        <Toggle checked={!!on} disabled={on == null} onChange={(v) => startupApi.set(v).then((r) => { setOn(r); if (r && !s.closeToTray) u({ closeToTray: true }); }).catch((e) => toast(String(e), "error"))} />
+      </Row>
+      <Row title="Close to tray" desc="The close button hides Moony instead of quitting. Quit from the tray icon.">
+        <Toggle checked={!!s.closeToTray} onChange={(v) => u({ closeToTray: v })} />
+      </Row>
+    </>
   );
 }
 
@@ -219,6 +237,7 @@ function Appearance() {
           <Row title="Corner style" desc="How round buttons, cards and panels are." preview={<i className={"sp-corner " + (s.corners || "medium")} />}>
             <div className="segmented">{[["sharp", "Sharp"], ["medium", "Medium"], ["round", "Round"]].map(([v, l]) => <button key={v} className={(s.corners || "medium") === v ? "on" : ""} onClick={() => u({ corners: v })}>{l}</button>)}</div>
           </Row>
+          <Row title="Seasonal effects" desc="Snow on Home in December."><Toggle checked={s.seasonal !== false} onChange={(v) => u({ seasonal: v })} /></Row>
           <Row title="Reduce motion" desc="Turns off most animations. Also saves CPU." preview={<i className={"sp-motion" + (s.reduceMotion ? " still" : "")}><b /></i>}><Toggle checked={s.reduceMotion} onChange={(v) => u({ reduceMotion: v })} /></Row>
         </div>
       </Section>
@@ -227,26 +246,18 @@ function Appearance() {
 }
 
 function Performance() {
-  const { settings: s, updateSettings: u, toast } = useApp();
+  const { setPage } = useApp();
   const [install, setInstall] = useState(undefined);
   useEffect(() => { robloxInstall().then(setInstall); }, []);
-  const apply = async () => {
-    const r = await setFpsCap(s.fpsCap);
-    toast(r.ok ? (s.fpsCap ? `Frame rate cap set to ${s.fpsCap} FPS` : "Frame rate cap removed") + " — restart Roblox to apply" : r.error, r.ok ? "success" : "error");
-  };
   return (
     <>
       <div className="settings-group">
         <Row title="Roblox Player" desc={!isDesktop ? "Install detection works in the desktop app." : install === undefined ? "Checking…" : install?.installed ? `Installed · ${install.version}` : "Not found. Install Roblox from roblox.com first."}>
           <span className={"pill " + (install?.installed ? "active" : "")}>{install?.installed ? "Detected" : isDesktop ? "Not found" : "Desktop only"}</span>
         </Row>
-        <Row title="Frame rate limit" desc="Written to Roblox's ClientAppSettings.json. 0 uses Roblox's default.">
-          <Slider value={s.fpsCap} min={0} max={360} step={30} onChange={(v) => u({ fpsCap: v })} format={(v) => (v ? v + " FPS" : "Default")} />
+        <Row title="Frame rate limit" desc="Set with Roblox's other engine flags in Tweaks, so the two never overwrite each other.">
+          <button className="btn ghost sm" onClick={() => setPage("tweaks")}>Open Tweaks <ChevronRight size={14} /></button>
         </Row>
-      </div>
-      <div className="settings-actions">
-        <button className="btn primary" onClick={apply} disabled={!install?.installed}>Apply to Roblox</button>
-        <small>Roblox only accepts a few settings from launchers. Frame rate is one of them.</small>
       </div>
     </>
   );

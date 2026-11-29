@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { GameTile, GameTileSkeleton } from "./GameCard";
+import { GameCard, GameCardSkeleton } from "./GameCard";
 import { useDragScroll } from "./useDragScroll";
 
 export function Carousel({ title, icon: Icon, games, loading, action }) {
@@ -38,7 +38,7 @@ export function Carousel({ title, icon: Icon, games, loading, action }) {
       </header>
       <div className={"track-wrap" + (edge.start ? "" : " fade-l") + (edge.end ? "" : " fade-r")}>
         <div className="track" ref={track} onScroll={update}>
-          {loading ? Array.from({ length: 8 }, (_, i) => <GameTileSkeleton key={i} />) : games.map((g) => <GameTile key={g.universeId} game={g} />)}
+          {loading ? Array.from({ length: 8 }, (_, i) => <GameCardSkeleton key={i} />) : games.map((g) => <GameCard key={g.universeId} game={g} />)}
         </div>
       </div>
     </section>

@@ -14,7 +14,7 @@ async function notify(title, body) {
     let ok = await isPermissionGranted();
     if (!ok) ok = (await requestPermission()) === "granted";
     if (ok) sendNotification({ title: String(title).slice(0, 120), body: String(body).slice(0, 240) });
-  } catch { }
+  } catch { /* best effort: ignore */ }
 }
 
 const playerDir = async () => { const st = await rust("versions:info").catch(() => null); const v = st?.installed?.find((x) => x.complete); return v ? String(v.dir) : null; };
@@ -30,7 +30,7 @@ async function checkUpdates() {
       const prev = seen[id];
       seen[id] = g.updated;
       if (prev && g.updated && new Date(g.updated) > new Date(prev)) notify(`${g.name} just updated`, "Open Moony to see what's new.");
-    } catch { }
+    } catch { /* best effort: ignore */ }
   }
   rust("store:set", "game-updates", seen).catch(() => {});
 }
@@ -135,7 +135,7 @@ tracker.on("start", async (s) => {
   splash({ step: "You're in!", progress: 100 }); rust("splash:close", 700).catch(() => {});
   nowPlaying = { universeId: s.universeId, placeId: s.placeId, jobId: s.jobId, name: null, icon: null, startedAt: s.startedAt };
   if (s.universeId) {
-    try { const g = await roblox.gameDetails(s.universeId); nowPlaying = { ...nowPlaying, name: g.name, icon: g.icon }; tracker.setMeta(s.universeId, { name: g.name, icon: g.icon, placeId: g.placeId }); } catch { }
+    try { const g = await roblox.gameDetails(s.universeId); nowPlaying = { ...nowPlaying, name: g.name, icon: g.icon }; tracker.setMeta(s.universeId, { name: g.name, icon: g.icon, placeId: g.placeId }); } catch { /* best effort: ignore */ }
   }
   emit("game:now", nowPlaying);
   updateDiscord();
@@ -237,10 +237,12 @@ if (window.__TAURI_INTERNALS__ && !window.orbit) {
     isDesktop: true,
     runtime: "tauri",
     update: { get: () => rust("update:get"), check: () => rust("update:check"), apply: () => rust("update:apply"), onState: on("update:state") },
+    startup: { get: () => rust("startup:get"), set: (on) => rust("startup:set", on) },
     win: {
       minimize: () => appWin.minimize(),
       toggleMaximize: () => appWin.toggleMaximize(),
       close: () => appWin.close(),
+      hide: () => appWin.hide(),
       isMaximized: () => appWin.isMaximized(),
       onMaximized: (cb) => { let un; appWin.onResized(async () => cb(await appWin.isMaximized())).then((u) => (un = u)); return () => un?.(); },
       resizeStart: (edge) => appWin.startResizeDragging({ n: "North", s: "South", e: "East", w: "West", ne: "NorthEast", nw: "NorthWest", se: "SouthEast", sw: "SouthWest" }[edge] || "SouthEast"),

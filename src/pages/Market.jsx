@@ -85,7 +85,7 @@ function learn(item, weight = 1) {
   for (const w of String(item.name).toLowerCase().match(/[a-z]{3,}/g) || []) if (!STOP.has(w)) t.kw[w] = (t.kw[w] || 0) + weight;
   const kind = item.assetType ? `a${item.assetType}` : item.bundleType ? `b${item.bundleType}` : null;
   if (kind) t.type[kind] = (t.type[kind] || 0) + weight;
-  try { localStorage.setItem(TASTE_KEY, JSON.stringify(t)); } catch { }
+  try { localStorage.setItem(TASTE_KEY, JSON.stringify(t)); } catch { /* best effort: ignore */ }
 }
 const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k]) => k);
 const TYPE_CAT = (k) => (k?.startsWith("b") ? "bodyparts" : [2, 11, 12].includes(Number(k?.slice(1))) ? "clothing" : [61, 48, 49, 50, 51, 52, 53, 54, 55, 56].includes(Number(k?.slice(1))) ? "animations" : "accessories");

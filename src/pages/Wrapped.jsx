@@ -97,7 +97,7 @@ async function draw(cv, d, user, accent) {
 }
 
 export default function Wrapped() {
-  const { playtime, launchAs, settings, toast } = useApp();
+  const { playtime, launchAs, toast } = useApp();
   const [kind, setKind] = useState("month");
   const cv = useRef(null);
   const d = useMemo(() => compute(playtime, kind), [playtime, kind]);

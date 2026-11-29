@@ -25,9 +25,6 @@
 .frame.nf .btn.secondary:hover:not(:disabled) { background: #14305f; }
 
 /* sidebar: the current page is a light pill */
-.frame.nf .sidebar .nav-btn.on { background: #e9eefb !important; color: #06101f !important; border-radius: 10px !important; }
-.frame.nf .sidebar .nav-btn.on svg { color: #06101f !important; }
-.frame.nf .sidebar .nav-btn { border-radius: 10px !important; }
 
 /* segmented controls and chips read as pills too */
 .frame.nf .segmented { border-radius: 999px; }
@@ -35,12 +32,15 @@
 .frame.nf .chip { border-radius: 999px; }
 
 /* cards lift a little on hover */
-.frame.nf .tile, .frame.nf .item-card, .frame.nf .news-card { transition: transform .3s var(--nf-ease), box-shadow .3s var(--nf-ease) !important; }
-.frame.nf .tile:hover, .frame.nf .item-card:hover, .frame.nf .news-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -16px rgba(40, 90, 200, .5), inset 0 0 0 1px #3a5288 !important; }
+.frame.nf .item-card,
+.frame.nf .news-card { transition: transform .3s var(--nf-ease), box-shadow .3s var(--nf-ease) !important; }
+.frame.nf .item-card:hover,
+.frame.nf .news-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -16px rgba(40, 90, 200, .5), inset 0 0 0 1px #3a5288 !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .frame.nf .page-head > *, .frame.nf .page-head > div > * { animation: none; }
-  .frame.nf .tile:hover, .frame.nf .item-card:hover, .frame.nf .news-card:hover { transform: none; }
+  .frame.nf .item-card:hover,
+.frame.nf .news-card:hover { transform: none; }
 }
 
 /* ---- layout: no sidebar, a dock at the bottom like Moony Tweaks ---- */
@@ -102,15 +102,6 @@
 
 .frame.nf .covers-sec { margin-bottom: 36px; }
 .frame.nf .covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px 16px; }
-.frame.nf .cover-card { min-width: 0; animation: tw-rise .5s var(--nf-ease) both; animation-delay: calc(200ms + var(--i) * 40ms); }
-.frame.nf .cover-art { position: relative; aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); transition: transform .35s var(--nf-ease), box-shadow .35s var(--nf-ease); }
-.frame.nf .cover-art img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s var(--nf-ease), filter .3s; }
-.frame.nf .cover-actions { position: absolute; inset: auto 0 0; display: grid; gap: 6px; padding: 10px; background: linear-gradient(transparent, rgba(4, 7, 14, .92) 45%); opacity: 0; transform: translateY(10px); transition: opacity .25s, transform .3s var(--nf-ease); }
-.frame.nf .cover-card:hover .cover-art, .frame.nf .cover-card:focus-within .cover-art { transform: translateY(-5px); box-shadow: 0 20px 40px -14px rgba(40, 90, 200, .55), inset 0 0 0 1px #3a5288; }
-.frame.nf .cover-card:hover img, .frame.nf .cover-card:focus-within img { transform: scale(1.06); filter: brightness(.8); }
-.frame.nf .cover-card:hover .cover-actions, .frame.nf .cover-card:focus-within .cover-actions { opacity: 1; transform: none; }
-.frame.nf .cover-card h3 { margin-top: 9px; font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.frame.nf .cover-card small { font-size: 12px; color: var(--text-3); }
-@media (prefers-reduced-motion: reduce) { .frame.nf .tw-hero *, .frame.nf .cover-card { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .frame.nf .tw-hero * { animation: none !important; } }
 .frame.nf .tw-link { border: 0; padding: 0; background: none; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
 .frame.nf .tw-link:hover { text-decoration: underline; text-underline-offset: 3px; }

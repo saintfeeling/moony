@@ -4,11 +4,10 @@ import { useApp } from "../lib/store";
 const BARS = [
   { id: "fonts", label: "Getting ready" },
   { id: "games", label: "Loading games" },
-  { id: "friends", label: "Loading your friends" },
 ];
 
 export function Boot() {
-  const { sorts, friends, launchAs, settings } = useApp();
+  const { sorts, settings } = useApp();
   const [fonts, setFonts] = useState(false);
   const [timedOut, setTimedOut] = useState(false);
   const [phase, setPhase] = useState("load");
@@ -18,15 +17,14 @@ export function Boot() {
 
   useEffect(() => {
     (document.fonts?.ready || Promise.resolve()).then(() => setFonts(true));
-    const a = setTimeout(() => setMinDone(true), 650);
-    const b = setTimeout(() => setTimedOut(true), 7000);
+    const a = setTimeout(() => setMinDone(true), 350);
+    const b = setTimeout(() => setTimedOut(true), 3500);
     return () => { clearTimeout(a); clearTimeout(b); };
   }, []);
 
   const done = {
     fonts,
     games: sorts.status !== "loading",
-    friends: !launchAs || (friends.status !== "idle" && friends.status !== "loading"),
   };
   const ready = (BARS.every((b) => done[b.id]) && minDone) || timedOut;
   const current = BARS.find((b) => !done[b.id]);

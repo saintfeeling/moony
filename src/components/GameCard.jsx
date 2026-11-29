@@ -1,5 +1,6 @@
 import { Flame, Heart, Play, Server, ThumbsUp, Users } from "lucide-react";
 import { isHot } from "../lib/hot";
+import { prefetch } from "../lib/pages";
 import { useApp } from "../lib/store";
 import { ago, cleanName, compact } from "../lib/format";
 import { Img, Skeleton } from "./ui";
@@ -10,7 +11,7 @@ export function GameCard({ game }) {
   const fav = isFavorite(game.universeId);
   const name = cleanName(game.name);
   return (
-    <article className="gcard" onClick={() => openGame(game)} role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && openGame(game)} aria-label={name}>
+    <article className="gcard" onMouseEnter={() => prefetch("game")} onClick={() => openGame(game)} role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && openGame(game)} aria-label={name}>
       <div className="gcard-art">
         <Img src={game.icon} alt="" />
         {game.playing != null && <span className="gcard-live"><i />{compact(game.playing)}</span>}
@@ -42,8 +43,3 @@ export function GameCardSkeleton() {
   );
 }
 
-// Older names kept so every page that shows games gets the new card.
-export const GameTile = GameCard;
-export const GameWide = GameCard;
-export const GameTileSkeleton = GameCardSkeleton;
-export const GameWideSkeleton = GameCardSkeleton;

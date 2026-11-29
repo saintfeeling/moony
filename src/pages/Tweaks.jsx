@@ -182,6 +182,10 @@ function FFlags() {
 
   return (
     <>
+      <div className="fps-cap">
+        <div><b>Frame rate limit</b><small>Roblox caps at 60 FPS by default. Save to Roblox to apply.</small></div>
+        <div className="segmented">{[[0, "Default"], [120, "120"], [144, "144"], [240, "240"], [360, "360"]].map(([v, l]) => <button key={v} className={(draft.DFIntTaskSchedulerTargetFps || 0) === v ? "on" : ""} onClick={() => setFlag("DFIntTaskSchedulerTargetFps", v || null)}>{l}</button>)}</div>
+      </div>
       <PresetLibrary draft={draft} setDraft={(fn) => { setDraft(fn); if (mode === "json") setRaw((r) => { try { return JSON.stringify(fn(JSON.parse(r || "{}")), null, 2); } catch { return r; } }); }} />
       <div className="fflag-bar">
         <Segmented value={mode} onChange={switchMode} options={[{ value: "table", label: `All flags (${count})` }, { value: "json", label: "JSON" }]} />

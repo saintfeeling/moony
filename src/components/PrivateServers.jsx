@@ -40,7 +40,7 @@ export function PrivateServers({ placeId }) {
       try {
         const universeId = target.universeId || (await api("placeUniverse", target.placeId).catch(() => null));
         if (universeId) game = await api("gameDetails", universeId);
-      } catch { }
+      } catch { /* best effort: ignore */ }
       const entry = { id: `${target.placeId}:${target.linkCode}`, placeId: Number(target.placeId), linkCode: target.linkCode, universeId: game.universeId || null, name: game.name || "Private server", icon: game.icon || null, label: "" };
       if (privateServers.some((p) => p.id === entry.id)) throw new Error("That server is already saved.");
       setPrivateServers((l) => [entry, ...l]);

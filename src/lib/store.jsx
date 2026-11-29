@@ -1,11 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { themeById } from "./themes";
-import { api, auth, discordApi, launchGame, notifyApi, playtimeApi, win } from "./bridge";
+import { api, auth, discordApi, launchGame, notifyApi, playtimeApi, win, cachedCopy } from "./bridge";
 
 const read = (key, fallback) => {
   try { const v = JSON.parse(localStorage.getItem("orbit:" + key)); return v ?? fallback; } catch { return fallback; }
 };
-const write = (key, v) => { try { localStorage.setItem("orbit:" + key, JSON.stringify(v)); } catch { } };
+const write = (key, v) => { try { localStorage.setItem("orbit:" + key, JSON.stringify(v)); } catch { /* best effort: ignore */ } };
 
 function usePersisted(key, fallback) {
   const [v, setV] = useState(() => read(key, fallback));
@@ -122,10 +122,12 @@ export function AppProvider({ children }) {
   }, []);
 
   const loadSorts = useCallback(() => {
-    setSorts((p) => ({ ...p, status: "loading", error: null }));
+    // Show the last saved charts straight away, then refresh them.
+    const copy = cachedCopy("sorts");
+    setSorts((p) => (Array.isArray(copy) && !p.data.length ? { status: "ready", data: copy, error: null } : { ...p, status: p.data.length ? p.status : "loading", error: null }));
     api("sorts")
       .then((data) => setSorts(Array.isArray(data) ? { status: "ready", data, error: null } : { status: "error", data: [], error: "Roblox returned no games. Try again" }))
-      .catch((e) => setSorts({ status: "error", data: [], error: e.message }));
+      .catch((e) => setSorts((p) => (p.data.length ? { ...p, status: "ready" } : { status: "error", data: [], error: e.message })));
   }, []);
   useEffect(loadSorts, [loadSorts]);
 
@@ -162,6 +164,14 @@ export function AppProvider({ children }) {
   const [playtime, setPlaytime] = useState({ games: {}, days: {} });
   const [nowPlaying, setNowPlaying] = useState(null);
   const [launching, setLaunching] = useState(null);
+  const [offline, setOffline] = useState(typeof navigator !== "undefined" && navigator.onLine === false);
+  useEffect(() => {
+    const net = (e) => setOffline(!e.detail);
+    const down = () => setOffline(true), up = () => { setOffline(false); };
+    window.addEventListener("moony:net", net); window.addEventListener("offline", down); window.addEventListener("online", up);
+    return () => { window.removeEventListener("moony:net", net); window.removeEventListener("offline", down); window.removeEventListener("online", up); };
+  }, []);
+  useEffect(() => { if (!offline) return; const t = setInterval(() => { if (navigator.onLine !== false) loadSorts(); }, 30000); return () => clearInterval(t); }, [offline]);
   useEffect(() => { if (nowPlaying) setLaunching(null); }, [nowPlaying]);
   useEffect(() => { if (!launching) return; const t = setTimeout(() => setLaunching(null), 14000); return () => clearTimeout(t); }, [launching]);
   useEffect(() => {
@@ -313,7 +323,7 @@ export function AppProvider({ children }) {
           toast(`Following ${cur.leader.displayName} into ${p.lastLocation || "their game"}`, "success");
           play({ placeId: p.placeId, universeId: p.universeId, name: p.lastLocation || "Party game" }, { jobId: p.gameId });
         } else if (cur.state !== st || cur.where !== p.lastLocation) setParty({ ...cur, state: st, where: p.lastLocation });
-      } catch { }
+      } catch { /* best effort: ignore */ }
     };
     tick();
     const t = setInterval(tick, 8000);
@@ -358,8 +368,8 @@ export function AppProvider({ children }) {
     favorites, setFavorites, isFavorite, toggleFavorite,
     recent, setRecent, tracked, setTracked,
     sorts, loadSorts, play, joinFriend, toast, toasts,
-    isSignedIn, signIn, signOut, launchAs, friends, loadFriends, playtime, nowPlaying, discordState, launching, setLaunching,
-  }), [launching, party, rejoinOffer, route, back, canGoBack, openGame, openProfile, robux, refreshRobux, privateServers, setPrivateServers, playtime, nowPlaying, discordState, friends, loadFriends, s, updateSettings, page, gameOpen, accounts, setAccounts, activeAccount, setActiveId, favorites, setFavorites, isFavorite, toggleFavorite, recent, setRecent, tracked, setTracked, sorts, loadSorts, play, joinFriend, toast, toasts, isSignedIn, signIn, signOut, launchAs]);
+    isSignedIn, signIn, signOut, launchAs, friends, loadFriends, playtime, nowPlaying, discordState, launching, setLaunching, offline,
+  }), [launching, offline, party, rejoinOffer, route, back, canGoBack, openGame, openProfile, robux, refreshRobux, privateServers, setPrivateServers, playtime, nowPlaying, discordState, friends, loadFriends, s, updateSettings, page, gameOpen, accounts, setAccounts, activeAccount, setActiveId, favorites, setFavorites, isFavorite, toggleFavorite, recent, setRecent, tracked, setTracked, sorts, loadSorts, play, joinFriend, toast, toasts, isSignedIn, signIn, signOut, launchAs]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -4,7 +4,7 @@ import { suggest } from "../lib/fuzzy";
 import { cleanName } from "../lib/format";
 import { useApp, useAsync } from "../lib/store";
 import { api } from "../lib/bridge";
-import { GameWide, GameWideSkeleton } from "../components/GameCard";
+import { GameCard, GameCardSkeleton } from "../components/GameCard";
 import { Empty, ErrorState, Img } from "../components/ui";
 import { Scroller } from "../components/Scroller";
 
@@ -38,11 +38,11 @@ function ForYou({ allGames }) {
     <div className="for-you">
       {because.length > 0 && <>
         <div className="results-head"><span>Because you played <b>{top.data?.name}</b></span><small>{genre}</small></div>
-        <Scroller className="for-you-row">{because.map((g) => <div className="for-you-item" key={g.universeId}><GameWide game={g} /></div>)}</Scroller>
+        <Scroller className="for-you-row">{because.map((g) => <div className="for-you-item" key={g.universeId}><GameCard game={g} /></div>)}</Scroller>
       </>}
       {gems.length > 0 && <>
         <div className="results-head"><span>Hidden gems</span><small>Loved by players, not crowded yet</small></div>
-        <Scroller className="for-you-row">{gems.map((g) => <div className="for-you-item" key={g.universeId}><GameWide game={g} /></div>)}</Scroller>
+        <Scroller className="for-you-row">{gems.map((g) => <div className="for-you-item" key={g.universeId}><GameCard game={g} /></div>)}</Scroller>
       </>}
     </div>
   );
@@ -154,11 +154,11 @@ export default function Discover({ focusKey }) {
       </div>
 
       {error ? <ErrorState message={error} onRetry={searching ? () => setDebounced((d) => d + " ") : loadSorts} />
-        : loading ? <div className="wide-grid">{Array.from({ length: 9 }, (_, i) => <GameWideSkeleton key={i} />)}</div>
+        : loading ? <div className="wide-grid">{Array.from({ length: 9 }, (_, i) => <GameCardSkeleton key={i} />)}</div>
         : list.length === 0 ? (searching ? <NoMatch q={debounced} names={allGames.map((g) => g.name)} onPick={setQuery} trending={trending} /> : <Empty icon={SearchX} title="No games found" text={genre !== "All" ? `No ${genre} games matched. Try another category or search.` : "Try a different search."} />)
         : (
           <>
-            <div className="wide-grid">{list.slice(0, shown).map((g) => <GameWide key={g.universeId} game={g} />)}</div>
+            <div className="wide-grid">{list.slice(0, shown).map((g) => <GameCard key={g.universeId} game={g} />)}</div>
             {shown < list.length && <button className="btn ghost load-more" onClick={() => setShown((n) => n + PAGE)}>Show more ({list.length - shown} left)</button>}
           </>
         )}
