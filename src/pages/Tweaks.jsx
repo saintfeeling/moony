@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link2, Brush, Check, Code2, FileUp, Globe, Pause, Play, Plus, RefreshCw, RotateCcw, Save, Search, Sliders, Trash2, Wand2, WifiOff } from "lucide-react";
 import { useApp } from "../lib/store";
+import { MousePointer2, Type, Volume2 } from "lucide-react";
+
+const GROUP_ICON = { Cursors: MousePointer2, Sounds: Volume2, Text: Type };
 import { fflagsApi, modsApi } from "../lib/bridge";
 import { Empty, Segmented, Toggle } from "../components/ui";
 
@@ -8,10 +11,12 @@ export default function Tweaks() {
   const [tab, setTab] = useState("mods");
   return (
     <div className="page tweaks">
-      <div className="page-head"><h1>Tweaks</h1><p>Mods and engine settings for the Roblox player on this PC. Previews update as you change things.</p></div>
-      <div className="underline-tabs">
-        <button className={tab === "mods" ? "on" : ""} onClick={() => setTab("mods")}><Brush size={13} style={{ marginRight: 6, verticalAlign: -2 }} />Mods</button>
-        <button className={tab === "fflags" ? "on" : ""} onClick={() => setTab("fflags")}><Sliders size={13} style={{ marginRight: 6, verticalAlign: -2 }} />FFlags</button>
+      <div className="tw-head">
+        <div className="page-head"><h1>Tweaks</h1><p>Mods and engine settings for the Roblox player on this PC. Previews update as you change things.</p></div>
+        <div className="tw-tabs" role="tablist">
+          <button role="tab" aria-selected={tab === "mods"} className={tab === "mods" ? "on" : ""} onClick={() => setTab("mods")}><Brush size={14} />Mods</button>
+          <button role="tab" aria-selected={tab === "fflags"} className={tab === "fflags" ? "on" : ""} onClick={() => setTab("fflags")}><Sliders size={14} />FFlags</button>
+        </div>
       </div>
       {!modsApi ? <Empty icon={Wand2} title="Desktop app only" text="Tweaks change files in your Roblox install, so they work in the desktop app." />
         : tab === "mods" ? <Mods /> : <FFlags />}
@@ -42,14 +47,15 @@ function Mods() {
     <div className="mods-layout">
       <div className="mods-list">
         {Object.entries(groups).map(([g, items]) => (
-          <div key={g}>
+          <div key={g} className="tw-group">
             <h3 className="list-title">{g}</h3>
-            {items.map(([k, v]) => (
-              <button key={k} className={"mod-row" + (sel === k ? " on" : "")} onClick={() => setSel(k)}>
-                <b>{v.label}</b>
-                <small className={v.current ? "signed" : ""}>{v.current ? v.current.name : "Default"}</small>
+            {items.map(([k, v]) => { const Icon = GROUP_ICON[g] || Wand2; return (
+              <button key={k} className={"mod-row tw-row" + (sel === k ? " on" : "") + (v.current ? " modded" : "")} onClick={() => setSel(k)}>
+                <span className="tw-ic"><Icon size={15} /></span>
+                <span className="tw-txt"><b>{v.label}</b><small>{v.current ? v.current.name : "Roblox default"}</small></span>
+                {v.current && <i className="tw-dot" aria-label="Changed" />}
               </button>
-            ))}
+            ); })}
           </div>
         ))}
       </div>

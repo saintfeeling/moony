@@ -1,0 +1,29 @@
+// Development only: sample desktop APIs so the HUD, Tweaks and Visuals pages can be designed in a browser.
+// Turn on with localStorage.setItem("moony:mock", "1") and reload. Never active in a built app (import.meta.env.DEV is false there).
+import presets from "../src-tauri/src/fflag-presets.json";
+
+if (import.meta.env.DEV && typeof window !== "undefined" && !window.orbit && localStorage.getItem("moony:mock")) {
+  const ok = (status) => Promise.resolve({ ok: true, status });
+  let flags = { FIntDebugForceMSAASamples: 4 };
+  const kinds = {
+    cursor: { label: "Cursor", group: "Cursors", ext: [".png"], available: true, presets: { classic: "Classic 2013 cursor" }, current: { name: "Classic white" } },
+    crosshair: { label: "Shift-lock crosshair", group: "Cursors", ext: [".png"], available: true, presets: {}, current: null },
+    ibeam: { label: "Text cursor", group: "Cursors", ext: [".png"], available: true, presets: {}, current: null },
+    death: { label: "Death sound", group: "Sounds", ext: [".ogg", ".mp3"], available: true, presets: { classic: "Classic “oof”" }, current: { preset: "classic", name: "Classic “oof”" } },
+    jump: { label: "Jump sound", group: "Sounds", ext: [".ogg", ".mp3"], available: true, presets: {}, current: null },
+    footsteps: { label: "Footsteps", group: "Sounds", ext: [".ogg", ".mp3"], available: true, presets: {}, current: null },
+    font: { label: "Font", group: "Text", ext: [".ttf", ".otf"], available: true, presets: {}, current: null },
+    sky: { label: "Sky", group: "Visuals", ext: [".tex"], available: true, presets: {}, current: null },
+  };
+  const status = () => ({ installed: true, version: "version-2c6fd5e09aaf4cfa", upToDate: true, kinds });
+  window.orbit = {
+    mods: {
+      status: () => Promise.resolve(status()), preview: () => Promise.resolve({}), onReapplied: () => () => {},
+      preset: () => ok(status()), pick: () => Promise.resolve({ cancelled: true }), remove: () => ok(status()), online: () => ok(status()),
+      skyOnline: () => ok(status()), skyImport: () => Promise.resolve({ cancelled: true }),
+    },
+    fflags: { get: () => Promise.resolve({ flags, installed: true, version: "version-2c6fd5e09aaf4cfa", upToDate: true }), set: (f) => { flags = f; return Promise.resolve({ flags, installed: true, upToDate: true }); }, presets: () => Promise.resolve({ ...presets, online: false }) },
+    hud: { status: () => Promise.resolve({ showing: false, roblox: false, size: { width: 1920, height: 1080 } }), onStatus: () => () => {} },
+    media: { get: () => Promise.resolve(null), onChange: () => () => {} },
+  };
+}

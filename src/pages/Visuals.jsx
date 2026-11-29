@@ -90,42 +90,32 @@ export default function Visuals() {
         <p>Skies and graphics settings for Roblox, applied by Moony every time a game starts.</p>
       </header>
 
-      <section className="vx-stage">
-        <div className="vx-view">
-          {hero ? <img src={hero} alt="" key={hero} /> : <div className="vx-default">{draft.sky === "custom" ? "Your imported sky" : "Roblox's own sky"}</div>}
-          <div className="vx-view-label">
-            <small>{preset ? "Preset" : "Custom"}</small>
+      <section className="vx-hero">
+        {hero ? <img className="vx-hero-img" src={hero} alt="" key={hero} /> : <div className="vx-hero-img vx-default">{draft.sky === "custom" ? "Your imported sky" : "Roblox's own sky"}</div>}
+        <div className="vx-hero-top">
+          <div className={"vx-status " + (status === "On" ? "on" : status === "Off" ? "off" : "pending")}><i />{status}</div>
+        </div>
+        <div className="vx-hero-body">
+          <div className="vx-hero-title">
+            <small>{preset ? "Preset" : "Custom look"}</small>
             <b>{preset ? preset.name : draft.name || "Custom look"}</b>
-            {preset && <span>{preset.desc}</span>}
+            <span>{preset ? preset.desc : `${draft.sky === null ? "Roblox sky" : draft.sky === "custom" ? "Your sky" : skyOf(draft.sky)?.name} · ${QUALITY[draft.quality]?.label || "Custom"} quality`}</span>
+          </div>
+          <div className="vx-actions">
+            <button className="btn secondary" disabled={!desktop || busy || !saved.applied} onClick={turnOff}><Power size={14} /> Turn off</button>
+            <button className="btn primary lg" disabled={!desktop || busy || !dirty} onClick={() => apply(draft)}><Check size={16} /> {busy ? "Applying…" : dirty ? "Apply" : "Applied"}</button>
           </div>
         </div>
-        <aside className="vx-side">
-          <div className={"vx-status " + (status === "On" ? "on" : status === "Off" ? "off" : "pending")}><i />{status}</div>
-          <dl className="vx-sum">
-            <div><dt>Sky</dt><dd>{draft.sky === null ? "Roblox default" : draft.sky === "custom" ? "Your sky" : skyOf(draft.sky)?.name}</dd></div>
-            <div><dt>Quality</dt><dd>{QUALITY[draft.quality]?.label || "Custom"}</dd></div>
-            {Object.entries(OPTIONS).map(([k, o]) => <div key={k}><dt>{o.label}</dt><dd>{o.names[draft[k]]}</dd></div>)}
-          </dl>
-          <div className="vx-actions">
-            <button className="btn primary lg" disabled={!desktop || busy || !dirty} onClick={() => apply(draft)}><Check size={16} /> {busy ? "Applying…" : dirty ? "Apply" : "Applied"}</button>
-            <button className="btn secondary" disabled={!desktop || busy || !saved.applied} onClick={turnOff}><Power size={14} /> Turn off</button>
-          </div>
-          {!desktop ? <p className="vx-note">Visuals change files in your Roblox install, so they work in the desktop app.</p>
-            : <p className="vx-note">Shows when you start a game from Moony. Bloxstrap, Fishstrap and the Roblox website use their own copy of Roblox, so they won't show it.</p>}
-        </aside>
-      </section>
-
-      <section className="vx-block">
-        <h2>Presets</h2>
-        <Scroller className="vx-presets">
+        <Scroller className="vx-strip">
           {PRESETS.map((p) => (
-            <button key={p.id} className={"vx-preset" + (same(p.profile, draft) ? " on" : "")} onClick={() => setDraft(p.profile)}>
-              <span className="vx-thumb">{previewOf(p.profile.sky) ? <img src={previewOf(p.profile.sky)} alt="" loading="lazy" /> : <i>Roblox sky</i>}</span>
-              <b>{p.name}</b><small>{QUALITY[p.profile.quality].label} quality</small>
+            <button key={p.id} className={"vx-chipset" + (same(p.profile, draft) ? " on" : "")} onClick={() => setDraft(p.profile)}>
+              <span>{previewOf(p.profile.sky) ? <img src={previewOf(p.profile.sky)} alt="" loading="lazy" /> : null}</span>
+              <b>{p.name}</b>
             </button>
           ))}
         </Scroller>
       </section>
+      <p className="vx-note vx-under">{desktop ? "Shows when you start a game from Moony. Bloxstrap, Fishstrap and the Roblox website use their own copy of Roblox, so they won't show it." : "Visuals change files in your Roblox install, so they work in the desktop app."}</p>
 
       <div className="vx-cols">
         <section className="vx-block">

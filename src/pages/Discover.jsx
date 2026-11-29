@@ -3,7 +3,7 @@ import { Search, SearchX, X } from "lucide-react";
 import { useApp, useAsync } from "../lib/store";
 import { api } from "../lib/bridge";
 import { GameWide, GameWideSkeleton } from "../components/GameCard";
-import { Empty, ErrorState, Select } from "../components/ui";
+import { Empty, ErrorState } from "../components/ui";
 import { Scroller } from "../components/Scroller";
 
 const SORT_OPTIONS = [
@@ -17,6 +17,7 @@ const SORT_OPTIONS = [
 
 const GENRES = ["Action", "Adventure", "Entertainment", "Obby & Platformer", "Party & Casual", "Puzzle", "RPG", "Roleplay & Avatar Sim", "Shooter", "Shopping", "Simulation", "Social", "Sports & Racing", "Strategy", "Survival", "Education"];
 const PAGE = 60;
+const SUGGEST = ["tycoon", "obby", "horror", "simulator", "anime", "racing"];
 
 function ForYou({ allGames }) {
   const { playtime } = useApp();
@@ -86,20 +87,29 @@ export default function Discover({ focusKey }) {
         <p>Search every experience on Roblox, or browse by chart and genre.</p>
       </div>
 
-      <div className="discover-bar">
-        <label className="search-field">
-          <Search size={16} />
-          <input ref={input} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search games, e.g. tycoon, obby, horror…" />
-          {query && <button className="clear" onClick={() => setQuery("")} aria-label="Clear search"><X size={14} /></button>}
+      <section className="dx-search">
+        <label className={"dx-field" + (query ? " has" : "")}>
+          <Search size={20} />
+          <input ref={input} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search every game on Roblox" aria-label="Search games" />
+          {query ? <button className="clear" onClick={() => setQuery("")} aria-label="Clear search"><X size={16} /></button> : <kbd>Ctrl K</kbd>}
         </label>
-        {!searching && genre === "All" && <Select value={sortId} onChange={setSortId} options={SORT_OPTIONS} width={190} />}
-      </div>
-
-      <Scroller className="chips">
-        {["All", ...GENRES].map((g) => (
-          <button key={g} className={"chip" + (genre === g ? " on" : "")} onClick={() => setGenre(g)}>{g}</button>
-        ))}
-      </Scroller>
+        {!query && (
+          <div className="dx-try">
+            <span>Try</span>
+            {SUGGEST.map((t) => <button key={t} onClick={() => setQuery(t)}>{t}</button>)}
+          </div>
+        )}
+        {!searching && genre === "All" && (
+          <div className="dx-sorts" role="tablist" aria-label="Sort">
+            {SORT_OPTIONS.map((o) => <button key={o.value} role="tab" aria-selected={sortId === o.value} className={sortId === o.value ? "on" : ""} onClick={() => setSortId(o.value)}>{o.label}</button>)}
+          </div>
+        )}
+        <Scroller className="chips">
+          {["All", ...GENRES].map((g) => (
+            <button key={g} className={"chip" + (genre === g ? " on" : "")} onClick={() => setGenre(g)}>{g === "All" ? "All genres" : g}</button>
+          ))}
+        </Scroller>
+      </section>
 
       {!searching && genre === "All" && sortId === "all" && <ForYou allGames={allGames} />}
 

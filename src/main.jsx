@@ -1,3 +1,4 @@
+import "./devmock.js" // dev-only sample data, must load before anything reads window.orbit
 import "./host/tauri.js";
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
