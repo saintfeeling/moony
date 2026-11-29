@@ -7,6 +7,7 @@ import { ServerList } from "../components/ServerList";
 import { useDragScroll } from "../components/useDragScroll";
 import { GamePlaytime } from "../components/Playtime";
 import { RichStats } from "../components/Stats";
+import { useImageTint } from "../lib/tint";
 import { Avatar, Empty, ErrorState, Img, Skeleton } from "../components/ui";
 
 const TABS = [["overview", "Overview"], ["servers", "Servers"], ["badges", "Badges"], ["friends", "Friends"], ["stats", "Your stats"]];
@@ -19,10 +20,11 @@ export default function Game({ seed }) {
   const g = { ...seed, ...(st.data || {}) };
   const fav = isFavorite(g.universeId);
   const mine = playtime.games?.[g.universeId];
+  const tint = useImageTint(g.icon);
   useEffect(() => setTab(seed.tab || "overview"), [seed.universeId, seed.tab]);
 
   return (
-    <div className="game-page">
+    <div className={"game-page" + (tint ? " tinted" : "")} style={tint ? { "--gp-tint": tint.join(" ") } : undefined}>
       <Img src={(media.data && media.data[0]) || g.banner || g.icon} className="gp-ambient" />
       <div className="gp-hero">
         <Img src={(media.data && media.data[0]) || g.banner || g.icon} className="gp-hero-art" />

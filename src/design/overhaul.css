@@ -489,3 +489,20 @@
 @media (max-width: 900px) { .frame.nf .tb-status { display: none; } }
 @media (prefers-reduced-motion: reduce) { .frame.nf .tb-status i { animation: none !important; } .frame.nf .tb-crumb { animation: none; } }
 .frame.nf .titlebar::after { height: 1.5px; opacity: 1; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 60%, transparent)); }
+
+/* Game page takes its colour from the game's icon */
+.frame.nf .game-page.tinted { --accent: rgb(var(--gp-tint)); }
+.frame.nf .game-page.tinted .gp-actions .btn.primary { background: rgb(var(--gp-tint)) !important; color: #0a0a12 !important; box-shadow: 0 6px 24px -6px rgb(var(--gp-tint) / .6) !important; }
+.frame.nf .game-page.tinted .gp-hero-shade { background: linear-gradient(0deg, var(--bg-1) 0%, rgb(var(--gp-tint) / .16) 40%, transparent 100%), linear-gradient(0deg, var(--bg-1) 0%, color-mix(in srgb, var(--bg-1) 55%, transparent) 45%, transparent 100%) !important; }
+.frame.nf .game-page.tinted .underline-tabs > button.on { color: rgb(var(--gp-tint)) !important; box-shadow: inset 0 -2px 0 rgb(var(--gp-tint)) !important; }
+.frame.nf .game-page.tinted .badge-progress > i { background: rgb(var(--gp-tint)) !important; }
+.frame.nf .game-page .gp-actions .btn.primary, .frame.nf .game-page .gp-hero-shade { transition: background .5s, box-shadow .5s; }
+
+/* One loading shimmer everywhere: skeletons and images still loading share the same sweep */
+.frame.nf .skeleton, .frame.nf .img.pending { position: relative; overflow: hidden; background: var(--surface-2) !important; animation: none !important; }
+.frame.nf .skeleton::after, .frame.nf .img.pending::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / .07) 50%, transparent 80%); transform: translateX(-100%); animation: nf-sweep 1.5s ease-in-out infinite; }
+.frame.nf .img > img { opacity: 0; transition: opacity .35s ease; }
+.frame.nf .img.loaded > img { opacity: 1; }
+.frame.nf .avatar-img { background: var(--surface-2); }
+@keyframes nf-sweep { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .frame.nf .skeleton::after, .frame.nf .img.pending::after { animation: none; } }
