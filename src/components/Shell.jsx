@@ -71,28 +71,34 @@ export function useMaximized() {
 }
 
 export function TitleBar({ onSearch }) {
-  const { settings, updateSettings, setPage, back, canGoBack, robux, toast, page } = useApp();
+  const { settings, updateSettings, setPage, back, canGoBack, robux, toast, page, nowPlaying, friends, launchAs } = useApp();
   const max = useMaximized();
   const here = NAV.find((n) => n.id === page);
   const crumb = here ? here.label : page === "game" ? "Game" : page === "profile" ? "Profile" : "";
+  const CrumbIcon = here?.icon || (page === "game" ? Play : page === "profile" ? UsersRound : null);
+  const online = launchAs ? (friends.data || []).filter((f) => f.presence?.type > 0).length : null;
   return (
     <header className="titlebar" data-tauri-drag-region onDoubleClick={(e) => e.target === e.currentTarget && win?.toggleMaximize()}>
       <div className="tb-left" data-tauri-drag-region>
         <button className="tb-logo" onClick={() => setPage("home")} aria-label="Moony home"><Logo size={20} /><span>moony</span></button>
         <button className="tb-icon" onClick={back} disabled={!canGoBack} aria-label="Back" title="Back (Alt+Left)"><ArrowLeft size={16} /></button>
-        <span className="tb-crumb" data-tauri-drag-region>{crumb}</span>
+        {crumb && <span className="tb-crumb" key={page} data-tauri-drag-region>{CrumbIcon && <i className="tb-crumb-ic"><CrumbIcon size={13} /></i>}<b>{crumb}</b></span>}
       </div>
       <button className="tb-search" onClick={onSearch}>
         <Search size={14} /><span>Search Roblox games</span><kbd>Ctrl K</kbd>
       </button>
       <div className="tb-right">
+        {nowPlaying ? <button className="tb-status live" onClick={() => setPage("performance")} title="Roblox is running"><i />Playing{nowPlaying.name ? <b>{nowPlaying.name}</b> : null}</button>
+          : online != null && <button className="tb-status" onClick={() => setPage("friends")} title="Friends online"><i className={online ? "on" : ""} /><b>{online}</b> online</button>}
         {robux != null && <button className="robux-pill" title="Your Robux" onClick={() => setPage("market")}><Robux size={13} /> {robux.toLocaleString()}</button>}
+        <div className="tb-group">
         <button className="tb-icon" title="Send feedback" aria-label="Send feedback" onClick={() => window.dispatchEvent(new Event("moony:feedback"))}><MessageSquareHeart size={16} /></button>
         {DISCORD_URL ? <a className="tb-icon discord" href={DISCORD_URL} target="_blank" rel="noreferrer" title="Join the Moony Discord" aria-label="Moony Discord"><DiscordIcon size={16} /></a>
           : <button className="tb-icon discord" title="Moony Discord: coming soon" aria-label="Moony Discord" onClick={() => toast("The Moony Discord server is coming soon")}><DiscordIcon size={16} /></button>}
         <button className={"tb-icon" + (settings.rightPanel ? " on" : "")} title="Side panel (Ctrl+B)" aria-label="Toggle side panel" onClick={() => updateSettings({ rightPanel: !settings.rightPanel })}>
           <PanelRight size={16} />
         </button>
+        </div>
         {win && (
           <div className="winctl">
             <button onClick={() => win.minimize()} aria-label="Minimize"><Minus size={15} /></button>
