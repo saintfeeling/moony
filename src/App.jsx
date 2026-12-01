@@ -13,7 +13,6 @@ import { WhatsNew, FoundUs, FeedbackModal, FeedbackNudge, useLaunchCounter } fro
 import Home from "./pages/Home";
 import { Boot } from "./components/Boot";
 import { PAGES } from "./lib/pages";
-const Snow = lazy(() => import("./components/Festive").then((m) => ({ default: m.Snow })));
 
 const Discover = lazy(PAGES.discover);
 const Favorites = lazy(PAGES.favorites);
@@ -44,13 +43,12 @@ export default function App() {
 }
 
 function Frame() {
-  const { page, route, setPage, back, settings, updateSettings, nowPlaying } = useApp();
+  const { page, route, setPage, back, settings, nowPlaying } = useApp();
   const max = useMaximized();
-  const [searchKey, setSearchKey] = useState(0);
+  const [searchKey] = useState(0);
   const [fb, setFb] = useState(false);
   useLaunchCounter();
   useEffect(() => { const h = () => setFb(true); window.addEventListener("moony:feedback", h); return () => window.removeEventListener("moony:feedback", h); }, []);
-  const openSearch = () => { setPage("discover"); setSearchKey((k) => k + 1); };
 
   useEffect(() => {
     const onKey = (e) => {
@@ -60,8 +58,6 @@ function Frame() {
       const n = Number(e.key);
       if (n >= 1 && n <= 9 && NAV[n - 1]) { e.preventDefault(); setPage(NAV[n - 1].id); }
       else if (e.key === ",") { e.preventDefault(); setPage("settings"); }
-      else if (e.key.toLowerCase() === "k") { e.preventDefault(); openSearch(); }
-      else if (e.key.toLowerCase() === "b") { e.preventDefault(); updateSettings({ rightPanel: !settings.rightPanel }); }
     };
     const onMouse = (e) => { if (e.button === 3) { e.preventDefault(); back(); } };
     window.addEventListener("keydown", onKey);
@@ -71,7 +67,7 @@ function Frame() {
 
   const theme = themeById("moonlight");
   // Frost: ice blue unless the user picked another accent.
-  const [a, b] = (settings.accent && ACCENTS[settings.accent]) || ["#8fd8ff", "#4aa8e8"];
+  const [a, b] = (settings.accent && ACCENTS[settings.accent]) || ["#8fd8ff", "#5fb8ec"];
   useEffect(() => {
     const z = Math.min(1.5, Math.max(0.75, (settings.scale || 100) / 100));
     document.documentElement.style.setProperty("--ui-scale", String(z));
@@ -91,16 +87,7 @@ function Frame() {
   }, []);
   // Background videos stop while Moony is in the background.
   useEffect(() => { document.querySelectorAll(".custom-bg video").forEach((v) => (idle ? v.pause() : v.play().catch(() => {}))); }, [idle]);
-  // Snow only in December, and only if seasonal effects are on.
-  const seasonal = new Date().getMonth() === 11 && settings.seasonal !== false && !settings.reduceMotion;
-  const [narrow, setNarrow] = useState(false);
-  useEffect(() => {
-    const check = () => setNarrow(window.innerWidth / ((settings.scale || 100) / 100) < 1440);
-    check();
-    window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
-  }, [settings.scale]);
-  const showPanel = settings.rightPanel && !narrow;
+  const showPanel = false; // the friends-online side panel is gone in the redENGINE layout
   const [bgUrl, setBgUrl] = useState(null);
   const [bgKind, setBgKind] = useState("image");
   useEffect(() => {
@@ -133,7 +120,7 @@ function Frame() {
     return () => { window.removeEventListener("mousemove", onMove); cancelAnimationFrame(raf); };
   }, [settings.reduceMotion]);
   const style = { "--win-r": `${settings.winRadius ?? 16}px`, ...theme.vars, ...FROST, "--accent": a, "--accent-2": b, "--amb-1": theme.ambient[0], "--amb-2": theme.ambient[1], "--amb-3": theme.ambient[2], "--wm-1": theme.wordmark[0], "--wm-2": theme.wordmark[1], "--wm-3": theme.wordmark[2] };
-  const cls = ["frame", "nf", "fx", "theme-moonlight", settings.navCollapsed && "nav-collapsed", isDesktop && "desktop", max && "maximized", settings.reduceMotion && "reduce-motion no-anim", showPanel && "with-panel", bgUrl && "has-bg has-art", idle && "idle", "corners-" + (settings.corners || "medium"), settings.compact && "compact", !bgUrl && settings.bgMode && settings.bgMode !== "plain" && "has-mode", settings.glass && "glass", settings.font && settings.font !== "default" && "font-" + settings.font, nowPlaying && "playing"].filter(Boolean).join(" ");
+  const cls = ["frame", "nf", "fx", "re", "theme-moonlight", settings.navCollapsed && "nav-collapsed", isDesktop && "desktop", max && "maximized", settings.reduceMotion && "reduce-motion no-anim", showPanel && "with-panel", bgUrl && "has-bg has-art", idle && "idle", "corners-" + (settings.corners || "medium"), settings.compact && "compact", !bgUrl && settings.bgMode && settings.bgMode !== "plain" && "has-mode", settings.glass && "glass", settings.font && settings.font !== "default" && "font-" + settings.font, nowPlaying && "playing"].filter(Boolean).join(" ");
   const key = page + JSON.stringify(route.param?.id ?? route.param?.universeId ?? "");
   // Pages slide in from the side of the dock button you came from.
   const order = (p) => { const i = NAV.findIndex((n) => n.id === p); return i < 0 ? NAV.length : i; };
@@ -145,10 +132,8 @@ function Frame() {
       
       {bgUrl && <div className={"custom-bg fit-" + (settings.bgFit || "cover")} aria-hidden style={{ "--bg-dim": (settings.bgDim ?? 55) / 100, "--bg-blur": `${settings.bgBlur ?? 0}px` }}>{bgKind === "video" ? <video src={bgUrl} autoPlay loop muted playsInline /> : <img src={bgUrl} alt="" />}</div>}
       {!bgUrl && settings.bgMode && settings.bgMode !== "plain" && <BgMode mode={settings.bgMode} />}
-      <TitleBar onSearch={openSearch} />
+      <TitleBar />
       <OfflineBar />
-      <SiteDeco />
-      {seasonal && page === "home" && <Suspense fallback={null}><Snow density={0.5} /></Suspense>}
       <main className={"content slide-" + dir.current + (page === "game" ? " flush" : "")} key={key}>
         <ErrorBoundary resetKey={key}>
         <Suspense fallback={<PageLoading />}>
@@ -198,24 +183,12 @@ function Frame() {
 // Frost palette: deep navy, ice-blue surfaces, white text.
 const FROST = {
   // The website's colours: deep navy, ice-blue cards, white text.
-  "--bg-0": "#0b1d36", "--bg-1": "#0f2747", "--surface": "#13325a", "--surface-2": "#163a63", "--surface-3": "#1a3f6e",
-  "--line": "rgba(255, 255, 255, 0.07)", "--line-2": "rgba(168, 228, 255, 0.22)",
-  "--text": "#ffffff", "--text-2": "#cfe2f3", "--text-3": "#93b3d1",
-  "--o-surface": "#13325a", "--o-surface-2": "#163a63", "--o-surface-3": "#1a3f6e", "--o-line": "rgba(255, 255, 255, 0.08)", "--o-line-hi": "rgba(168, 228, 255, 0.3)", "--o-ink": "#071628", "--o-light": "#f2fbff",
+  // Flat charcoal like redENGINE, ice-blue accent.
+  "--bg-0": "#0c0d10", "--bg-1": "#111216", "--surface": "#16181d", "--surface-2": "#1c1f25", "--surface-3": "#23262d",
+  "--line": "rgba(255, 255, 255, 0.06)", "--line-2": "rgba(255, 255, 255, 0.12)",
+  "--text": "#f2f4f7", "--text-2": "#b4bac4", "--text-3": "#7c838f",
+  "--o-surface": "#16181d", "--o-surface-2": "#1c1f25", "--o-surface-3": "#23262d", "--o-line": "rgba(255, 255, 255, 0.06)", "--o-line-hi": "rgba(143, 216, 255, 0.4)", "--o-ink": "#0c0d10", "--o-light": "#f2f4f7",
 };
-
-// Snowflakes drifting and tilted Ms floating behind the pages, like the website.
-const DECO_MS = [["6%", "22%", 54, -14], ["88%", "16%", 46, 14], ["78%", "70%", 60, -10], ["14%", "78%", 38, 12], ["48%", "48%", 30, 6]];
-function SiteDeco() {
-  const { settings } = useApp();
-  if (settings.reduceMotion) return null;
-  return (
-    <div className="fx-deco" aria-hidden>
-      {DECO_MS.map(([x, y, s, r], i) => <svg key={i} className="fx-deco-m" viewBox="0 0 10 10" shapeRendering="crispEdges" style={{ left: x, top: y, width: s, height: s * 1.04, "--r": r + "deg", animationDelay: -i * 1.4 + "s" }}><path fill="#a8e4ff" d="M0 1H1V0H3V1H4V2H6V1H7V0H9V1H10V10H7V5H6V6H4V5H3V10H0Z" /></svg>)}
-      {Array.from({ length: 22 }, (_, i) => <i key={i} className="fx-deco-flake" style={{ left: (i * 37.3) % 100 + "%", width: 2 + (i % 3), height: 2 + (i % 3), animationDuration: 14 + (i % 6) * 2.2 + "s", animationDelay: -((i * 2.7) % 18) + "s", opacity: 0.25 + (i % 4) * 0.1 }} />)}
-    </div>
-  );
-}
 
 function BgMode({ mode }) {
   const { favorites, recent } = useApp();
@@ -223,7 +196,7 @@ function BgMode({ mode }) {
   return <div className={"bg-mode bg-" + mode} aria-hidden>{art && <img src={art} alt="" />}</div>;
 }
 
-const KEYS = [["Ctrl K", "Search games and pages"], ["Ctrl 1 – 7", "Switch page"], ["Ctrl ,", "Settings"], ["Ctrl B", "Side panel"], ["Alt ←", "Back"], ["?", "This list"], ["Esc", "Close"]];
+const KEYS = [["Ctrl 1 – 7", "Switch page"], ["Ctrl ,", "Settings"], ["Alt ←", "Back"], ["?", "This list"], ["Esc", "Close"]];
 function KeyHelp() {
   const [open, setOpen] = useState(false);
   useEffect(() => {

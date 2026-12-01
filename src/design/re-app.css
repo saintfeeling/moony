@@ -1,0 +1,90 @@
+/* redENGINE-style layer: flat charcoal panels, thin borders, small radii, square checkboxes, one ice accent.
+   Scoped to .frame.nf.fx.re so it wins over the Frost layer underneath. */
+.frame.nf.fx.re { --re-r: 8px; --re-ac: #8fd8ff; font-family: Inter, system-ui, sans-serif; background: #0c0d10 !important; }
+.frame.nf.fx.re :is(h1, h2, h3, .section-head h2) { font-family: Inter, system-ui, sans-serif !important; letter-spacing: -.01em; }
+.frame.nf.fx.re :is(.fx-deco, .fx-scene, .fx-snow, .bg-mode) { display: none !important; }
+
+/* Title bar and sidebar: one flat strip, hairline borders */
+.frame.nf.fx.re .titlebar { background: #0c0d10 !important; backdrop-filter: none; border-bottom: 1px solid rgba(255, 255, 255, .05) !important; }
+.frame.nf.fx.re .tb-fill { flex: 1; align-self: stretch; }
+.frame.nf.fx.re .tb-icon { border-radius: 6px !important; }
+.frame.nf.fx.re .sb { background: #111216 !important; border-right: 1px solid rgba(255, 255, 255, .05) !important; }
+.frame.nf.fx.re .sb-brand span { font-family: Inter, sans-serif; font-weight: 800; letter-spacing: -.02em; }
+.frame.nf.fx.re .sb-search { border-radius: 6px !important; background: #16181d !important; border: 1px solid rgba(255, 255, 255, .06) !important; }
+.frame.nf.fx.re .sb-h { font-size: 11px; font-weight: 600; color: #5d636e; letter-spacing: .02em; }
+.frame.nf.fx.re .sb-item { position: relative; border-radius: 6px !important; color: #9aa1ac; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+.frame.nf.fx.re .sb-item:hover { background: rgba(255, 255, 255, .04) !important; color: #f2f4f7; }
+.frame.nf.fx.re .sb-item.on { background: rgba(143, 216, 255, .08) !important; color: #f2f4f7 !important; }
+.frame.nf.fx.re .sb-item.on::before { content: ""; position: absolute; left: -10px; top: 7px; bottom: 7px; width: 3px; border-radius: 0 3px 3px 0; background: var(--re-ac); }
+.frame.nf.fx.re .sb-item.on svg { color: var(--re-ac); }
+.frame.nf.fx.re .sb .side-acct-btn, .frame.nf.fx.re .sb .side-now { border-radius: var(--re-r) !important; background: #16181d !important; border: 1px solid rgba(255, 255, 255, .06) !important; }
+
+/* Page titles: plain text, no banner */
+.frame.nf.fx.re .page-head:not(.hx-head .page-head) { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 0 4px !important; margin-bottom: 20px !important; border-radius: 0; }
+.frame.nf.fx.re .page-head h1 { font-size: 24px !important; font-weight: 700; background: none !important; -webkit-text-fill-color: currentColor !important; color: #f2f4f7 !important; text-shadow: none !important; filter: none !important; }
+.frame.nf.fx.re .page-head p { color: #7c838f !important; text-shadow: none !important; font-size: 13px; }
+.frame.nf.fx.re .section-head h2 { font-size: 15px !important; font-weight: 700; }
+.frame.nf.fx.re .section-head h2 svg { color: var(--re-ac); }
+
+/* Panels: flat, one border, small radius, no lift */
+.frame.nf.fx.re :is(.settings-group, .pt-card, .perf-tile, .stat, .news-card, .pf-card, .hx-tile, .vx-block, .ver-card, .lib-card, .dl-card, .gcard, .rank, .ranked, .card, .panel) {
+  background: #16181d !important; border: 1px solid rgba(255, 255, 255, .06) !important; border-radius: var(--re-r) !important; box-shadow: none !important; }
+.frame.nf.fx.re :is(.pt-card, .perf-tile, .stat, .pf-card, .hx-tile, .ver-card, .lib-card, .gcard):hover { transform: none !important; border-color: rgba(143, 216, 255, .35) !important; }
+.frame.nf.fx.re .gcard-art { border-radius: 6px !important; }
+.frame.nf.fx.re .setting { border-color: rgba(255, 255, 255, .05) !important; }
+
+/* Buttons: squared, flat */
+.frame.nf.fx.re .btn { border-radius: 6px !important; box-shadow: none !important; font-weight: 600; }
+.frame.nf.fx.re .btn.primary { background: var(--re-ac) !important; color: #0c0d10 !important; }
+.frame.nf.fx.re .btn.primary svg { color: #0c0d10 !important; }
+.frame.nf.fx.re .btn.primary:hover:not(:disabled) { background: #b4e6ff !important; }
+.frame.nf.fx.re :is(.btn.secondary, .btn.glass, .btn.ghost) { background: #1c1f25 !important; color: #f2f4f7 !important; border: 1px solid rgba(255, 255, 255, .08) !important; backdrop-filter: none; }
+.frame.nf.fx.re :is(.btn.secondary, .btn.glass, .btn.ghost):hover:not(:disabled) { background: #23262d !important; }
+.frame.nf.fx.re .gcard-play, .frame.nf.fx.re .fx-continue-play { background: var(--re-ac) !important; color: #0c0d10 !important; border-radius: 6px !important; }
+
+/* Tabs and chips */
+.frame.nf.fx.re .segmented > button, .frame.nf.fx.re .underline-tabs > button, .frame.nf.fx.re .hx-tabs button[role="tab"] { border-radius: 6px !important; background: transparent !important; border: 1px solid transparent !important; color: #9aa1ac !important; }
+.frame.nf.fx.re .segmented > button.on, .frame.nf.fx.re .underline-tabs > button.on, .frame.nf.fx.re .hx-tabs button[role="tab"].on { background: #1c1f25 !important; border-color: rgba(255, 255, 255, .08) !important; color: #f2f4f7 !important; }
+.frame.nf.fx.re .chip { border-radius: 6px !important; }
+.frame.nf.fx.re .chip.on { background: var(--re-ac) !important; color: #0c0d10 !important; border-color: var(--re-ac) !important; }
+
+/* Every on/off setting is a square checkbox with a checkmark */
+.frame.nf.fx.re .toggle { position: relative; width: 20px !important; height: 20px !important; min-width: 20px; padding: 0 !important; border-radius: 5px !important; background: #1c1f25 !important; border: 1.5px solid rgba(255, 255, 255, .18) !important; box-shadow: none !important; display: grid; place-items: center; transition: background .15s, border-color .15s; }
+.frame.nf.fx.re .toggle:hover { border-color: rgba(143, 216, 255, .6) !important; }
+.frame.nf.fx.re .toggle .knob { display: none !important; }
+.frame.nf.fx.re .toggle .tick { width: 13px; height: 13px; fill: none; stroke: #0c0d10; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 12; stroke-dashoffset: 12; transition: stroke-dashoffset .2s ease-out; }
+.frame.nf.fx.re .toggle.on { background: var(--re-ac) !important; border-color: var(--re-ac) !important; }
+.frame.nf.fx.re .toggle.on .tick { stroke-dashoffset: 0; }
+.toggle .tick { display: none; }
+.frame.nf.fx.re .toggle .tick { display: block; }
+
+/* Inputs */
+.frame.nf.fx.re :is(input[type="text"], input[type="search"], input:not([type]), textarea, .select-btn, .select) { border-radius: 6px !important; }
+
+/* Home: flat dashboard header */
+.re-hero { display: grid; grid-template-columns: 148px 1fr auto; gap: 22px; align-items: center; padding: 18px; margin-bottom: 26px; border-radius: 8px; background: #16181d; border: 1px solid rgba(255, 255, 255, .06); }
+.re-hero-art { width: 148px; height: 148px; border-radius: 6px; overflow: hidden; background: #1c1f25; }
+.re-hero-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.re-hero-main small { font-size: 12px; font-weight: 600; color: var(--re-ac, #8fd8ff); }
+.re-hero-main h1 { margin: 4px 0 8px; font: 700 26px/1.15 Inter, sans-serif; letter-spacing: -.02em; color: #f2f4f7; }
+.re-hero-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.re-hero-meta span { padding: 4px 9px; border-radius: 5px; font-size: 12px; color: #9aa1ac; background: #1c1f25; border: 1px solid rgba(255, 255, 255, .05); }
+.re-hero-meta b { color: #f2f4f7; font-weight: 600; }
+.re-hero-cta { display: flex; gap: 8px; margin-top: 16px; }
+.re-boost { align-self: start; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 6px; background: #1c1f25; border: 1px solid rgba(255, 255, 255, .08); color: #9aa1ac; cursor: pointer; text-align: left; }
+.re-boost b { display: block; font-size: 13px; color: #f2f4f7; }
+.re-boost small { font-size: 11px; }
+.re-boost.on { border-color: rgba(143, 216, 255, .4); }
+.re-boost.on svg, .re-boost.on small { color: #8fd8ff; }
+.re-boost:hover { background: #23262d; }
+@media (max-width: 900px) { .re-hero { grid-template-columns: 96px 1fr; } .re-hero-art { width: 96px; height: 96px; } .re-boost { grid-column: 1 / -1; } }
+
+/* No glowing icon tiles or snow: icons sit inline, ranks are plain numbers */
+.frame.nf.fx.re .section-head h2 svg { background: none !important; box-shadow: none !important; padding: 0 !important; width: 16px !important; height: 16px !important; border: 0 !important; color: var(--re-ac) !important; filter: none !important; }
+.frame.nf.fx.re .section-head h2::after, .frame.nf.fx.re .section-head::after { display: none !important; }
+.frame.nf.fx.re .rank-n, .frame.nf.fx.re .rank-row:nth-child(-n+3) .rank-n { background: #1c1f25 !important; color: #b4bac4 !important; box-shadow: none !important; border: 1px solid rgba(255, 255, 255, .06) !important; border-radius: 5px !important; font: 700 13px/1 Inter, sans-serif !important; }
+.frame.nf.fx.re .rank-row:nth-child(-n+3) .rank-n { color: var(--re-ac) !important; }
+.frame.nf.fx.re .snow { display: none !important; }
+.frame.nf.fx.re .boot { background: #0c0d10 !important; }
+.frame.nf.fx.re .settings-title { font: 700 24px/1.2 Inter, sans-serif !important; background: none !important; -webkit-text-fill-color: #f2f4f7 !important; color: #f2f4f7 !important; text-shadow: none !important; filter: none !important; }
+.frame.nf.fx.re :is(.st-nav button, .settings-nav button) { border-radius: 6px !important; }

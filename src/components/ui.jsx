@@ -5,7 +5,7 @@ import { Check, ChevronDown, UserRound, X } from "lucide-react";
 export function Toggle({ checked, onChange, label }) {
   return (
     <button role="switch" aria-checked={checked} aria-label={label} className={"toggle" + (checked ? " on" : "")} onClick={() => onChange(!checked)}>
-      <span className="knob" />
+      <span className="knob" /><svg className="tick" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.4l2.3 2.3 4.7-5" /></svg>
     </button>
   );
 }

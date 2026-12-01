@@ -1,20 +1,22 @@
-.boot { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: radial-gradient(900px 600px at 50% 40%, #121a2c, #070a10 70%); color: #eef3ff; transition: opacity .45s cubic-bezier(.2,.8,.2,1); }
+/* Loading checklist: flat charcoal panel, ice checkmarks, thin progress bar. */
+.boot { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: #0c0d10; color: #f2f4f7; font: 500 13px Inter, sans-serif; transition: opacity .35s ease; }
 .boot.out { opacity: 0; pointer-events: none; }
-.boot-lockup { --mark: 46px; position: relative; display: flex; align-items: center; gap: 14px; height: 120px; }
-.boot-word { font-family: "Sora Variable", Inter, sans-serif; font-weight: 800; font-size: 52px; letter-spacing: -.045em; line-height: 1; opacity: 0; transform: translateX(-18px); transition: opacity .35s ease, transform .5s cubic-bezier(.2,.8,.2,1); }
-.boot-mark { width: var(--mark); height: var(--mark); flex: none; overflow: visible; transform: translate(calc(var(--word-w, 164px) / 2), 0) scale(2.4); transform-origin: center; }
-.boot.land .boot-mark, .boot.out .boot-mark { animation: boot-land .95s cubic-bezier(.2,.8,.2,1) both; }
-.boot.land .boot-word, .boot.out .boot-word { opacity: 1; transform: none; transition-delay: .25s; }
-@keyframes boot-land {
-  0% { transform: translate(calc(var(--word-w, 164px) / 2), 0) scale(2.4); }
-  45% { transform: translate(-6px, -14px) scale(1.06); }
-  65% { transform: translate(2px, 4px) scale(.96, 1.04); }
-  82% { transform: translate(0, -3px) scale(1.01); }
-  100% { transform: none; }
-}
-.boot-track { fill: rgba(166, 200, 255, .12); }
-.boot-fill { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.12); opacity: .5; transition: transform .55s cubic-bezier(.2,.8,.2,1), opacity .3s; }
-.boot-fill.on { transform: none; opacity: 1; }
-.boot-status { position: absolute; top: calc(50% + 90px); left: 0; right: 0; text-align: center; font: 500 13px Inter, sans-serif; color: rgba(214, 226, 250, .55); transition: opacity .3s; }
-.boot.land .boot-status, .boot.out .boot-status { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .boot.land .boot-mark { animation: none; transform: none; } }
+.boot-card { width: 300px; padding: 22px 22px 20px; border-radius: 10px; background: #16181d; border: 1px solid rgba(255, 255, 255, .06); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .7); animation: boot-in .35s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes boot-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+.boot-head { display: flex; align-items: center; gap: 10px; padding-bottom: 16px; margin-bottom: 14px; border-bottom: 1px solid rgba(255, 255, 255, .06); }
+.boot-m { width: 22px; height: 22px; color: #8fd8ff; }
+.boot-head b { font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+.boot-ver { margin-left: auto; font-size: 11px; color: #7c838f; }
+.boot-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.boot-steps li { display: flex; align-items: center; gap: 10px; color: #7c838f; transition: color .2s; }
+.boot-steps li.run { color: #b4bac4; }
+.boot-steps li.done { color: #f2f4f7; }
+.boot-check { width: 16px; height: 16px; flex: none; border-radius: 4px; border: 1.5px solid rgba(255, 255, 255, .16); display: grid; place-items: center; transition: background .2s, border-color .2s; }
+.boot-steps li.run .boot-check { border-color: #8fd8ff; animation: boot-pulse 1s ease-in-out infinite; }
+.boot-steps li.done .boot-check { background: #8fd8ff; border-color: #8fd8ff; }
+.boot-check svg { width: 11px; height: 11px; fill: none; stroke: #0c0d10; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 12; stroke-dashoffset: 12; animation: boot-tick .3s ease-out forwards; }
+@keyframes boot-tick { to { stroke-dashoffset: 0; } }
+@keyframes boot-pulse { 50% { opacity: .45; } }
+.boot-bar { margin-top: 18px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .06); overflow: hidden; }
+.boot-bar i { display: block; height: 100%; background: #8fd8ff; transition: width .4s cubic-bezier(.2, .8, .2, 1); }
+@media (prefers-reduced-motion: reduce) { .boot-card, .boot-check svg, .boot-steps li.run .boot-check { animation: none; stroke-dashoffset: 0; } }
