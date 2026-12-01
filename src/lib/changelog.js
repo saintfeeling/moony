@@ -1,5 +1,12 @@
 export const CHANGELOG = [
   {
+    version: "4.3.4",
+    title: "Smaller cursors",
+    items: [
+      "Cursor previews in Tweaks show at normal mouse size.",
+    ],
+  },
+  {
     version: "4.3.3",
     title: "Install fix",
     items: [
