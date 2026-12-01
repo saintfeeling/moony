@@ -162,3 +162,9 @@
 .frame.nf.fx.re .empty-state { background: #16181d !important; border: 1px solid rgba(255, 255, 255, .06) !important; border-radius: 8px !important; box-shadow: none !important; }
 .frame.nf.fx.re .empty-state::before, .frame.nf.fx.re .empty-state::after { display: none !important; }
 .frame.nf.fx.re .empty-scene .empty-icon svg { width: 22px !important; height: 22px !important; }
+
+/* Empty states: a crisp pixel icon above the title, and a big one tilted in the corner */
+.frame.nf.fx.re .empty-state { position: relative; overflow: hidden; isolation: isolate; }
+.frame.nf.fx.re .empty-state > :not(.empty-pix-corner) { position: relative; z-index: 1; }
+.frame.nf.fx.re .empty-pix { display: block; margin: 0 auto 14px; color: #8fd8ff; filter: drop-shadow(0 3px 0 #2e74b0); }
+.frame.nf.fx.re .empty-pix-corner { position: absolute; right: -34px; bottom: -42px; z-index: 0; color: #8fd8ff; opacity: .12; transform: rotate(-16deg); pointer-events: none; }

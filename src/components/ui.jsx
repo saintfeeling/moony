@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { PixelIcon } from "./PixelIcon";
 import { createPortal } from "react-dom";
 import { Check, ChevronDown, UserRound, X } from "lucide-react";
 
@@ -146,7 +147,7 @@ function EmptyScene({ seed = "", children }) {
 export function Empty({ icon: Icon, title, text, action }) {
   return (
     <div className="empty-state">
-      {Icon && <EmptyScene seed={title}><Icon size={22} /></EmptyScene>}
+      {Icon && <><PixelIcon icon={Icon} size={44} className="empty-pix" /><PixelIcon icon={Icon} size={170} className="empty-pix-corner" /></>}
       <h3>{title}</h3>
       {text && <p>{text}</p>}
       {action}
