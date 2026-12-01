@@ -46,7 +46,7 @@
 @keyframes momo-tuft { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-6deg); } }
 @keyframes momo-wave { from { transform: rotate(-18deg); } to { transform: rotate(16deg); } }
 @keyframes momo-z { 0% { transform: translate(0,0) scale(.7); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(1.5px,-2.5px) scale(1.1); opacity: 0; } }
-:where([data-momo]) { position: relative; } [data-momo] { filter: drop-shadow(0 10px 14px rgba(10, 30, 60, .45)); }
+:where([data-momo]) { position: relative; width: 96px; max-width: 100%; } [data-momo] { filter: drop-shadow(0 10px 14px rgba(10, 30, 60, .45)); }
 [data-momo].clicky { cursor: pointer; }
 .momo-trophy { position: absolute; z-index: 2; left: 50%; bottom: 4%; width: 34%; transform: translateX(-50%) rotate(-6deg); filter: drop-shadow(0 4px 0 rgba(0,0,0,.25)); animation: momo-tro 1.1s cubic-bezier(.3,.7,.4,1) infinite; }
 @keyframes momo-tro { 0%,100% { transform: translateX(-50%) rotate(-6deg); } 35% { transform: translate(-50%, -6%) rotate(-2deg); } }
