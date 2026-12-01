@@ -77,7 +77,7 @@ export default function Profiles() {
   return (
     <div className="page profiles">
       <div className="page-head row">
-        <div><h1>Profiles</h1><p>Switch your Visuals, Tweaks, HUD and Boost together in one click.</p></div>
+        <div><h1>Profiles</h1><p>Switch your Tweaks, HUD and Boost together in one click.</p></div>
         <button className="btn primary" onClick={save}><Plus size={15} /> Save current setup</button>
       </div>
       {!(modsApi && fflagsApi) && <p className="pf-note">In the desktop app, profiles also switch your sky and FFlags. Here they only change Moony's settings.</p>}
@@ -85,7 +85,7 @@ export default function Profiles() {
       <section>
         <header className="section-head"><h2>Your profiles</h2></header>
         {mine.length ? <div className="pf-grid">{mine.map((p) => card(p, true))}</div>
-          : <Empty icon={SlidersHorizontal} title="No profiles yet" text="Set up Visuals, Tweaks and the HUD how you like, then save it here to come back to it in one click." />}
+          : <Empty icon={SlidersHorizontal} title="No profiles yet" text="Set up Tweaks and the HUD how you like, then save it here to come back to it in one click." />}
       </section>
 
       <section>

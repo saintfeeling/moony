@@ -16,7 +16,6 @@ import { PAGES } from "./lib/pages";
 
 const Discover = lazy(PAGES.discover);
 const Favorites = lazy(PAGES.favorites);
-const Visuals = lazy(PAGES.visuals);
 const Profiles = lazy(PAGES.profiles);
 const Charts = lazy(PAGES.charts);
 const Servers = lazy(PAGES.servers);
@@ -144,7 +143,6 @@ function Frame() {
         {page === "news" && <News />}
         {page === "avatar" && <AvatarPage />}
         {page === "tweaks" && <Tweaks />}
-        {page === "visuals" && <Visuals />}
         {page === "profiles" && <Profiles />}
         {page === "versions" && <Versions />}
         {page === "chat" && <Chat />}
