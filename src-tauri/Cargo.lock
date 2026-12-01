@@ -2414,7 +2414,7 @@ dependencies = [
 
 [[package]]
 name = "moony"
-version = "4.3.6"
+version = "4.3.7"
 dependencies = [
  "aes-gcm",
  "base64 0.22.1",
@@ -2433,7 +2433,9 @@ dependencies = [
  "tauri-plugin-notification",
  "tauri-plugin-single-instance",
  "tokio",
+ "webview2-com",
  "windows 0.58.0",
+ "windows-core 0.62.2",
  "zip",
 ]
 

@@ -3,6 +3,8 @@
 #[path = "../../src-tauri/src/rbx.rs"]
 #[allow(dead_code)]
 mod rbx;
+#[path = "../../src-tauri/src/webview2.rs"]
+mod webview2;
 
 use serde_json::{json, Value};
 use std::io::Read;
@@ -12,10 +14,8 @@ use std::process::Command;
 use tauri::{Emitter, Manager};
 
 const PAYLOAD: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/moony.zip"));
-const WEBVIEW2: &[u8] = include_bytes!("../assets/MicrosoftEdgeWebview2Setup.exe");
 const VERSION: &str = env!("MOONY_VERSION");
 const UNINST: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Moony";
-const WV2_ID: &str = "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}";
 const NO_WINDOW: u32 = 0x0800_0000;
 const DETACHED: u32 = 0x0000_0008;
 
@@ -33,29 +33,8 @@ fn reg_set(key: &str, name: &str, kind: &str, data: &str) {
     let _ = hidden("reg").args(["add", key, "/v", name, "/t", kind, "/d", data, "/f"]).status();
 }
 
-// Registered AND the runtime's own exe exists; a leftover registry entry alone used to fool this check.
-fn webview2_ok() -> bool {
-    let pf86 = std::env::var("ProgramFiles(x86)").unwrap_or_else(|_| r"C:\Program Files (x86)".into());
-    let pf = std::env::var("ProgramFiles").unwrap_or_else(|_| r"C:\Program Files".into());
-    let local = std::env::var("LOCALAPPDATA").unwrap_or_default();
-    let keys = [
-        (format!(r"HKLM\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{WV2_ID}"), vec![pf86.clone(), pf.clone()]),
-        (format!(r"HKLM\SOFTWARE\Microsoft\EdgeUpdate\Clients\{WV2_ID}"), vec![pf86.clone(), pf.clone()]),
-        (format!(r"HKCU\Software\Microsoft\EdgeUpdate\Clients\{WV2_ID}"), vec![local.clone()]),
-    ];
-    keys.iter().any(|(k, roots)| reg_get(k, Some("pv")).filter(|v| !v.is_empty() && v != "0.0.0.0")
-        .map(|pv| roots.iter().any(|r| PathBuf::from(r).join(r"Microsoft\EdgeWebView\Application").join(&pv).join("msedgewebview2.exe").exists())).unwrap_or(false))
-}
-fn install_webview2(silent: bool) -> bool {
-    if webview2_ok() { return true; }
-    let f = std::env::temp_dir().join("MicrosoftEdgeWebview2Setup.exe");
-    if std::fs::write(&f, WEBVIEW2).is_err() { return false; }
-    let mut c = Command::new(&f);
-    if silent { c.arg("/silent"); }
-    let _ = c.arg("/install").status();
-    let _ = std::fs::remove_file(&f);
-    webview2_ok()
-}
+// Same WebView2 check as the app (shared file), so Setup and Moony always agree.
+fn install_webview2(silent: bool) -> bool { matches!(webview2::ensure(silent), webview2::State::Ready) }
 
 fn message(text: &str) {
     use windows::core::PCWSTR;
@@ -339,9 +318,10 @@ fn main() {
         return;
     }
 
-    if !install_webview2(false) {
-        message("Moony needs the Microsoft WebView2 runtime, and it couldn't be installed.\n\nCheck your internet connection and run Moony Setup again.");
-        return;
+    match webview2::ensure(false) {
+        webview2::State::Ready => {}
+        webview2::State::Broken => { message(webview2::REPAIR); return; }
+        webview2::State::Missing => { message("Moony needs the Microsoft WebView2 runtime, and it couldn't be installed.\n\nCheck your internet connection and run Moony Setup again."); return; }
     }
     std::env::set_var("WEBVIEW2_USER_DATA_FOLDER", std::env::temp_dir().join("moony-setup-webview"));
 

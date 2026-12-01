@@ -1,5 +1,13 @@
 export const CHANGELOG = [
   {
+    version: "4.3.7",
+    title: "WebView2 fix, take two",
+    items: [
+      "No more \"already installed\" popup. Moony asks WebView2 directly whether it works, and only installs it when it is really missing.",
+      "If WebView2 is installed but broken, Moony tells you how to repair it.",
+    ],
+  },
+  {
     version: "4.3.6",
     title: "WebView2 fix",
     items: [
