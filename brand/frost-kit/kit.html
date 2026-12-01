@@ -66,8 +66,10 @@ if (q.get("icon") !== null) {
   </div></div>`;
 } else {
   const title = q.get("t") || "Moony", sub = q.get("s") || "", tag = q.get("tag") || "";
+  // og=1: 1200x630 link preview, with the pixel M as the first letter of the wordmark
+  if (q.get("og")) document.head.insertAdjacentHTML("beforeend", "<style>.banner{height:630px}.title{top:132px;gap:60px;perspective:1100px}.word{gap:6px;transform:rotateX(14deg) rotateY(-16deg) rotate(-7deg);transform-style:preserve-3d}.word .m{width:134px;height:140px;filter:drop-shadow(1px 3px 0 #3f8cc4) drop-shadow(1px 3px 0 #3580bb) drop-shadow(1px 3px 0 #2b72ac) drop-shadow(1px 3px 0 #22649c) drop-shadow(1px 3px 0 #1a568b) drop-shadow(2px 4px 0 #134a7a) drop-shadow(0 30px 34px rgba(0,0,0,.5))}.word b{font-size:156px;filter:drop-shadow(1px 3px 0 #3f8cc4) drop-shadow(1px 3px 0 #3580bb) drop-shadow(1px 3px 0 #2b72ac) drop-shadow(1px 3px 0 #22649c) drop-shadow(1px 3px 0 #1a568b) drop-shadow(2px 4px 0 #134a7a) drop-shadow(0 30px 34px rgba(0,0,0,.5))}.sub{font-size:25px;padding:10px 24px 10px 10px;transform:rotate(-3deg) translateX(40px);box-shadow:0 8px 0 rgba(10,30,60,.35)}.title::before{content:'';position:absolute;left:50%;top:40px;width:760px;height:300px;margin-left:-380px;background:radial-gradient(ellipse,rgba(168,228,255,.35),transparent 65%);z-index:-1}.ogm{position:absolute;opacity:.95;filter:drop-shadow(0 5px 0 #1a4a7a) drop-shadow(0 14px 16px rgba(0,0,0,.35))}</style>");
   root.innerHTML = `<div class="stage banner">
-    <svg class="bg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice">
+    <svg class="bg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" style="height:100%">
       <rect width="1200" height="400" fill="url(#sky)"></rect>
       <circle cx="380" cy="0" r="260" fill="url(#sun)"></circle>
       <path d="M320 -20 L380 -20 L620 400 L500 400 Z" fill="url(#ray)"></path><path d="M440 -20 L480 -20 L800 400 L720 400 Z" fill="url(#ray)" opacity="0.7"></path>
@@ -78,6 +80,7 @@ if (q.get("icon") !== null) {
       <path d="M0 386 C240 376 460 386 640 382 C840 378 1020 372 1200 384 L1200 400 L0 400 Z" fill="#cfe6f6"></path>
       ${P(80, 460, 1.4, "#1d4d7e")}${P(210, 440, 0.8, "#286097")}${P(1120, 460, 1.45, "#1d4d7e")}${P(990, 445, 0.78, "#286097")}
       ${flakes(1200, 380, 60)}
+    </svg>${q.get("og") ? [[92,70,70,-18],[1040,96,58,16],[245,255,38,12],[1090,330,46,-14],[980,30,30,24]].map(([x,y,w,r])=>`<svg class="ogm" viewBox="0 0 10 10" style="left:${x}px;top:${y}px;width:${w}px;height:${w}px;transform:rotate(${r}deg)"><use href="#m"></use></svg>`).join("") : ""}<svg width="0" height="0">
     </svg>
     <div class="title"><div class="word"><svg class="m" viewBox="0 0 10 10"><use href="#m"></use></svg><b>${title}</b></div>${sub ? `<span class="sub">${tag ? `<i>${tag}</i>` : ""}${sub}</span>` : ""}</div>
   </div>`;

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moony update intro</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@800;900&family=Inter:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* A 4 second update intro. Frames are driven by window.seek(seconds) so they render exactly. */
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0c0d10; }
+.stage { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse 70% 60% at 50% 45%, #1d2027, #0c0d10 75%); }
+.shape { position: absolute; color: #8fd8ff; will-change: transform, opacity; }
+.shape svg { display: block; width: 100%; height: 100%; }
+.sweep { position: absolute; top: -40%; left: 0; width: 46%; height: 180%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .07) 45%, rgba(255, 255, 255, .11) 50%, rgba(255, 255, 255, .07) 55%, transparent); transform-origin: center; }
+.copy { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; }
+.title { display: inline-flex; align-items: flex-end; gap: 18px; }
+.title svg { width: 120px; height: 125px; filter: drop-shadow(0 6px 0 #2e74b0) drop-shadow(0 22px 30px rgba(0, 0, 0, .5)); }
+.title b { font: 900 132px/1 Rubik, sans-serif; letter-spacing: -.03em; color: #fff; text-shadow: 0 6px 0 #2e74b0, 0 22px 30px rgba(0, 0, 0, .5); }
+.title b em { font-style: normal; color: #8fd8ff; }
+.sub { margin-top: 26px; font: 600 40px Inter, sans-serif; color: #9aa1ac; }
+.fade { position: absolute; inset: 0; background: #000; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage"><div class="sweep" id="sweep"></div></div>
+<div class="copy" id="copy">
+  <div class="title" id="title"><svg viewBox="0 0 10 10" shape-rendering="crispEdges"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="10" gradientUnits="userSpaceOnUse"><stop offset=".18" stop-color="#6cc4f5"/><stop offset=".55" stop-color="#a8e4ff"/><stop offset="1" stop-color="#f2fbff"/></linearGradient></defs><path fill="url(#g)" d="M0 1H1V0H3V1H4V2H6V1H7V0H9V1H10V10H7V5H6V6H4V5H3V10H0Z"/></svg><b id="t"></b></div>
+  <div class="sub" id="s"></div>
+</div>
+<div class="fade" id="fade"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const ver = q.get("v") || "v4.3.1", sub = q.get("s") || "A whole new look";
+document.getElementById("t").innerHTML = `Update <em>${ver.replace(/</g, "")}</em>`;
+document.getElementById("s").textContent = sub;
+
+const M = "M0 1H1V0H3V1H4V2H6V1H7V0H9V1H10V10H7V5H6V6H4V5H3V10H0Z";
+const STAR = "M5 0 L6.2 3.8 L10 5 L6.2 6.2 L5 10 L3.8 6.2 L0 5 L3.8 3.8 Z";
+// Big blurred pixel Ms and sparkles drifting slowly behind the title, like the reference.
+const SHAPES = [
+  [M, 120, 180, 260, -18, 6, .10], [M, 1500, 120, 300, 14, 8, .08], [STAR, 1680, 640, 120, 10, 2, .12], [M, 300, 700, 200, 22, 4, .09],
+  [STAR, 760, 140, 90, -8, 3, .12], [M, 1180, 760, 240, -12, 6, .08], [STAR, 160, 520, 70, 0, 2, .14], [M, 1640, 900, 160, 8, 5, .1],
+  [STAR, 1320, 360, 60, 20, 1, .16], [M, 880, 860, 130, -24, 3, .1],
+];
+const stage = document.getElementById("stage");
+const els = SHAPES.map(([d, x, y, s, r, blur, op], i) => {
+  const e = document.createElement("div"); e.className = "shape";
+  e.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px;filter:blur(${blur}px)`;
+  e.innerHTML = `<svg viewBox="0 0 10 10" shape-rendering="crispEdges"><path d="${d}" fill="currentColor"/></svg>`;
+  stage.appendChild(e); return { e, r, op, i };
+});
+const ease = (t) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+const lin = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+const $ = (id) => document.getElementById(id);
+
+window.seek = (t) => {
+  // shapes: fade in over the first second, drift up and turn slowly the whole time
+  for (const { e, r, op, i } of els) {
+    const dir = i % 2 ? 1 : -1;
+    e.style.opacity = (op * ease(lin(t, 0.1 + i * 0.05, 1.1 + i * 0.05))).toFixed(3);
+    e.style.transform = `translate(${dir * t * 10}px, ${-t * 22}px) rotate(${r + dir * t * 4}deg)`;
+  }
+  // light sweep crosses once
+  $("sweep").style.transform = `translateX(${-60 + ease(lin(t, 0.2, 2.6)) * 280}%) rotate(18deg)`;
+  // title rises in, subtitle a beat later
+  const a = ease(lin(t, 0.7, 1.4)), b = ease(lin(t, 1.15, 1.8));
+  $("title").style.opacity = a; $("title").style.transform = `translateY(${(1 - a) * 40}px) scale(${0.96 + a * 0.04})`;
+  $("s").style.opacity = b; $("s").style.transform = `translateY(${(1 - b) * 20}px)`;
+  // in from black, out to black
+  $("fade").style.opacity = Math.max(1 - lin(t, 0, 0.5), lin(t, 3.4, 4));
+};
+window.seek(0);
+</script>
+</body>
+</html>
