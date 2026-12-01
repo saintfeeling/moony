@@ -7,7 +7,7 @@ static ENABLED: AtomicBool = AtomicBool::new(false);
 static STATE: Mutex<(bool, bool)> = Mutex::new((false, false));
 
 pub fn set_enabled(on: bool) { ENABLED.store(on, Ordering::SeqCst); }
-pub fn status() -> Value { let s = STATE.lock().unwrap(); json!({ "roblox": s.0, "showing": s.1, "enabled": ENABLED.load(Ordering::SeqCst) }) }
+pub fn status() -> Value { let s = STATE.lock().unwrap(); json!({ "roblox": s.0, "showing": s.1, "enabled": ENABLED.load(Ordering::SeqCst), "editing": EDIT.load(Ordering::SeqCst) }) }
 
 #[cfg(windows)]
 fn foreground() -> Option<(String, i32, i32, i32, i32, bool)> {
@@ -44,23 +44,61 @@ fn window(app: &tauri::AppHandle) -> Option<tauri::WebviewWindow> {
     Some(w)
 }
 
+// Edit mode: Ctrl+Shift+H in Roblox makes the overlay clickable so widgets can be dragged and tuned in game.
+static EDIT: AtomicBool = AtomicBool::new(false);
+
+#[cfg(windows)]
+fn hotkey_down() -> bool {
+    use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_CONTROL, VK_SHIFT};
+    unsafe { GetAsyncKeyState(VK_CONTROL.0 as i32) < 0 && GetAsyncKeyState(VK_SHIFT.0 as i32) < 0 && GetAsyncKeyState(b'H' as i32) < 0 }
+}
+#[cfg(not(windows))]
+fn hotkey_down() -> bool { false }
+
+pub fn set_edit(app: &tauri::AppHandle, on: bool) {
+    let Some(w) = app.get_webview_window("hud") else { return };
+    if on && !w.is_visible().unwrap_or(false) { return; }
+    EDIT.store(on, Ordering::SeqCst);
+    let _ = w.set_ignore_cursor_events(!on);
+    if on { let _ = w.set_focus(); }
+    let _ = app.emit_to("hud", "overlay:edit", on);
+    let _ = app.emit("hud:status", status());
+}
+
+/// The overlay saved new HUD settings while editing in game; hand them to the main window to store.
+pub fn edited(app: &tauri::AppHandle, hud: Value) { let _ = app.emit_to("main", "hud:edited", hud); }
+
 pub fn start(app: tauri::AppHandle) {
-    std::thread::spawn(move || loop {
-        std::thread::sleep(std::time::Duration::from_millis(500));
-        let fg = foreground();
-        let roblox = fg.as_ref().map(|(t, _, _, w, _, min)| t == "Roblox" && !min && *w > 200).unwrap_or(false);
-        let want = roblox && ENABLED.load(Ordering::SeqCst);
-        let changed = { let mut s = STATE.lock().unwrap(); let c = s.0 != roblox || s.1 != want; *s = (roblox, want); c };
-        if want {
-            if let (Some(w), Some((_, x, y, ww, hh, _))) = (window(&app), fg) {
-                let _ = w.set_position(tauri::PhysicalPosition::new(x, y));
-                let _ = w.set_size(tauri::PhysicalSize::new(ww as u32, hh as u32));
-                if !w.is_visible().unwrap_or(false) { let _ = w.show(); let _ = w.set_ignore_cursor_events(true); }
+    std::thread::spawn(move || {
+        let mut held = false;
+        let mut n = 0u32;
+        loop {
+            std::thread::sleep(std::time::Duration::from_millis(50));
+            let down = hotkey_down();
+            if down && !held { set_edit(&app, !EDIT.load(Ordering::SeqCst)); }
+            held = down;
+            n += 1;
+            if n % 10 != 0 { continue; }
+            let fg = foreground();
+            let editing = EDIT.load(Ordering::SeqCst);
+            // While editing, the overlay itself is in front, so it counts as Roblox being open.
+            let roblox = fg.as_ref().map(|(t, _, _, w, _, min)| (t == "Roblox" || (editing && t == "Moony HUD")) && !min && *w > 200).unwrap_or(false);
+            let want = roblox && ENABLED.load(Ordering::SeqCst);
+            let changed = { let mut s = STATE.lock().unwrap(); let c = s.0 != roblox || s.1 != want; *s = (roblox, want); c };
+            if want {
+                if let (Some(w), Some((title, x, y, ww, hh, _))) = (window(&app), fg) {
+                    if title == "Roblox" {
+                        let _ = w.set_position(tauri::PhysicalPosition::new(x, y));
+                        let _ = w.set_size(tauri::PhysicalSize::new(ww as u32, hh as u32));
+                    }
+                    if !w.is_visible().unwrap_or(false) { let _ = w.show(); let _ = w.set_ignore_cursor_events(!editing); }
+                }
+            } else {
+                if editing { EDIT.store(false, Ordering::SeqCst); }
+                if let Some(w) = app.get_webview_window("hud") { if w.is_visible().unwrap_or(false) { let _ = w.set_ignore_cursor_events(true); let _ = w.hide(); } }
             }
-        } else if let Some(w) = app.get_webview_window("hud") {
-            if w.is_visible().unwrap_or(false) { let _ = w.hide(); }
+            if changed { let _ = app.emit("hud:status", status()); }
         }
-        if changed { let _ = app.emit("hud:status", status()); }
     });
 }
 

@@ -46,6 +46,8 @@ async fn ipc(app: tauri::AppHandle, channel: String, args: Vec<Value>) -> Result
         "hud:enabled" => { hud::set_enabled(a(0).as_bool().unwrap_or(false)); Ok(hud::status()) }
         "hud:status" => Ok(hud::status()),
         "hud:push" => { hud::push(&app, a(0)); Ok(json!(true)) }
+        "hud:edit" => { hud::set_edit(&app, a(0).as_bool().unwrap_or(false)); Ok(hud::status()) }
+        "hud:save" => { hud::edited(&app, a(0)); Ok(json!(true)) }
         "sys:usage" => Ok(hud::usage()),
         "boost:on" => Ok(tokio::task::spawn_blocking(boost::on).await.unwrap_or(Value::Null)),
         "boost:off" => Ok(tokio::task::spawn_blocking(boost::off).await.unwrap_or(Value::Null)),

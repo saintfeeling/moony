@@ -279,7 +279,7 @@ if (window.__TAURI_INTERNALS__ && !window.orbit) {
     setRadius: (r) => rust("ui:radius", Number(r) || 0),
     protocol: { get: () => rust("protocol:get"), set: (v) => rust("protocol:set", !!v) },
     media: { get: () => rust("media:info"), onChange: on("media:change") },
-    hud: { status: () => rust("hud:status"), onStatus: on("hud:status") },
+    hud: { status: () => rust("hud:status"), onStatus: on("hud:status"), edit: (b) => rust("hud:edit", !!b), onEdited: on("hud:edited") },
     market: {
       details: (acc, item) => withSession(acc, (c) => roblox.itemDetails(c, acc, item)),
       buy: (acc, item, price) => withSession(acc, (c) => roblox.buyItem(c, acc, item, Number(price))),

@@ -41,7 +41,7 @@ export default function App() {
 }
 
 function Frame() {
-  const { page, route, setPage, back, settings, nowPlaying } = useApp();
+  const { page, route, setPage, back, settings, updateSettings, nowPlaying } = useApp();
   const max = useMaximized();
   const [searchKey] = useState(0);
   const [fb, setFb] = useState(false);
@@ -83,6 +83,8 @@ function Frame() {
     document.addEventListener("visibilitychange", vis);
     return () => { clearTimeout(t); window.removeEventListener("blur", off); window.removeEventListener("focus", on); document.removeEventListener("visibilitychange", vis); };
   }, []);
+  // Changes made to the HUD in game (Ctrl+Shift+H) come back here to be saved.
+  useEffect(() => window.orbit?.hud?.onEdited?.((h) => h && updateSettings({ hud: h })), [updateSettings]);
   // Background videos stop while Moony is in the background.
   useEffect(() => { document.querySelectorAll(".custom-bg video").forEach((v) => (idle ? v.pause() : v.play().catch(() => {}))); }, [idle]);
   const showPanel = false; // the friends-online side panel is gone in the redENGINE layout
