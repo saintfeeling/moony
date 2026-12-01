@@ -1,5 +1,13 @@
 export const CHANGELOG = [
   {
+    version: "4.3.3",
+    title: "Install fix",
+    items: [
+      "Updates install reliably even while antivirus is scanning the new files.",
+      "The Moony app icon is the new pixel M everywhere.",
+    ],
+  },
+  {
     version: "4.3.2",
     title: "Smoother Home",
     items: [

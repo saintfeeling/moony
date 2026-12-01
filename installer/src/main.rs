@@ -72,7 +72,8 @@ fn ps_str(s: &str) -> String { format!("'{}'", s.replace('\'', "''")) }
 
 fn stop_running(paths: &[PathBuf]) {
     let list = paths.iter().map(|p| ps_str(&p.to_string_lossy())).collect::<Vec<_>>().join(",");
-    ps(&format!("$t=@({list}); Get-Process | Where-Object {{ $_.Path -and ($t -contains $_.Path) }} | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 600"));
+    // Match paths without caring about case (Moony.exe vs moony.exe), and wait until they are really gone.
+    ps(&format!("$t=@({list}) | ForEach-Object {{ $_.ToLower() }}; $p = Get-Process | Where-Object {{ $_.Path -and ($t -contains $_.Path.ToLower()) }}; $p | Stop-Process -Force -ErrorAction SilentlyContinue; $p | Wait-Process -Timeout 5 -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 300"));
 }
 
 fn desktop_lnk() -> PathBuf { dirs::desktop_dir().unwrap_or_default().join("Moony.lnk") }
@@ -97,16 +98,26 @@ fn write_files(dir: &Path) -> Result<(), String> {
     let mut z = zip::ZipArchive::new(std::io::Cursor::new(PAYLOAD)).map_err(|e| e.to_string())?;
     let mut buf = Vec::new();
     z.by_name("moony.exe").map_err(|e| e.to_string())?.read_to_end(&mut buf).map_err(|e| e.to_string())?;
-    let (tmp, exe) = (dir.join("moony.exe.new"), dir.join("moony.exe"));
-    std::fs::write(&tmp, &buf).map_err(|e| format!("Couldn't write to {}: {e}", dir.display()))?;
+    let exe = dir.join("moony.exe");
     let old = dir.join("moony.exe.old");
     let _ = std::fs::remove_file(&old);
+    let _ = std::fs::remove_file(dir.join("moony.exe.new"));
+    // Move the current app aside (Windows allows renaming a running exe), then write the new bytes
+    // straight to moony.exe. Renaming a freshly written file can fail for seconds while antivirus scans it.
     let mut last = String::new();
-    for _ in 0..20 {
+    for _ in 0..30 {
         let r = if exe.exists() { std::fs::rename(&exe, &old) } else { Ok(()) };
-        match r.and_then(|_| std::fs::rename(&tmp, &exe)) { Ok(()) => { last.clear(); break; } Err(e) => { last = e.to_string(); std::thread::sleep(std::time::Duration::from_millis(400)); } }
+        match r.and_then(|_| std::fs::write(&exe, &buf)) {
+            Ok(()) if std::fs::metadata(&exe).map(|m| m.len() == buf.len() as u64).unwrap_or(false) => { last.clear(); break; }
+            Ok(()) => last = "the new file came out the wrong size".into(),
+            Err(e) => last = e.to_string(),
+        }
+        std::thread::sleep(std::time::Duration::from_millis(500));
     }
-    if !last.is_empty() { let _ = std::fs::remove_file(&tmp); if !exe.exists() { let _ = std::fs::rename(&old, &exe); } return Err(format!("Moony is still open and couldn't be replaced. Close it and try again. ({last})")); }
+    if !last.is_empty() {
+        if !exe.exists() || std::fs::metadata(&exe).map(|m| m.len() != buf.len() as u64).unwrap_or(true) { let _ = std::fs::remove_file(&exe); let _ = std::fs::rename(&old, &exe); }
+        return Err(format!("Couldn't replace Moony. Close Moony (also from the tray), then try again. If it keeps happening, your antivirus may be holding the file. ({last})"));
+    }
     let _ = std::fs::remove_file(&old);
     let me = std::env::current_exe().map_err(|e| e.to_string())?;
     let un = dir.join("uninstall.exe");
