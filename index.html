@@ -4,137 +4,394 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Moony: a free Roblox launcher for Windows</title>
-<meta name="description" content="Moony is a free, open-source Roblox launcher for Windows. Pick the server you join, follow friends, boost performance.">
+<meta name="description" content="Moony is a free, open-source Roblox launcher for Windows. Pick the server you join, see your FPS and ping in game, and put your own sky over Roblox.">
 <link rel="canonical" href="https://moonylauncher.xyz/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Moony">
 <meta property="og:url" content="https://moonylauncher.xyz/">
 <meta property="og:title" content="Moony: a free Roblox launcher for Windows">
-<meta property="og:description" content="Moony is a free, open-source Roblox launcher for Windows. Pick the server you join, follow friends, boost performance.">
+<meta property="og:description" content="Moony is a free, open-source Roblox launcher for Windows. Pick the server you join, see your FPS and ping in game, and put your own sky over Roblox.">
 <meta property="og:image" content="https://moonylauncher.xyz/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#06080d">
+<meta name="theme-color" content="#1c4579">
 <link rel="icon" href="img/mark.svg" type="image/svg+xml"><link rel="icon" href="img/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home.css">
 </head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="nav">
-  <div class="wrap">
-    <a class="brand" href="index.html" aria-label="Moony home"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#f2f6ff"/><stop offset=".45" stop-color="#a6c8ff"/><stop offset="1" stop-color="#4a78ee"/></linearGradient></defs><g fill="url(#mg)" transform="translate(4.5 -1) skewX(-14)"><rect x="3" y="6" width="6" height="22" rx="3"/><rect x="13" y="6" width="6" height="22" rx="3"/><rect x="23" y="6" width="6" height="22" rx="3"/></g></svg>moony</a>
-    <nav class="nav-links" aria-label="Main"><a href="features.html">Features</a><a href="download.html">Download</a><a href="changelog.html">Changelog</a><a href="faq.html">FAQ</a></nav>
-    <div class="nav-end">
-      <a class="icon-link" href="https://github.com/saintfeeling/moony" aria-label="Moony on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" width="19" height="19" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2"/></svg></a>
-      <a class="icon-link" data-discord aria-label="Moony Discord"><svg viewBox="0 0 24 24" fill="currentColor" width="19" height="19" aria-hidden="true"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18.3 18.3 0 0 0-5.5 0L8.6 3a19.5 19.5 0 0 0-4.9 1.4C.6 9 0 13.6.3 18.1a19.8 19.8 0 0 0 6 3l1.3-2a12.7 12.7 0 0 1-2-1l.5-.4a14 14 0 0 0 11.9 0l.5.4a12.7 12.7 0 0 1-2 1l1.3 2a19.7 19.7 0 0 0 6-3c.5-5.2-.8-9.7-3.5-13.7zM8.5 15.4c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4zm7 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4z"/></svg></a>
-      <a class="btn primary sm" data-download>Download</a>
-      <button class="icon-link menu-btn" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="20" height="20" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    </div>
+<body class="loading">
+
+<!-- Shared drawings: the blocky M, toony pines, rocks, bushes, leaves, flowers -->
+<svg class="defs" aria-hidden="true" width="0" height="0">
+  <defs>
+    <linearGradient id="mgrad" x1="0" y1="0" x2="0" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0.18" stop-color="#6cc4f5"></stop><stop offset="0.55" stop-color="#a8e4ff"></stop><stop offset="1" stop-color="#f2fbff"></stop></linearGradient>
+    <symbol id="m" viewBox="0 0 10 10"><path fill="url(#mgrad)" d="M0 1 H1 V0 H3 V1 H4 V2 H6 V1 H7 V0 H9 V1 H10 V10 H7 V5 H6 V6 H4 V5 H3 V10 H0 Z"></path></symbol>
+    <symbol id="tier" viewBox="-110 -150 220 160" overflow="visible">
+      <path d="M0 -140 C10 -120 60 -50 100 -12 C70 4 -70 4 -100 -12 C-60 -50 -10 -120 0 -140 Z" fill="currentColor"></path>
+      <path d="M0 -140 C10 -120 60 -50 100 -12 C80 -4 50 -1 18 0 C26 -40 12 -100 0 -140 Z" fill="#fff" opacity="0.12"></path>
+      <path d="M0 -140 C6 -128 30 -96 46 -76 C38 -70 30 -76 24 -70 C16 -62 8 -72 0 -66 C-8 -72 -16 -62 -24 -70 C-30 -76 -38 -70 -46 -76 C-30 -96 -6 -128 0 -140 Z" fill="#f4fbff"></path>
+      <path d="M-96 -10 C-70 -18 -50 -8 -30 -14 C-10 -20 10 -8 30 -14 C50 -20 70 -10 96 -10 C70 4 -70 4 -96 -10 Z" fill="#e6f4ff" opacity="0.9"></path>
+    </symbol>
+    <symbol id="pine" viewBox="-110 -330 220 350" overflow="visible">
+      <rect x="-13" y="-30" width="26" height="50" rx="4" fill="#3c3552"></rect>
+      <use href="#tier" x="-110" y="-150" width="220" height="160"></use>
+      <use href="#tier" x="-110" y="-150" width="220" height="160" transform="translate(0 -78) scale(0.82)"></use>
+      <use href="#tier" x="-110" y="-150" width="220" height="160" transform="translate(0 -148) scale(0.64)"></use>
+      <use href="#tier" x="-110" y="-150" width="220" height="160" transform="translate(0 -206) scale(0.46)"></use>
+    </symbol>
+    <symbol id="rock" viewBox="-70 -60 140 70" overflow="visible">
+      <path d="M-64 0 C-70 -30 -40 -54 -4 -56 C36 -58 66 -34 64 0 Z" fill="#53698a"></path>
+      <path d="M-4 -56 C36 -58 66 -34 64 0 L20 0 C30 -20 20 -44 -4 -56 Z" fill="#6c84a6"></path>
+      <path d="M-52 -28 C-40 -50 -10 -58 18 -56 C44 -54 60 -40 60 -28 C50 -20 40 -30 30 -24 C20 -18 10 -28 0 -22 C-10 -16 -22 -26 -32 -20 C-42 -16 -48 -24 -52 -28 Z" fill="#f4fbff"></path>
+    </symbol>
+    <symbol id="bush" viewBox="-80 -80 160 90" overflow="visible">
+      <path d="M-78 0 C-84 -34 -60 -58 -34 -52 C-28 -76 4 -84 22 -66 C42 -80 74 -58 66 -32 C84 -24 82 0 70 0 Z" fill="currentColor"></path>
+      <path d="M-60 -30 C-54 -52 -30 -54 -22 -44 C-14 -66 12 -70 22 -56 C36 -66 56 -54 52 -36 C40 -44 30 -34 20 -40 C8 -48 -4 -36 -16 -40 C-30 -44 -40 -30 -60 -30 Z" fill="#fff" opacity="0.14"></path>
+      <path d="M-44 -50 C-38 -62 -26 -62 -20 -54 C-12 -70 10 -74 20 -62 C32 -72 52 -62 50 -46 C42 -52 32 -46 24 -50 C16 -56 6 -48 -4 -52 C-16 -58 -26 -48 -36 -52 C-40 -52 -42 -50 -44 -50 Z" fill="#f4fbff"></path>
+    </symbol>
+    <symbol id="frond" viewBox="-30 -150 60 154" overflow="visible">
+      <path d="M0 0 C2 -50 2 -100 0 -148" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"></path>
+      <g fill="currentColor">
+        <ellipse cx="-14" cy="-20" rx="14" ry="5" transform="rotate(-30 -14 -20)"></ellipse><ellipse cx="14" cy="-24" rx="14" ry="5" transform="rotate(30 14 -24)"></ellipse>
+        <ellipse cx="-13" cy="-44" rx="13" ry="5" transform="rotate(-32 -13 -44)"></ellipse><ellipse cx="13" cy="-48" rx="13" ry="5" transform="rotate(32 13 -48)"></ellipse>
+        <ellipse cx="-12" cy="-68" rx="12" ry="4.5" transform="rotate(-34 -12 -68)"></ellipse><ellipse cx="12" cy="-72" rx="12" ry="4.5" transform="rotate(34 12 -72)"></ellipse>
+        <ellipse cx="-10" cy="-92" rx="10" ry="4" transform="rotate(-36 -10 -92)"></ellipse><ellipse cx="10" cy="-96" rx="10" ry="4" transform="rotate(36 10 -96)"></ellipse>
+        <ellipse cx="-8" cy="-114" rx="8" ry="3.5" transform="rotate(-38 -8 -114)"></ellipse><ellipse cx="8" cy="-118" rx="8" ry="3.5" transform="rotate(38 8 -118)"></ellipse>
+        <ellipse cx="0" cy="-140" rx="4" ry="8"></ellipse>
+      </g>
+      <g fill="#fff" opacity="0.45">
+        <ellipse cx="14" cy="-26" rx="8" ry="2" transform="rotate(30 14 -26)"></ellipse><ellipse cx="13" cy="-50" rx="7" ry="2" transform="rotate(32 13 -50)"></ellipse><ellipse cx="12" cy="-74" rx="6" ry="2" transform="rotate(34 12 -74)"></ellipse>
+      </g>
+    </symbol>
+    <symbol id="leaf" viewBox="-34 -104 68 108" overflow="visible">
+      <path d="M0 0 C-30 -25 -32 -70 0 -100 C32 -70 30 -25 0 0 Z" fill="currentColor"></path>
+      <path d="M0 0 C30 -25 32 -70 0 -100 Z" fill="#fff" opacity="0.18"></path>
+      <path d="M0 -4 L0 -92 M0 -30 L-14 -44 M0 -50 L-14 -64 M0 -30 L14 -44 M0 -50 L14 -64" stroke="#0b2240" stroke-opacity="0.22" stroke-width="2" stroke-linecap="round" fill="none"></path>
+      <path d="M-10 -84 C-6 -94 6 -94 10 -84 C4 -88 -4 -88 -10 -84 Z" fill="#f4fbff"></path>
+    </symbol>
+    <symbol id="bloom" viewBox="-12 -12 24 24" overflow="visible">
+      <circle cx="0" cy="-7" r="5.5" fill="#fff"></circle><circle cx="6.7" cy="-2.2" r="5.5" fill="#fff"></circle><circle cx="4.1" cy="5.7" r="5.5" fill="#f1f6fb"></circle><circle cx="-4.1" cy="5.7" r="5.5" fill="#f1f6fb"></circle><circle cx="-6.7" cy="-2.2" r="5.5" fill="#fff"></circle>
+      <circle r="3.8" fill="#ffd25a"></circle><circle cx="-1" cy="-1" r="1.4" fill="#fff1b0"></circle>
+    </symbol>
+    <symbol id="berries" viewBox="-14 -12 28 24" overflow="visible">
+      <circle cx="-6" cy="2" r="5.5" fill="#e23a48"></circle><circle cx="5" cy="3" r="5.5" fill="#d42f3f"></circle><circle cx="0" cy="-5" r="5.5" fill="#ee4b58"></circle>
+      <circle cx="-7.5" cy="0.5" r="1.6" fill="#fff" opacity="0.7"></circle><circle cx="-1.5" cy="-6.5" r="1.6" fill="#fff" opacity="0.7"></circle>
+    </symbol>
+    <filter id="fs" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#0b2240" flood-opacity="0.35"></feDropShadow></filter>
+  </defs>
+</svg>
+
+<!-- Loading screen: the M fills with ice -->
+<div class="loader" aria-hidden="true">
+  <div class="loader-m">
+    <svg viewBox="0 0 10 10" shape-rendering="crispEdges" class="loader-empty"><path d="M0 1 H1 V0 H3 V1 H4 V2 H6 V1 H7 V0 H9 V1 H10 V10 H7 V5 H6 V6 H4 V5 H3 V10 H0 Z"></path></svg>
+    <svg viewBox="0 0 10 10" shape-rendering="crispEdges" class="loader-fill"><use href="#m"></use></svg>
   </div>
+</div>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Floating pill navigation -->
+<header class="nav">
+  <a class="nav-logo" href="index.html" aria-label="Moony home"><svg viewBox="0 0 10 10" shape-rendering="crispEdges" width="30" height="31"><use href="#m"></use></svg></a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="#features" data-spy="features">Features</a>
+    <a href="#skies" data-spy="skies">Skies</a>
+    <a href="#safe" data-spy="safe">Open source</a>
+    <a href="changelog.html">Changelog</a>
+    <a href="faq.html">FAQ</a>
+    <a href="#" data-discord>Discord</a>
+    <i class="nav-ink" aria-hidden="true"></i>
+  </nav>
+  <a class="btn btn-light btn-sm" href="download.html" data-download>Get Moony</a>
+  <button class="menu-btn" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
 </header>
+
 <main id="main">
 
-<section class="hero">
-  <div class="wrap hero-grid">
-    <div class="hero-copy">
-      <h1>Roblox, <b>launched your way.</b></h1>
-      <p class="lede">Moony is a free Roblox launcher for Windows. Pick the server you join, follow friends into games and boost performance while you play.</p>
-      <div class="hero-cta"><a class="btn primary lg" data-download><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zm0 13L10.5 19.6v-7.1H3zm8.5 1.2L21 21v-8.5h-9.5zm0-15.4V11.5H21V3z"/></svg> Download for Windows</a><a class="btn ghost lg" href="features.html">See every feature</a></div>
-      <div class="release-line"><span>Version <b data-version>3.0.1</b></span><span><b data-size>10.3 MB</b></span><span data-dl-wrap hidden><b data-dls></b> downloads</span><span>Windows 10 and 11, 64-bit</span><span>Free</span></div>
+<!-- ===== Hero: the snowy clearing ===== -->
+<section class="hero" id="top">
+  <div class="layer l-sky" data-depth="0.05">
+    <svg viewBox="0 0 1280 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c4579"></stop><stop offset="0.55" stop-color="#3a74ad"></stop><stop offset="0.85" stop-color="#8cc0e6"></stop><stop offset="1" stop-color="#cfe7f8"></stop></linearGradient>
+        <linearGradient id="rayg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.22"></stop><stop offset="1" stop-color="#fff" stop-opacity="0"></stop></linearGradient>
+        <radialGradient id="sung" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fffbe8" stop-opacity="0.9"></stop><stop offset="0.35" stop-color="#fff3c9" stop-opacity="0.35"></stop><stop offset="1" stop-color="#fff3c9" stop-opacity="0"></stop></radialGradient>
+      </defs>
+      <rect width="1280" height="700" fill="url(#skyg)"></rect>
+      <circle cx="380" cy="40" r="300" fill="url(#sung)" class="sun"></circle>
+      <g class="rays">
+        <path d="M300 -20 L380 -20 L700 620 L560 620 Z" fill="url(#rayg)"></path>
+        <path d="M420 -20 L470 -20 L880 620 L790 620 Z" fill="url(#rayg)" opacity="0.75"></path>
+        <path d="M200 -20 L250 -20 L420 620 L330 620 Z" fill="url(#rayg)" opacity="0.6"></path>
+      </g>
+    </svg>
+  </div>
+  <div class="layer far" data-depth="0.12">
+    <svg viewBox="0 0 1280 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs><linearGradient id="mistg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6f4ff" stop-opacity="0"></stop><stop offset="0.5" stop-color="#e6f4ff" stop-opacity="0.55"></stop><stop offset="1" stop-color="#e6f4ff" stop-opacity="0"></stop></linearGradient><filter id="haze"><feGaussianBlur stdDeviation="1.5"></feGaussianBlur></filter></defs>
+      <g color="#8dbbe0" filter="url(#haze)">
+        <use href="#pine" x="-110" y="-330" width="220" height="350" transform="translate(330 540) scale(0.42)"></use>
+        <use href="#pine" x="-110" y="-330" width="220" height="350" transform="translate(410 546) scale(0.36)"></use>
+        <use href="#pine" x="-110" y="-330" width="220" height="350" transform="translate(480 538) scale(0.5)"></use>
+        <use href="#pine" x="-110" y="-330" width="220" height="350" transform="translate(560 546) scale(0.34)"></use>
+        <use href="#pine" x="-110" y="-330" width="220" height="350" transform="translate(720 544) scale(0.38)"></use>
+        <use href="#pine" x="-110" y="-330" width="220" height="350" transform="translate(800 538) scale(0.5)"></use>
+        <use href="#pine" x="-110" y="-330" width="220" height="350" transform="translate(880 546) scale(0.36)"></use>
+        <use href="#pine" x="-110" y="-330" width="220" height="350" transform="translate(950 540) scale(0.44)"></use>
+      </g>
+      <rect x="0" y="410" width="1280" height="170" fill="url(#mistg)"></rect>
+    </svg>
+  </div>
+  <div class="layer mid" data-depth="0.2">
+    <svg viewBox="0 0 1280 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <g color="#4a84ba">
+        <use href="#pine" x="-110" y="-330" width="220" height="350" transform="translate(250 580) scale(0.72)"></use>
+        <use href="#pine" x="-110" y="-330" width="220" height="350" transform="translate(340 590) scale(0.56)"></use>
+        <use href="#pine" x="-110" y="-330" width="220" height="350" transform="translate(940 590) scale(0.58)"></use>
+        <use href="#pine" x="-110" y="-330" width="220" height="350" transform="translate(1030 580) scale(0.74)"></use>
+      </g>
+      <path d="M0 580 C220 550 420 568 640 562 C860 556 1060 546 1280 572 L1280 700 L0 700 Z" fill="#e4f2fc"></path>
+      <path d="M0 640 C260 620 480 640 640 634 C820 628 1040 616 1280 638 L1280 700 L0 700 Z" fill="#d2e8f7"></path>
+      <use href="#rock" x="-70" y="-60" width="140" height="70" transform="translate(205 640) scale(1.1)"></use>
+      <use href="#rock" x="-70" y="-60" width="140" height="70" transform="translate(1085 646) scale(-0.95 0.95)"></use>
+    </svg>
+  </div>
+  <div class="layer side left" data-depth="0.3">
+    <svg viewBox="0 0 400 800" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
+      <g class="sway" color="#1d4d7e"><use href="#pine" x="-110" y="-330" width="220" height="350" transform="translate(70 800) scale(1.9)"></use></g>
+      <g class="sway slow" color="#286097"><use href="#pine" x="-110" y="-330" width="220" height="350" transform="translate(250 800) scale(1.05)"></use></g>
+    </svg>
+  </div>
+  <div class="layer side right" data-depth="0.3">
+    <svg viewBox="0 0 400 800" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+      <g class="sway slow" color="#1d4d7e"><use href="#pine" x="-110" y="-330" width="220" height="350" transform="translate(330 800) scale(1.95)"></use></g>
+      <g class="sway" color="#286097"><use href="#pine" x="-110" y="-330" width="220" height="350" transform="translate(150 805) scale(1)"></use></g>
+    </svg>
+  </div>
+  <div class="snow" aria-hidden="true"></div>
+
+  <div class="hero-copy">
+    <span class="badge reveal"><span class="badge-tag">Free forever</span><span>v<b data-version>4.3.0</b> · Windows</span></span>
+    <h1 class="wordmark reveal" aria-label="Moony">
+      <svg class="wm-m" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><use href="#m"></use></svg><span aria-hidden="true">oony</span>
+      <svg class="wm-star" viewBox="0 0 40 36" aria-hidden="true"><path d="M20 2 L24 14 L36 18 L24 22 L20 34 L16 22 L4 18 L16 14 Z" fill="#f2fbff"></path><path d="M20 8 L22 16 L30 18 L22 20 L20 28 L18 20 L10 18 L18 16 Z" fill="#fff" opacity="0.8"></path></svg>
+    </h1>
+    <p class="lede reveal">Pick the server you want, keep an eye on your <b>FPS and ping</b> while you play, and hang <b>your own sky</b> over every game.</p>
+    <div class="cta reveal">
+      <a class="btn btn-light" href="download.html" data-download>Download Moony <span class="btn-tag">Free</span></a>
+      <a class="btn btn-glass" href="#" data-discord><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7c2.5-1 5.5-1 8 0M7 17c3 1.3 7 1.3 10 0M7.5 7L5 15.5 7 17M16.5 7L19 15.5 17 17"></path><circle cx="9.5" cy="12.5" r="1"></circle><circle cx="14.5" cy="12.5" r="1"></circle></svg>Join the Discord</a>
     </div>
   </div>
-  <div class="wrap">
-    <div class="stage" aria-hidden="false">
-      <div class="stage-img demo" data-demo><img src="img/v41/home.webp" alt="Moony's home screen: the Moony logo above your next game, with Play and Pick a server" width="1440" height="900" loading="lazy" decoding="async" fetchpriority="high" loading="eager" data-demo-img>
-        <button class="hot" data-view="home" aria-label="Show Home" style="left:0.69%;top:8.56%;width:14.38%;height:3.33%"></button><button class="hot" data-view="discover" aria-label="Show Discover" style="left:0.69%;top:12.22%;width:14.38%;height:3.33%"></button><button class="hot" data-view="charts" aria-label="Show Charts" style="left:0.69%;top:15.78%;width:14.38%;height:3.33%"></button><button class="hot" data-view="servers" aria-label="Show Servers" style="left:0.69%;top:44.22%;width:14.38%;height:3.33%"></button><button class="hot" data-view="settings" aria-label="Show Settings" style="left:12.78%;top:95.11%;width:2.22%;height:3.56%"></button><button class="hot" data-view="servers" aria-label="Show Pick a server" style="left:30.00%;top:68.22%;width:9.93%;height:4.67%"></button>
-        <div class="demo-toast" data-demo-toast hidden></div>
+
+  <!-- The app, rising out of the bushes -->
+  <div class="app reveal" aria-label="Moony's HUD settings">
+    <div class="app-bar"><b class="ice">Moony</b><span>HUD</span><em>Playing</em><span class="grow"></span><span>BuilderBee</span></div>
+    <div class="app-tabs"><span class="on">Widgets</span><span>Look</span><span>Crosshair</span><span>Visuals</span><span>Servers</span><span>Profiles</span></div>
+    <div class="app-grid">
+      <div class="panel">
+        <div class="panel-tabs"><span class="on">Widgets</span><span>Position</span><span>Size</span></div>
+        <label class="row"><input type="checkbox" checked><span>Show HUD</span><kbd>F7</kbd></label>
+        <label class="row"><input type="checkbox" checked><span>FPS counter</span><kbd class="fps" data-fps>144</kbd></label>
+        <label class="row"><input type="checkbox" checked><span>Ping</span><kbd data-ping>38 ms</kbd></label>
+        <label class="row"><input type="checkbox"><span>Clock</span><kbd data-clock>12:04</kbd></label>
       </div>
-      <div class="stage-edge" aria-hidden="true"></div>
+      <div class="panel">
+        <div class="panel-tabs"><span class="on">Crosshair</span><span>Colour</span><span>Style</span></div>
+        <label class="row"><input type="checkbox" checked><span>Enabled</span><kbd>F8</kbd></label>
+        <label class="row"><input type="checkbox"><span>Centre dot</span><kbd>off</kbd></label>
+        <label class="row"><input type="checkbox" checked><span>Outline</span><kbd>on</kbd></label>
+        <label class="row"><input type="checkbox" checked><span>Gap</span><kbd>4 px</kbd></label>
+      </div>
     </div>
-    <p class="demo-hint">Click the sidebar. These are real screens from Moony.</p>
+  </div>
+
+  <div class="layer front" aria-hidden="true">
+    <svg viewBox="0 0 1280 300" preserveAspectRatio="xMidYMax slice">
+      <g class="bush-sway" color="#1d4f80">
+        <use href="#bush" x="-80" y="-80" width="160" height="90" transform="translate(60 240) scale(1.9)"></use>
+        <use href="#bush" x="-80" y="-80" width="160" height="90" transform="translate(240 270) scale(1.5)"></use>
+        <use href="#bush" x="-80" y="-80" width="160" height="90" transform="translate(400 300) scale(1.1)"></use>
+        <use href="#bush" x="-80" y="-80" width="160" height="90" transform="translate(1220 240) scale(-1.9 1.9)"></use>
+        <use href="#bush" x="-80" y="-80" width="160" height="90" transform="translate(1040 270) scale(-1.5 1.5)"></use>
+        <use href="#bush" x="-80" y="-80" width="160" height="90" transform="translate(880 300) scale(-1.1 1.1)"></use>
+        <use href="#bush" x="-80" y="-80" width="160" height="90" transform="translate(640 320) scale(1.4)"></use>
+      </g>
+      <g class="fern-sway" color="#3c86c2" filter="url(#fs)">
+        <use href="#frond" x="-30" y="-150" width="60" height="154" transform="translate(120 300) rotate(-24) scale(1.35)"></use>
+        <use href="#frond" x="-30" y="-150" width="60" height="154" transform="translate(180 305) rotate(4) scale(1.5)"></use>
+        <use href="#frond" x="-30" y="-150" width="60" height="154" transform="translate(320 305) rotate(22) scale(1.1)"></use>
+        <use href="#frond" x="-30" y="-150" width="60" height="154" transform="translate(1160 300) rotate(24) scale(1.35)"></use>
+        <use href="#frond" x="-30" y="-150" width="60" height="154" transform="translate(1100 305) rotate(-4) scale(1.5)"></use>
+        <use href="#frond" x="-30" y="-150" width="60" height="154" transform="translate(960 305) rotate(-22) scale(1.1)"></use>
+        <use href="#frond" x="-30" y="-150" width="60" height="154" transform="translate(520 310) rotate(-30) scale(0.8)"></use>
+        <use href="#frond" x="-30" y="-150" width="60" height="154" transform="translate(760 310) rotate(30) scale(0.8)"></use>
+      </g>
+      <g class="bush-sway alt" color="#2a68a3" filter="url(#fs)">
+        <use href="#bush" x="-80" y="-80" width="160" height="90" transform="translate(0 300) scale(1.6)"></use>
+        <use href="#bush" x="-80" y="-80" width="160" height="90" transform="translate(300 310) scale(1.05)"></use>
+        <use href="#bush" x="-80" y="-80" width="160" height="90" transform="translate(1280 300) scale(-1.6 1.6)"></use>
+        <use href="#bush" x="-80" y="-80" width="160" height="90" transform="translate(980 310) scale(-1.05 1.05)"></use>
+        <use href="#bush" x="-80" y="-80" width="160" height="90" transform="translate(560 318) scale(0.8)"></use>
+        <use href="#bush" x="-80" y="-80" width="160" height="90" transform="translate(720 318) scale(-0.8 0.8)"></use>
+      </g>
+      <g color="#4e95cf" filter="url(#fs)">
+        <use href="#leaf" x="-34" y="-104" width="68" height="108" transform="translate(220 305) rotate(28) scale(1.2)"></use>
+        <use href="#leaf" x="-34" y="-104" width="68" height="108" transform="translate(250 308) rotate(56) scale(0.95)"></use>
+        <use href="#leaf" x="-34" y="-104" width="68" height="108" transform="translate(1060 305) rotate(-28) scale(1.2)"></use>
+        <use href="#leaf" x="-34" y="-104" width="68" height="108" transform="translate(1030 308) rotate(-56) scale(0.95)"></use>
+        <use href="#leaf" x="-34" y="-104" width="68" height="108" transform="translate(440 312) rotate(-48) scale(0.8)"></use>
+        <use href="#leaf" x="-34" y="-104" width="68" height="108" transform="translate(840 312) rotate(48) scale(0.8)"></use>
+      </g>
+      <g color="#74b3e3" filter="url(#fs)">
+        <use href="#leaf" x="-34" y="-104" width="68" height="108" transform="translate(70 310) rotate(-14) scale(1.05)"></use>
+        <use href="#leaf" x="-34" y="-104" width="68" height="108" transform="translate(1210 310) rotate(14) scale(1.05)"></use>
+        <use href="#leaf" x="-34" y="-104" width="68" height="108" transform="translate(640 318) scale(0.7)"></use>
+      </g>
+      <g class="blooms">
+        <use href="#bloom" x="-12" y="-12" width="24" height="24" transform="translate(150 230) scale(1.3)"></use>
+        <use href="#bloom" x="-12" y="-12" width="24" height="24" transform="translate(370 262) scale(1.1)"></use>
+        <use href="#bloom" x="-12" y="-12" width="24" height="24" transform="translate(600 284) scale(0.95)"></use>
+        <use href="#bloom" x="-12" y="-12" width="24" height="24" transform="translate(910 262) scale(1.1)"></use>
+        <use href="#bloom" x="-12" y="-12" width="24" height="24" transform="translate(1130 230) scale(1.3)"></use>
+      </g>
+      <use href="#berries" x="-14" y="-12" width="28" height="24" transform="translate(275 248) scale(1.1)"></use>
+      <use href="#berries" x="-14" y="-12" width="28" height="24" transform="translate(1000 250) scale(1.1)"></use>
+      <use href="#berries" x="-14" y="-12" width="28" height="24" transform="translate(700 286) scale(0.85)"></use>
+      <path d="M0 286 C140 276 280 290 420 284 C560 278 700 292 840 286 C980 280 1120 290 1280 282 L1280 300 L0 300 Z" fill="#0f2747"></path>
+    </svg>
   </div>
 </section>
 
-<section class="band showcase">
-  <div class="wrap">
-    <div class="sec-head reveal"><h2>Built around the moment you press Play.</h2><p>Most launchers stop at opening Roblox. Moony helps with what comes right before and right after.</p></div>
-    <div class="tabs reveal" role="tablist" aria-label="Moony features">
-      <button role="tab" id="tab-servers" aria-controls="pane-servers" aria-selected="true" tabindex="0">Fast join</button><button role="tab" id="tab-discover" aria-controls="pane-discover" aria-selected="false" tabindex="-1">Discover</button><button role="tab" id="tab-charts" aria-controls="pane-charts" aria-selected="false" tabindex="-1">Charts</button><button role="tab" id="tab-launch" aria-controls="pane-launch" aria-selected="false" tabindex="-1">Launching</button>
-    </div>
-    <div class="panes reveal">
-      <div class="pane on" role="tabpanel" id="pane-servers" aria-labelledby="tab-servers">
-        <div class="pane-copy"><h3>Choose the server, not the queue.</h3><p>Every open server with its ping and how full it is. Fast join picks the lowest-ping one with room, Server hop moves you somewhere new.</p><ul class="ticks"><li>Signal bars and a ping chart</li><li>Look up a server's city</li><li>Rejoin automatically if you drop</li></ul></div>
-        <div class="crop"><img src="img/v41/servers.webp" alt="Moony's server list with Fast join, Server hop and a ping chart" width="1440" height="900" loading="lazy" decoding="async"></div>
-      </div>
-      <div class="pane" role="tabpanel" id="pane-discover" aria-labelledby="tab-discover" hidden>
-        <div class="pane-copy"><h3>Find something worth playing.</h3><p>Search all of Roblox, filter by genre, and dig into hidden gems that are loved by players but not crowded yet.</p><ul class="ticks"><li>Genre filters</li><li>Hidden gems</li><li>Library of everything you've played</li></ul></div>
-        <div class="crop"><img src="img/v41/discover.webp" alt="Moony's Discover page with genre filters and hidden gems" width="1440" height="900" loading="lazy" decoding="async"></div>
-      </div>
-      <div class="pane" role="tabpanel" id="pane-charts" aria-labelledby="tab-charts" hidden>
-        <div class="pane-copy"><h3>See what everyone's playing.</h3><p>Live rankings for most played, trending and up-and-coming games, with Play and server picking right in the list.</p><ul class="ticks"><li>Most played, trending, up and coming</li><li>Favorite in one click</li><li>Play from the list</li></ul></div>
-        <div class="crop"><img src="img/v41/charts.webp" alt="Moony's Charts page ranking the most played games" width="1440" height="900" loading="lazy" decoding="async"></div>
-      </div>
-      <div class="pane" role="tabpanel" id="pane-launch" aria-labelledby="tab-launch" hidden>
-        <div class="pane-copy"><h3>Decide what happens after Play.</h3><p>Keep Moony open, minimize it or close it when a game starts. Close Roblox when you leave a game, and rejoin automatically when you get disconnected.</p><ul class="ticks"><li>Auto-close and auto-rejoin</li><li>Boost mode while you play</li><li>Your own background and scale</li></ul></div>
-        <div class="crop"><img src="img/v41/settings.webp" alt="Moony's launch settings" width="1440" height="900" loading="lazy" decoding="async"></div>
-      </div>
+<!-- ===== Quick facts strip ===== -->
+<section class="facts">
+  <div class="facts-in">
+    <div class="fact reveal"><b data-version>4.3.0</b><span>Latest version</span></div>
+    <div class="fact reveal"><b data-size>10 MB</b><span>One small download</span></div>
+    <div class="fact reveal"><b>0</b><span>Ads or trackers</span></div>
+    <div class="fact reveal"><b>100%</b><span>Open source</span></div>
+  </div>
+  <div class="marquee" aria-label="What Moony does">
+    <div class="marquee-track">
+      <span>Fast join</span><span>Server hop</span><span>In-game HUD</span><span>Custom skies</span><span>Party mode</span><span>Boost mode</span><span>Discord status</span><span>FFlag tweaks</span><span>Version picker</span><span>Playtime</span>
+      <span aria-hidden="true">Fast join</span><span aria-hidden="true">Server hop</span><span aria-hidden="true">In-game HUD</span><span aria-hidden="true">Custom skies</span><span aria-hidden="true">Party mode</span><span aria-hidden="true">Boost mode</span><span aria-hidden="true">Discord status</span><span aria-hidden="true">FFlag tweaks</span><span aria-hidden="true">Version picker</span><span aria-hidden="true">Playtime</span>
     </div>
   </div>
 </section>
 
-<section class="band">
-  <div class="wrap">
-    <div class="sec-head reveal"><h2>And the rest.</h2><p>Everything else Moony adds on top of the official Roblox player.</p></div>
-    <div class="index reveal">
-      <div><h4>Play</h4><dl><div><dt>A home screen that starts with your game</dt><dd>Your last game sits at the top with Play and Pick a server, next to your account, friends, Boost and Discord status.</dd></div><div><dt>Discover and Charts</dt><dd>Search all of Roblox, browse by genre, and see live rankings for most played, trending and up-and-coming games.</dd></div><div><dt>Library and Favorites</dt><dd>Every game you've played with your hours, plus the games you've saved.</dd></div><div><dt>Playtime</dt><dd>Moony tracks how long you play each game, even when you didn't launch it from Moony.</dd></div></dl></div>
-      <div><h4>Servers</h4><dl><div><dt>Fast join</dt><dd>Joins the lowest-ping server that still has room, in one click.</dd></div><div><dt>Server hop</dt><dd>Moves you to a different open server, never the one you're already in.</dd></div><div><dt>Ping at a glance</dt><dd>Signal bars and ping for every server, plus a chart of how ping is spread across all of them.</dd></div><div><dt>Region lookup and private servers</dt><dd>See which city a server is in, and save VIP or friends' private server links.</dd></div></dl></div>
-      <div><h4>Together</h4><dl><div><dt>Party mode</dt><dd>Pick a leader and Moony follows them into every server they join or hop to.</dd></div><div><dt>Friends and chat</dt><dd>See who's online and what they're playing, join them, and message them from Moony.</dd></div><div><dt>Discord status</dt><dd>Show the game you're playing on your Discord profile, with a Join my server button for friends.</dd></div><div><dt>Notifications</dt><dd>A Windows notification when a friend comes online or joins a game you can join.</dd></div></dl></div>
-      <div><h4>Tools</h4><dl><div><dt>Boost mode</dt><dd>While you play, Roblox gets high CPU priority and Windows switches to the High performance power plan. Both go back when you leave.</dd></div><div><dt>Performance</dt><dd>Ping, CPU and RAM recorded for every session, so you can see where lag came from.</dd></div><div><dt>In-game HUD</dt><dd>An overlay with widgets like session time, ping, server region, PC usage and a music visualiser, plus a custom crosshair.</dd></div><div><dt>Tweaks and versions</dt><dd>Mods and engine settings (FFlags) for the Roblox player, and a choice of which Roblox version to run.</dd></div></dl></div>
-    </div>
-    <p style="margin-top:28px"><a class="btn ghost sm" href="features.html">Every feature</a></p>
+<!-- ===== Features with live demos ===== -->
+<section class="feats" id="features">
+  <div class="edge top" aria-hidden="true"></div>
+  <header class="sec-head reveal">
+    <span class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"></path></svg>Features</span>
+    <h2>Everything after you press Play.</h2>
+    <p>The things Roblox's own launcher doesn't do, in one small app.</p>
+  </header>
+  <div class="cards">
+    <article class="card wide reveal">
+      <div class="demo demo-servers" aria-hidden="true">
+        <div class="srv"><span class="bars b4"><i></i><i></i><i></i><i></i></span><b>Ashburn</b><span class="fill"><i style="width:62%"></i></span><em>24 ms</em></div>
+        <div class="srv best"><span class="bars b4"><i></i><i></i><i></i><i></i></span><b>New York</b><span class="fill"><i style="width:40%"></i></span><em>18 ms</em><span class="pick">Fast join</span></div>
+        <div class="srv"><span class="bars b3"><i></i><i></i><i></i><i></i></span><b>Chicago</b><span class="fill"><i style="width:88%"></i></span><em>41 ms</em></div>
+        <div class="srv"><span class="bars b2"><i></i><i></i><i></i><i></i></span><b>Frankfurt</b><span class="fill"><i style="width:30%"></i></span><em>96 ms</em></div>
+      </div>
+      <span class="chip">Servers</span>
+      <h3>Choose the server, not the queue.</h3>
+      <p>See every open server with its ping and how full it is. Fast join picks the closest one with room, and Server hop moves you somewhere new.</p>
+    </article>
+    <article class="card reveal">
+      <div class="demo demo-hud" aria-hidden="true">
+        <div class="hud-scene"><span class="hud-tag tl"><b data-fps>144</b> FPS · <b data-ping>38</b> ms</span><span class="hud-tag tr" data-clock>12:04</span><svg class="xh" viewBox="0 0 26 26"><path d="M13 3v7M13 16v7M3 13h7M16 13h7" stroke="#a8e4ff" stroke-width="2.4" stroke-linecap="round"></path></svg></div>
+      </div>
+      <span class="chip">HUD</span>
+      <h3>Your stats, on top of the game.</h3>
+      <p>FPS, ping, server region, session time and a custom crosshair. Drag widgets anywhere.</p>
+    </article>
+    <article class="card reveal">
+      <div class="demo demo-boost" aria-hidden="true">
+        <svg viewBox="0 0 120 70"><path d="M10 64 A50 50 0 0 1 110 64" stroke="rgba(255,255,255,.12)" stroke-width="10" fill="none" stroke-linecap="round"></path><path class="gauge" d="M10 64 A50 50 0 0 1 110 64" stroke="#a8e4ff" stroke-width="10" fill="none" stroke-linecap="round"></path><g class="needle"><path d="M60 64 L60 22" stroke="#fff" stroke-width="3" stroke-linecap="round"></path><circle cx="60" cy="64" r="5" fill="#fff"></circle></g></svg>
+        <span>Boost on</span>
+      </div>
+      <span class="chip">Boost</span>
+      <h3>A little more speed while you play.</h3>
+      <p>Roblox gets high CPU priority and Windows switches to its fastest power plan, then both go back when you leave.</p>
+    </article>
+    <article class="card reveal">
+      <div class="demo demo-party" aria-hidden="true">
+        <span class="av lead">L</span><span class="trail"></span><span class="av">Y</span><span class="av">F</span>
+      </div>
+      <span class="chip">Party</span>
+      <h3>Follow a friend into every server.</h3>
+      <p>Pick a leader and Moony joins whatever server they join or hop to.</p>
+    </article>
+    <article class="card reveal">
+      <div class="demo demo-discord" aria-hidden="true">
+        <div class="dc"><span class="dc-pic"></span><div><b>Playing Moony</b><span>Adopt Me! · 42m</span><em>Join my server</em></div></div>
+      </div>
+      <span class="chip">Discord</span>
+      <h3>Show what you're playing.</h3>
+      <p>Your Discord profile shows the game and time, with a Join button for friends.</p>
+    </article>
   </div>
 </section>
 
-<section class="band tight">
-  <div class="wrap trust">
+<!-- ===== Skies ===== -->
+<section class="skies" id="skies">
+  <header class="sec-head reveal">
+    <span class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15a8 8 0 1 1-9-11 6.5 6.5 0 0 0 9 11z" fill="currentColor"></path></svg>Visuals</span>
+    <h2>Hang your own sky.</h2>
+    <p>Swap Roblox's default sky for one of Moony's, or import your own. It shows the next time a game starts.</p>
+  </header>
+  <div class="sky-reel" data-skies aria-label="Sky previews"></div>
+</section>
+
+<!-- ===== Open source ===== -->
+<section class="safe" id="safe">
+  <div class="safe-in">
     <div class="reveal">
-      <h2 style="font-size:clamp(32px,4vw,48px)">Open source, and easy to check.</h2>
-      <p class="lede" style="margin-top:16px">Every line of Moony is public on GitHub. You sign in on Roblox's own page, so Moony never sees your password, and your login is encrypted on your PC.</p>
-      <p style="margin-top:24px"><a class="btn ghost" href="https://github.com/saintfeeling/moony"><svg viewBox="0 0 24 24" fill="currentColor" width="19" height="19" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2"/></svg> View the source</a></p>
+      <span class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z" fill="currentColor"></path></svg>Open source</span>
+      <h2>Easy to check.</h2>
+      <p>Every line of Moony is public on GitHub. You sign in on Roblox's own page, so Moony never sees your password, and your login stays encrypted on your PC.</p>
+      <div class="cta"><a class="btn btn-light" href="https://github.com/saintfeeling/moony">View the source</a><a class="btn btn-glass" href="https://www.virustotal.com" data-vt>VirusTotal report</a></div>
     </div>
-    <dl class="facts reveal">
-      <div class="fact"><dt>Latest version</dt><dd class="big-n" data-version>4.0.0</dd></div>
-      <div class="fact"><dt>Installer SHA-256</dt><dd class="mono" data-sha>Loading…</dd></div>
-      <div class="fact"><dt>Scan it yourself</dt><dd><a data-vt href="https://www.virustotal.com">Open the VirusTotal report</a></dd></div>
-      <div class="fact"><dt>Your data</dt><dd>Settings, favorites and playtime stay on your PC. No ads, no analytics. <a href="privacy.html">Privacy</a></dd></div>
+    <dl class="safe-list reveal">
+      <div><dt>Latest version</dt><dd data-version>4.3.0</dd></div>
+      <div><dt>Installer SHA-256</dt><dd class="mono" data-sha>Loading…</dd></div>
+      <div><dt>Your data</dt><dd>Settings, favorites and playtime stay on your PC. No ads, no analytics.</dd></div>
     </dl>
   </div>
 </section>
 
-<section class="band tight">
-  <div class="wrap">
-    <div class="cta reveal">
-      <h2>Make Roblox yours.</h2>
-      <p>Free for Windows 10 and 11. Setup installs everything Moony needs.</p>
-      <div class="hero-cta"><a class="btn primary lg" data-download><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zm0 13L10.5 19.6v-7.1H3zm8.5 1.2L21 21v-8.5h-9.5zm0-15.4V11.5H21V3z"/></svg> Download for Windows</a><a class="btn ghost lg" href="download.html">Install guide</a></div>
-    </div>
+<!-- ===== Last call ===== -->
+<section class="last" id="get">
+  <div class="last-scene" aria-hidden="true">
+    <svg viewBox="0 0 1280 420" preserveAspectRatio="xMidYMax slice">
+      <g color="#163a63"><use href="#pine" x="-110" y="-330" width="220" height="350" transform="translate(90 420) scale(1.1)"></use><use href="#pine" x="-110" y="-330" width="220" height="350" transform="translate(200 430) scale(0.8)"></use><use href="#pine" x="-110" y="-330" width="220" height="350" transform="translate(1190 420) scale(1.15)"></use><use href="#pine" x="-110" y="-330" width="220" height="350" transform="translate(1080 430) scale(0.75)"></use></g>
+      <path d="M0 380 C200 360 420 376 640 370 C860 364 1080 356 1280 374 L1280 420 L0 420 Z" fill="#e4f2fc"></path>
+    </svg>
+  </div>
+  <div class="last-in reveal">
+    <svg class="last-m" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><use href="#m"></use></svg>
+    <h2>Your Roblox. On Moony.</h2>
+    <p>Free, about 10 MB, and ready in a minute.</p>
+    <div class="cta"><a class="btn btn-light" href="download.html" data-download>Download Moony <span class="btn-tag">Free</span></a><a class="btn btn-glass" href="features.html">Every feature</a></div>
   </div>
 </section>
 </main>
-<footer>
-  <div class="wrap">
-    <div class="foot">
-      <div><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#f2f6ff"/><stop offset=".45" stop-color="#a6c8ff"/><stop offset="1" stop-color="#4a78ee"/></linearGradient></defs><g fill="url(#mg)" transform="translate(4.5 -1) skewX(-14)"><rect x="3" y="6" width="6" height="22" rx="3"/><rect x="13" y="6" width="6" height="22" rx="3"/><rect x="23" y="6" width="6" height="22" rx="3"/></g></svg>moony</a><p>A free Roblox launcher for Windows. Made by players, open source on GitHub.</p></div>
-      <div><h4>Product</h4><ul><li><a href="features.html">Features</a></li><li><a href="download.html">Download</a></li><li><a href="changelog.html">Changelog</a></li></ul></div>
-      <div><h4>Help</h4><ul><li><a href="faq.html">FAQ</a></li><li><a data-discord>Discord</a></li><li><a href="https://github.com/saintfeeling/moony/issues/new">Report a bug</a></li></ul></div>
-      <div><h4>Project</h4><ul><li><a href="https://github.com/saintfeeling/moony">Source code</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="https://github.com/saintfeeling/moony/releases">All releases</a></li></ul></div>
-      <div><h4>Guides</h4><ul><li><a href="roblox-fps-unlocker.html">Unlock Roblox FPS</a></li><li><a href="roblox-server-picker.html">Pick a Roblox server</a></li><li><a href="roblox-launcher.html">Roblox launcher</a></li></ul></div>
-    </div>
-    <div class="legal"><span>© <span data-year></span> Moony. Not affiliated with or endorsed by Roblox Corporation.</span><span>Free code signing provided by <a href="https://about.signpath.io" rel="noopener">SignPath.io</a>, certificate by <a href="https://signpath.org" rel="noopener">SignPath Foundation</a>.</span></div>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-brand"><svg viewBox="0 0 10 10" shape-rendering="crispEdges" width="26" height="27" aria-hidden="true"><use href="#m"></use></svg><b>Moony</b><p>A free Roblox launcher for Windows. Not made by or affiliated with Roblox.</p></div>
+    <div><h4>Product</h4><a href="features.html">Features</a><a href="download.html">Download</a><a href="changelog.html">Changelog</a></div>
+    <div><h4>Help</h4><a href="faq.html">FAQ</a><a href="privacy.html">Privacy</a><a href="https://github.com/saintfeeling/moony/issues/new">Report a bug</a></div>
+    <div><h4>Guides</h4><a href="roblox-launcher.html">Roblox launcher</a><a href="roblox-server-picker.html">Server picker</a><a href="roblox-fps-unlocker.html">FPS unlocker</a></div>
+    <div><h4>Follow</h4><a href="#" data-discord>Discord</a><a href="https://github.com/saintfeeling/moony">GitHub</a></div>
   </div>
+  <p class="foot-copy">© <span data-year>2026</span> Moony</p>
 </footer>
-<script src="site.js" defer></script>
+
+<script src="site.js"></script>
+<script src="home.js"></script>
 </body>
 </html>
