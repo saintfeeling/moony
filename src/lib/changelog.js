@@ -1,5 +1,16 @@
 export const CHANGELOG = [
   {
+    version: "4.3.1",
+    title: "A whole new look",
+    items: [
+      "A flat dark design with ice-blue highlights and tick boxes for every setting.",
+      "The pixel M logo from the website, a rolling Moony is header on Home and a Discord invite.",
+      "A new Accounts page with a card for each account, and a cleaner account switcher.",
+      "Settings rows are calmer: the moving preview tiles beside them are gone.",
+      "The Moony Discord is now discord.gg/launchy.",
+    ],
+  },
+  {
     version: "4.3.0",
     title: "Visuals and new game covers",
     items: [
