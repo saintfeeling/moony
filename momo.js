@@ -13,7 +13,8 @@
   };
   const ARM = ["..................", "..................", "...............ww.", "...............wwv", "...............vv.", "...............vv."];
   const rows = (pose) => {
-    let r = [...TUFT, ...TOP, ...(FACES[pose === "wave" ? "idle" : pose] || FACES.idle), ...BOTTOM];
+    if (pose === "peek") return [...TUFT, ...TOP, ...FACES.idle.slice(0, 2), ".wwwwwwwwwwwwwwww."];
+    let r = [...TUFT, ...TOP, ...(FACES[pose === "wave" ? "idle" : pose === "trophy" ? "happy" : pose] || FACES.idle), ...BOTTOM];
     if (pose === "wave") {
       r = r.map((row, i) => (i === 8 || i === 9 ? row.slice(0, 17) + "." : row));
       r = r.map((row, i) => (ARM[i] ? [...row].map((c, x) => (ARM[i][x] && ARM[i][x] !== "." ? ARM[i][x] : c)).join("") : row));
@@ -22,10 +23,12 @@
     return r;
   };
   const part = (pose, c, x, y) => (c === "z" ? "z" : c === "k" && (y === 6 || y === 7) && pose !== "sleep" ? "eye" : pose === "wave" && x >= 15 && y >= 2 && y <= 7 && (c === "w" || c === "v") && (x >= 16 || y <= 3) ? "arm" : y <= 2 && c === "d" ? "tuft" : "body");
+  const TROPHY = `<svg class="momo-trophy" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#f5c451" d="M2 1h8v1h2v3h-1v1h-2v1h-1v2h2v2H2V9h2V7H3V6H1V5H0V2h2zM1 3v1h1V3zm9 0v1h1V3z"/><path fill="#ffe08a" d="M3 2h1v4H3z"/><path fill="#c9942a" d="M4 10h4v1H4z"/></svg>`;
   const svg = (pose) => {
     const r = rows(pose), w = 18, h = r.length, g = { body: "", tuft: "", eye: "", arm: "", z: "" };
     r.forEach((row, y) => [...row].forEach((c, x) => { if (PAL[c]) g[part(pose, c, x, y)] += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${PAL[c]}"/>`; }));
-    return `<svg class="momo momo-${pose} momo-anim" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" aria-hidden="true"><g class="momo-all"><g class="momo-tuft">${g.tuft}</g>${g.body}<g class="momo-eyes">${g.eye}</g><g class="momo-arm">${g.arm}</g></g><g class="momo-z">${g.z}</g></svg>`;
+    const extra = pose === "trophy" ? TROPHY : "";
+    return extra + `<svg class="momo momo-${pose === "trophy" ? "happy" : pose} momo-anim" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" aria-hidden="true"><g class="momo-all"><g class="momo-tuft">${g.tuft}</g>${g.body}<g class="momo-eyes">${g.eye}</g><g class="momo-arm">${g.arm}</g></g><g class="momo-z">${g.z}</g></svg>`;
   };
 
   document.head.insertAdjacentHTML("beforeend", `<style>
@@ -45,6 +48,8 @@
 @keyframes momo-z { 0% { transform: translate(0,0) scale(.7); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(1.5px,-2.5px) scale(1.1); opacity: 0; } }
 :where([data-momo]) { position: relative; } [data-momo] { filter: drop-shadow(0 10px 14px rgba(10, 30, 60, .45)); }
 [data-momo].clicky { cursor: pointer; }
+.momo-trophy { position: absolute; z-index: 2; left: 50%; bottom: 4%; width: 34%; transform: translateX(-50%) rotate(-6deg); filter: drop-shadow(0 4px 0 rgba(0,0,0,.25)); animation: momo-tro 1.1s cubic-bezier(.3,.7,.4,1) infinite; }
+@keyframes momo-tro { 0%,100% { transform: translateX(-50%) rotate(-6deg); } 35% { transform: translate(-50%, -6%) rotate(-2deg); } }
 .momo-say { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, 6px) scale(.8); padding: 6px 12px; border-radius: 10px; background: #fbfdff; color: #0f2238; font: 800 15px Rubik, sans-serif; white-space: nowrap; opacity: 0; transition: opacity .2s, transform .3s cubic-bezier(.3,1.6,.5,1); pointer-events: none; box-shadow: 0 6px 0 rgba(10,30,60,.25); }
 .momo-say::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -6px; border: 6px solid transparent; border-top-color: #fbfdff; }
 .momo-say.on { opacity: 1; transform: translate(-50%, -6px) scale(1); }
@@ -52,6 +57,7 @@
 </style>`);
 
   const LINES = ["Hi! I'm Momo", "Pick a server!", "Brr, it's snowy", "Boost your FPS!", "Join the Discord!", "Free, forever"];
+  window.drawMomo = (el, pose) => { el.innerHTML = svg(pose); };
   document.querySelectorAll("[data-momo]").forEach((el) => {
     el.innerHTML = svg(el.dataset.momo || "idle");
     if (!el.hasAttribute("data-momo-talk")) return;
