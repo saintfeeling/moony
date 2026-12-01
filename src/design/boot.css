@@ -20,3 +20,7 @@
 .boot-bar { margin-top: 18px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .06); overflow: hidden; }
 .boot-bar i { display: block; height: 100%; background: #8fd8ff; transition: width .4s cubic-bezier(.2, .8, .2, 1); }
 @media (prefers-reduced-motion: reduce) { .boot-card, .boot-check svg, .boot-steps li.run .boot-check { animation: none; stroke-dashoffset: 0; } }
+.boot { grid-auto-flow: row; align-content: center; gap: 26px; }
+.boot-big { justify-self: center; width: 64px; height: 64px; color: #8fd8ff; filter: drop-shadow(0 6px 0 #2e74b0); animation: boot-in .4s cubic-bezier(.2, .8, .2, 1) both, boot-bob 2.4s ease-in-out .4s infinite; }
+@keyframes boot-bob { 50% { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) { .boot-big { animation: none; } }
