@@ -29,7 +29,7 @@ pub fn set(a: &Value) {
     let mut assets = activity::Assets::new().small_image("https://moonylauncher.xyz/img/icon.png").small_text("Moony · moonylauncher.xyz");
     if !large.is_empty() { assets = assets.large_image(&large).large_text(&large_t); }
     let join = s("joinUrl");
-    let second = if join.starts_with("https://www.roblox.com/games/start?") { activity::Button::new("Join my server", &join) } else { activity::Button::new("Join the Discord", "https://discord.gg/moonylauncher") };
+    let second = if join.starts_with("https://www.roblox.com/games/start?") { activity::Button::new("Join my server", &join) } else { activity::Button::new("Join the Discord", "https://discord.gg/launchy") };
     act = act.assets(assets).buttons(vec![activity::Button::new("Get Moony", "https://moonylauncher.xyz"), second]);
     if c.set_activity(act).is_err() { let _ = c.reconnect(); }
 }

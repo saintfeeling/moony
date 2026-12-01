@@ -1,7 +1,7 @@
 <p align="center"><img src="brand/moony-icon.svg" width="96" alt="Moony" /></p>
 <h1 align="center">moony</h1>
 <p align="center">A free, open-source Roblox launcher for Windows.<br/>Pick the server you join, follow friends into games and boost performance while you play.</p>
-<p align="center"><a href="https://github.com/johwnsss1-arch/moony/releases/latest"><b>Download</b></a> · <a href="https://moonylauncher.xyz">Website</a> · <a href="https://discord.gg/moonylauncher">Discord</a></p>
+<p align="center"><a href="https://github.com/johwnsss1-arch/moony/releases/latest"><b>Download</b></a> · <a href="https://moonylauncher.xyz">Website</a> · <a href="https://discord.gg/launchy">Discord</a></p>
 
 ---
 
