@@ -187,6 +187,42 @@ function useNewsDot(page) {
 
 const DOCK_MAIN = ["home", "discover", "servers", "friends", "library"];
 
+// Left sidebar: logo, "Find a page" search, grouped pages, now playing and the account card.
+export function Sidebar() {
+  const { page, setPage } = useApp();
+  const newsDot = useNewsDot(page);
+  const [q, setQ] = useState("");
+  const input = useRef(null);
+  const found = q.trim() ? NAV.filter((n) => (n.label + " " + n.desc).toLowerCase().includes(q.trim().toLowerCase())) : null;
+  const go = (id) => { setPage(id); setQ(""); input.current?.blur(); };
+  const item = (n) => (
+    <button key={n.id} className={"sb-item" + (page === n.id ? " on" : "")} aria-current={page === n.id ? "page" : undefined} onMouseEnter={() => prefetch(n.id)} onFocus={() => prefetch(n.id)} onClick={() => go(n.id)} title={n.desc}>
+      <n.icon size={17} /><span>{n.label}</span>{n.id === "news" && newsDot && <i className="sb-dot" aria-label="New" />}
+    </button>
+  );
+  return (
+    <aside className="sidebar sb" aria-label="Main">
+      <button className="sb-brand" onClick={() => go("home")} aria-label="Moony home">
+        <svg viewBox="0 0 10 10" shape-rendering="crispEdges" width="26" height="27" aria-hidden="true"><defs><linearGradient id="sbm" x1="0" y1="0" x2="0" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0.18" stop-color="#6cc4f5" /><stop offset="0.55" stop-color="#a8e4ff" /><stop offset="1" stop-color="#f2fbff" /></linearGradient></defs><path fill="url(#sbm)" d="M0 1 H1 V0 H3 V1 H4 V2 H6 V1 H7 V0 H9 V1 H10 V10 H7 V5 H6 V6 H4 V5 H3 V10 H0 Z" /></svg>
+        <span>Moony</span>
+      </button>
+      <label className="sb-search">
+        <Search size={14} />
+        <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && found?.[0]) go(found[0].id); if (e.key === "Escape") setQ(""); }} placeholder="Find a page" aria-label="Find a page" />
+      </label>
+      <nav className="sb-nav">
+        {found ? (found.length ? found.map(item) : <p className="sb-none">No page called “{q}”.</p>)
+          : NAV_GROUPS.map((g, gi) => (
+            <div key={g} className="sb-group"><span className="sb-h">{g}</span>{NAV.filter((n) => n.group === gi).map(item)}</div>
+          ))}
+      </nav>
+      {!found && <div className="sb-foot">{NAV.filter((n) => n.group === 4).map(item)}</div>}
+      <SideNowPlaying />
+      <AccountMenu />
+    </aside>
+  );
+}
+
 export function Dock() {
   const { page, setPage } = useApp();
   const newsDot = useNewsDot(page);

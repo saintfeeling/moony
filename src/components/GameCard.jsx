@@ -23,10 +23,8 @@ export function GameCard({ game }) {
         {isHot(game) && <span className="gcard-hot" title="Player count is way up today"><Flame size={11} fill="currentColor" />Hot</span>}
         <button className={"gcard-fav" + (fav ? " on" : "")} aria-label={fav ? "Remove from favorites" : "Add to favorites"} aria-pressed={fav}
           onClick={(e) => { e.stopPropagation(); toggleFavorite(game); }}><Heart size={14} fill={fav ? "currentColor" : "none"} /></button>
-        <div className="gcard-actions">
-          <button className="btn primary sm" onClick={(e) => { e.stopPropagation(); play(game); }}><Play size={13} fill="currentColor" /> Play</button>
-          <button className="btn secondary sm" onClick={(e) => { e.stopPropagation(); openGame({ ...game, tab: "servers" }); }}><Server size={13} /> Servers</button>
-        </div>
+        <button className="gcard-play" aria-label={`Play ${name}`} title="Play" onClick={(e) => { e.stopPropagation(); play(game); }}><Play size={18} fill="currentColor" /></button>
+        <button className="gcard-srv" aria-label={`Servers for ${name}`} title="Servers" onClick={(e) => { e.stopPropagation(); openGame({ ...game, tab: "servers" }); }}><Server size={14} /></button>
       </div>
       <h3 className="gcard-title" title={game.name}>{name}</h3>
       <p className="gcard-meta">

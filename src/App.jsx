@@ -3,7 +3,7 @@ import { RotateCcw, WifiOff, X } from "lucide-react";
 import { AppProvider, useApp, ACCENTS } from "./lib/store";
 import { isDesktop } from "./lib/bridge";
 import { cleanName } from "./lib/format";
-import { NAV, OfflineBar, ResizeHandles, RightPanel, Dock, TitleBar, Toasts, Tour, useMaximized } from "./components/Shell";
+import { NAV, OfflineBar, ResizeHandles, RightPanel, Sidebar, TitleBar, Toasts, Tour, useMaximized } from "./components/Shell";
 import { themeById } from "./lib/themes";
 import { loadBg, onBgChange } from "./lib/custombg";
 import { Img, Skeleton } from "./components/ui";
@@ -70,7 +70,8 @@ function Frame() {
   });
 
   const theme = themeById("moonlight");
-  const [a, b] = (settings.accent && ACCENTS[settings.accent]) || theme.accent;
+  // Frost: ice blue unless the user picked another accent.
+  const [a, b] = (settings.accent && ACCENTS[settings.accent]) || ["#8fd8ff", "#4aa8e8"];
   useEffect(() => {
     const z = Math.min(1.5, Math.max(0.75, (settings.scale || 100) / 100));
     document.documentElement.style.setProperty("--ui-scale", String(z));
@@ -94,7 +95,7 @@ function Frame() {
   const seasonal = new Date().getMonth() === 11 && settings.seasonal !== false && !settings.reduceMotion;
   const [narrow, setNarrow] = useState(false);
   useEffect(() => {
-    const check = () => setNarrow(window.innerWidth / ((settings.scale || 100) / 100) < 1180);
+    const check = () => setNarrow(window.innerWidth / ((settings.scale || 100) / 100) < 1440);
     check();
     window.addEventListener("resize", check);
     return () => window.removeEventListener("resize", check);
@@ -131,8 +132,8 @@ function Frame() {
     window.addEventListener("mousemove", onMove, { passive: true });
     return () => { window.removeEventListener("mousemove", onMove); cancelAnimationFrame(raf); };
   }, [settings.reduceMotion]);
-  const style = { "--win-r": `${settings.winRadius ?? 16}px`, ...theme.vars, "--accent": a, "--accent-2": b, "--amb-1": theme.ambient[0], "--amb-2": theme.ambient[1], "--amb-3": theme.ambient[2], "--wm-1": theme.wordmark[0], "--wm-2": theme.wordmark[1], "--wm-3": theme.wordmark[2] };
-  const cls = ["frame", "nf", "theme-moonlight", settings.navCollapsed && "nav-collapsed", isDesktop && "desktop", max && "maximized", settings.reduceMotion && "reduce-motion no-anim", showPanel && "with-panel", bgUrl && "has-bg has-art", idle && "idle", "corners-" + (settings.corners || "medium"), settings.compact && "compact", !bgUrl && settings.bgMode && settings.bgMode !== "plain" && "has-mode", settings.glass && "glass", settings.font && settings.font !== "default" && "font-" + settings.font, nowPlaying && "playing"].filter(Boolean).join(" ");
+  const style = { "--win-r": `${settings.winRadius ?? 16}px`, ...theme.vars, ...FROST, "--accent": a, "--accent-2": b, "--amb-1": theme.ambient[0], "--amb-2": theme.ambient[1], "--amb-3": theme.ambient[2], "--wm-1": theme.wordmark[0], "--wm-2": theme.wordmark[1], "--wm-3": theme.wordmark[2] };
+  const cls = ["frame", "nf", "fx", "theme-moonlight", settings.navCollapsed && "nav-collapsed", isDesktop && "desktop", max && "maximized", settings.reduceMotion && "reduce-motion no-anim", showPanel && "with-panel", bgUrl && "has-bg has-art", idle && "idle", "corners-" + (settings.corners || "medium"), settings.compact && "compact", !bgUrl && settings.bgMode && settings.bgMode !== "plain" && "has-mode", settings.glass && "glass", settings.font && settings.font !== "default" && "font-" + settings.font, nowPlaying && "playing"].filter(Boolean).join(" ");
   const key = page + JSON.stringify(route.param?.id ?? route.param?.universeId ?? "");
   // Pages slide in from the side of the dock button you came from.
   const order = (p) => { const i = NAV.findIndex((n) => n.id === p); return i < 0 ? NAV.length : i; };
@@ -177,7 +178,7 @@ function Frame() {
         </ErrorBoundary>
       </main>
       {showPanel && <RightPanel />}
-      <Dock />
+      <Sidebar />
       <RejoinPrompt />
       <Tour />
       <WhatsNew />
@@ -193,6 +194,14 @@ function Frame() {
 }
 
 // Optional backdrops behind the app when no custom background is set.
+// Frost palette: deep navy, ice-blue surfaces, white text.
+const FROST = {
+  "--bg-0": "#0a1a31", "--bg-1": "#0e2342", "--surface": "#13305a", "--surface-2": "#183b6b", "--surface-3": "#1f4880",
+  "--line": "rgba(168, 228, 255, 0.10)", "--line-2": "rgba(168, 228, 255, 0.2)",
+  "--text": "#ffffff", "--text-2": "#cfe2f3", "--text-3": "#93b3d1",
+  "--o-surface": "#13305a", "--o-surface-2": "#183b6b", "--o-surface-3": "#1f4880", "--o-line": "rgba(168, 228, 255, 0.12)", "--o-line-hi": "rgba(168, 228, 255, 0.28)", "--o-ink": "#071628", "--o-light": "#f2fbff",
+};
+
 function BgMode({ mode }) {
   const { favorites, recent } = useApp();
   const art = mode === "art" ? (favorites[0] || recent[0])?.icon : null;

@@ -28,6 +28,7 @@ export function Boot() {
   };
   const ready = (BARS.every((b) => done[b.id]) && minDone) || timedOut;
   const current = BARS.find((b) => !done[b.id]);
+  const level = ready ? 1 : (BARS.filter((b) => done[b.id]).length + 0.4) / (BARS.length + 0.6);
 
   useEffect(() => {
     if (!ready || phase !== "load") return;
@@ -42,22 +43,21 @@ export function Boot() {
   return (
     <div className={"boot " + phase} role="status" aria-live="polite" aria-label={ready ? "Moony is ready" : current?.label || "Loading"}>
       <div className="boot-lockup" ref={lock}>
-        <svg className="boot-mark" viewBox="0 0 32 32" aria-hidden>
+        <svg className="boot-mark fx-m" viewBox="-0.3 -0.3 10.6 10.6" aria-hidden>
           <defs>
-            <linearGradient id="boot-g" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#f2f6ff" /><stop offset="0.45" stopColor="#a6c8ff" /><stop offset="1" stopColor="#4a78ee" />
-            </linearGradient>
+            <clipPath id="boot-clip"><path d="M0 1 H1 V0 H3 V1 H4 V2 H6 V1 H7 V0 H9 V1 H10 V10 H7 V5 H6 V6 H4 V5 H3 V10 H0 Z" /></clipPath>
+            <linearGradient id="boot-liq" x1="0" y1="0" x2="0" y2="10" gradientUnits="userSpaceOnUse"><stop stopColor="#f2fbff" /><stop offset="0.45" stopColor="#a8e4ff" /><stop offset="1" stopColor="#4f9fdc" /></linearGradient>
           </defs>
-          <g transform="translate(4.5 -1) skewX(-14)">
-            {BARS.map((b, i) => (
-              <g key={b.id}>
-                <rect className="boot-track" x={3 + i * 10} y="6" width="6" height="22" rx="3" />
-                <rect className={"boot-fill" + (done[b.id] || ready ? " on" : "")} x={3 + i * 10} y="6" width="6" height="22" rx="3" fill="url(#boot-g)" style={{ transitionDelay: `${i * 60}ms` }} />
-              </g>
-            ))}
+          <path d="M0 1 H1 V0 H3 V1 H4 V2 H6 V1 H7 V0 H9 V1 H10 V10 H7 V5 H6 V6 H4 V5 H3 V10 H0 Z" fill="rgba(255,255,255,0.07)" stroke="rgba(168,228,255,0.45)" strokeWidth="0.16" shapeRendering="crispEdges" />
+          <g clipPath="url(#boot-clip)">
+            {/* The ice level rises as each part of Moony finishes loading. */}
+            <g className="boot-liquid" style={{ transform: `translateY(${((1 - level) * 10.4 - 0.6).toFixed(2)}px)` }}>
+              <path className="boot-wave back" d="M0 0.4 Q2.5 -0.15000000000000002 5 0.4 T10 0.4 T15 0.4 T20 0.4 V12 H0 Z" fill="#6cc4f5" opacity="0.55" />
+              <path className="boot-wave" d="M0 0.7 Q2.5 0.1499999999999999 5 0.7 T10 0.7 T15 0.7 T20 0.7 V12 H0 Z" fill="url(#boot-liq)" />
+            </g>
           </g>
         </svg>
-        <span className="boot-word" ref={word}>moony</span>
+        <span className="boot-word" ref={word}>Moony</span>
       </div>
       <p className="boot-status">{ready ? "Ready" : current?.label || "Loading"}</p>
     </div>

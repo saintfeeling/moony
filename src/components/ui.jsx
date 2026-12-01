@@ -66,10 +66,13 @@ export function Img({ src, alt = "", className = "", ...rest }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => { setLoaded(false); setAttempt(0); setFailed(false); }, [src]);
   const url = src && attempt ? `${src}${src.includes("?") ? "&" : "?"}r=${attempt}` : src;
+  // A cached picture can finish loading before React listens for it, so check once it is on the page.
+  const imgRef = useRef(null);
+  useEffect(() => { const el = imgRef.current; if (el?.complete && el.naturalWidth) setLoaded(true); }, [url]);
   return (
     <div className={"img " + className + (loaded ? " loaded" : failed ? " failed" : " pending")} {...rest}>
       {src && !failed && (
-        <img key={url} src={url} alt={alt} loading="lazy" decoding="async" draggable={false}
+        <img key={url} ref={imgRef} src={url} alt={alt} loading="lazy" decoding="async" draggable={false}
           onLoad={() => setLoaded(true)}
           onError={() => { if (attempt < 2) setTimeout(() => setAttempt((a) => a + 1), 800 * (attempt + 1)); else setFailed(true); }} />
       )}
