@@ -1,5 +1,12 @@
 export const CHANGELOG = [
   {
+    version: "4.3.6",
+    title: "WebView2 fix",
+    items: [
+      "Moony and Setup now notice when the WebView2 runtime is missing or broken and install it for you, instead of stopping with an error.",
+    ],
+  },
+  {
     version: "4.3.5",
     title: "Setup fix",
     items: [

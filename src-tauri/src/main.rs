@@ -16,6 +16,7 @@ mod splash;
 mod store;
 mod updater;
 mod vault;
+mod webview2;
 
 use serde_json::{json, Value};
 use tauri::Manager;
@@ -260,6 +261,18 @@ fn open_detached(cmd: &str, args: &[&str]) -> Result<(), String> {
 }
 
 fn main() {
+    // Without the WebView2 runtime Tauri can only show a bare error, so install it first if it is missing.
+    if !webview2::ensure(true) {
+        use windows::core::PCWSTR;
+        use windows::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR, MB_OK};
+        let w = |s: &str| s.encode_utf16().chain(Some(0)).collect::<Vec<u16>>();
+        let (t, c) = (w("Moony needs the Microsoft WebView2 runtime to show its window, and it couldn't be installed automatically.
+
+Get it free from Microsoft: https://go.microsoft.com/fwlink/p/?LinkId=2124703
+Then open Moony again."), w("Moony"));
+        unsafe { MessageBoxW(None, PCWSTR(t.as_ptr()), PCWSTR(c.as_ptr()), MB_OK | MB_ICONERROR); }
+        return;
+    }
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
             if let Some(w) = app.get_webview_window("main") { let _ = w.unminimize(); let _ = w.show(); let _ = w.set_focus(); }

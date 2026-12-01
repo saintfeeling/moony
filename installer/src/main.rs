@@ -33,9 +33,18 @@ fn reg_set(key: &str, name: &str, kind: &str, data: &str) {
     let _ = hidden("reg").args(["add", key, "/v", name, "/t", kind, "/d", data, "/f"]).status();
 }
 
+// Registered AND the runtime's own exe exists; a leftover registry entry alone used to fool this check.
 fn webview2_ok() -> bool {
-    [format!(r"HKLM\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{WV2_ID}"), format!(r"HKLM\SOFTWARE\Microsoft\EdgeUpdate\Clients\{WV2_ID}"), format!(r"HKCU\Software\Microsoft\EdgeUpdate\Clients\{WV2_ID}")]
-        .iter().any(|k| reg_get(k, Some("pv")).map(|v| !v.is_empty() && v != "0.0.0.0").unwrap_or(false))
+    let pf86 = std::env::var("ProgramFiles(x86)").unwrap_or_else(|_| r"C:\Program Files (x86)".into());
+    let pf = std::env::var("ProgramFiles").unwrap_or_else(|_| r"C:\Program Files".into());
+    let local = std::env::var("LOCALAPPDATA").unwrap_or_default();
+    let keys = [
+        (format!(r"HKLM\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{WV2_ID}"), vec![pf86.clone(), pf.clone()]),
+        (format!(r"HKLM\SOFTWARE\Microsoft\EdgeUpdate\Clients\{WV2_ID}"), vec![pf86.clone(), pf.clone()]),
+        (format!(r"HKCU\Software\Microsoft\EdgeUpdate\Clients\{WV2_ID}"), vec![local.clone()]),
+    ];
+    keys.iter().any(|(k, roots)| reg_get(k, Some("pv")).filter(|v| !v.is_empty() && v != "0.0.0.0")
+        .map(|pv| roots.iter().any(|r| PathBuf::from(r).join(r"Microsoft\EdgeWebView\Application").join(&pv).join("msedgewebview2.exe").exists())).unwrap_or(false))
 }
 fn install_webview2(silent: bool) -> bool {
     if webview2_ok() { return true; }
