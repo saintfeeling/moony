@@ -1,5 +1,6 @@
 import { DiscordIcon } from "./DiscordIcon";
 import { api } from "../lib/bridge";
+import { IcHome, IcDiscover, IcLibrary, IcFavorites, IcFriends, IcParty, IcServers, IcPerformance, IcHud, IcTweaks, IcVisuals, IcProfiles, IcVersions, IcAccounts, IcSettings } from "./NavIcons";
 import { DISCORD_URL } from "../lib/links";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SlidersHorizontal, CloudMoon, MessageSquareHeart, LayoutDashboard, MessageSquare, Newspaper, Shirt, Wand2, ArrowLeft, LibraryBig, ShoppingBag, ChartNoAxesColumn, Server, CheckCircle2, ChevronDown, Compass, Heart, Home, Info, Minus, PanelRight, Play, Search, Settings, Square, Copy, UserPlus, Users, UsersRound, X, AlertCircle, Layers, Gauge, PartyPopper, Sparkles, PanelLeft, WifiOff } from "lucide-react";
@@ -13,21 +14,21 @@ import { NowPlaying, RecentServers } from "./Playtime";
 import { Robux } from "./RobuxIcon";
 
 export const NAV = [
-  { id: "home", label: "Home", icon: Home, group: 0, desc: "Pick up where you left off and launch Roblox" },
-  { id: "discover", label: "Discover", icon: Compass, group: 0, desc: "Search Roblox and browse by genre" },
-  { id: "library", label: "Library", icon: LibraryBig, group: 0, desc: "Every game you've played, with hours" },
-  { id: "favorites", label: "Favorites", icon: Heart, group: 0, desc: "Games you've saved" },
-  { id: "friends", label: "Friends", icon: Users, group: 1, desc: "Who's online and what they're playing" },
-  { id: "party", label: "Party", icon: PartyPopper, group: 1, desc: "Follow a friend into every server they join" },
-  { id: "servers", label: "Servers", icon: Server, group: 2, desc: "Pick a server, rejoin old ones, private links" },
-  { id: "performance", label: "Performance", icon: Gauge, group: 3, desc: "Boost mode, ping, CPU and RAM per session" },
-  { id: "hud", label: "HUD", icon: LayoutDashboard, group: 3, desc: "The overlay you see on top of Roblox" },
-  { id: "tweaks", label: "Tweaks", icon: Wand2, group: 3, desc: "Mods and engine settings (FFlags)" },
-  { id: "visuals", label: "Visuals", icon: CloudMoon, group: 3, desc: "Custom skies and graphics looks for Roblox" },
-  { id: "profiles", label: "Profiles", icon: SlidersHorizontal, group: 3, desc: "Switch Visuals, Tweaks, HUD and Boost together" },
-  { id: "versions", label: "Versions", icon: Layers, group: 3, desc: "Pick or download a Roblox version" },
-  { id: "accounts", label: "Accounts", icon: UsersRound, group: 4, desc: "Sign in and switch accounts" },
-  { id: "settings", label: "Settings", icon: Settings, group: 4, desc: "Theme, launching, notifications, Discord" },
+  { id: "home", label: "Home", icon: IcHome, group: 0, desc: "Pick up where you left off and launch Roblox" },
+  { id: "discover", label: "Discover", icon: IcDiscover, group: 0, desc: "Search Roblox and browse by genre" },
+  { id: "library", label: "Library", icon: IcLibrary, group: 0, desc: "Every game you've played, with hours" },
+  { id: "favorites", label: "Favorites", icon: IcFavorites, group: 0, desc: "Games you've saved" },
+  { id: "friends", label: "Friends", icon: IcFriends, group: 1, desc: "Who's online and what they're playing" },
+  { id: "party", label: "Party", icon: IcParty, group: 1, desc: "Follow a friend into every server they join" },
+  { id: "servers", label: "Servers", icon: IcServers, group: 2, desc: "Pick a server, rejoin old ones, private links" },
+  { id: "performance", label: "Performance", icon: IcPerformance, group: 3, desc: "Boost mode, ping, CPU and RAM per session" },
+  { id: "hud", label: "HUD", icon: IcHud, group: 3, desc: "The overlay you see on top of Roblox" },
+  { id: "tweaks", label: "Tweaks", icon: IcTweaks, group: 3, desc: "Mods and engine settings (FFlags)" },
+  { id: "visuals", label: "Visuals", icon: IcVisuals, group: 3, desc: "Custom skies and graphics looks for Roblox" },
+  { id: "profiles", label: "Profiles", icon: IcProfiles, group: 3, desc: "Switch Visuals, Tweaks, HUD and Boost together" },
+  { id: "versions", label: "Versions", icon: IcVersions, group: 3, desc: "Pick or download a Roblox version" },
+  { id: "accounts", label: "Accounts", icon: IcAccounts, group: 4, desc: "Sign in and switch accounts" },
+  { id: "settings", label: "Settings", icon: IcSettings, group: 4, desc: "Theme, launching, notifications, Discord" },
 ];
 export const NAV_GROUPS = ["Play", "Together", "Roblox", "Tools"];
 

@@ -124,3 +124,7 @@
 .frame.nf.fx.re .sb-brand { gap: 2px !important; align-items: flex-end; }
 .frame.nf.fx.re .sb-brand svg { width: 27px; height: 28px; filter: drop-shadow(0 2px 0 #2e74b0); }
 .frame.nf.fx.re .sb-brand .sb-oony { font: 900 27px/0.9 Rubik, sans-serif !important; letter-spacing: -.035em; background: linear-gradient(180deg, #6cc4f5 18%, #a8e4ff 55%, #f2fbff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 #2e74b0); padding-bottom: 1px; }
+
+/* Matcha's type: Inter for text; their headings use Gilroy SemiBold, which is a paid font, so Outfit (installed, same geometric shapes) stands in */
+.frame.nf.fx.re { font-family: "Inter Variable", Inter, system-ui, sans-serif !important; }
+.frame.nf.fx.re :is(h1, h2, h3, .section-head h2, .settings-title, .page-head h1, .re-hero-main h1, .re-discord b, .gcard-title) { font-family: "Outfit Variable", Outfit, sans-serif !important; font-weight: 600 !important; letter-spacing: -.01em !important; }
