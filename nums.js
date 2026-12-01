@@ -40,3 +40,18 @@
     $("[data-feed]").innerHTML = '<p class="uf-wait">Couldn\'t reach GitHub right now. See the <a href="changelog.html">changelog</a>.</p>';
   });
 })();
+
+// Games strip: two rows of icons, and the intro's "last updated" pill.
+(() => {
+  const box = document.querySelector("[data-games]");
+  if (box) {
+    const ids = ["383310974", "1686885941", "994732206", "66654135", "111958650", "2440500124", "703124385", "3317771874", "6035872082", "7436755782", "5203828273", "245662005", "601130232"];
+    const row = (list) => `<div class="gs-row">${list.map((id) => `<span class="gs-icon"><img src="img/games/g${id}.webp" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>`).join("")}</div>`;
+    box.innerHTML = row(ids.slice(0, 7)) + row(ids.slice(7));
+  }
+  const age = document.querySelector("[data-intro-age]");
+  if (age) fetch("https://api.github.com/repos/saintfeeling/moony/releases/latest").then((r) => (r.ok ? r.json() : Promise.reject())).then((r) => {
+    const h = (Date.now() - Date.parse(r.published_at)) / 36e5;
+    age.textContent = h < 1 ? "minutes ago" : h < 48 ? Math.round(h) + (Math.round(h) === 1 ? " hour ago" : " hours ago") : Math.round(h / 24) + " days ago";
+  }).catch(() => {});
+})();

@@ -323,3 +323,37 @@ body:not(.loading) .loader-m { animation: ldpop .5s cubic-bezier(.3, 1.6, .5, 1)
 .nums .uf > .uf-head { justify-content: flex-start !important; align-self: stretch; text-align: left; }
 .nums .uf > .uf-typing { justify-content: flex-start !important; align-self: stretch; }
 .nums-grid { align-items: start; }
+
+/* ===== Intro sentence with inline pills ===== */
+.intro-line { padding: 110px 20px 70px; background: var(--navy); }
+.intro-line p { width: min(980px, 100%); margin: 0 auto; font: 500 clamp(24px, 3vw, 38px)/1.6 Inter, sans-serif; letter-spacing: -.01em; color: #eaf4fc; }
+.ip { display: inline-flex; align-items: center; gap: .35em; padding: .05em .5em; margin: 0 .08em; border-radius: .45em; background: #13325a; border: 1px solid rgba(168, 228, 255, .22); font-size: .82em; font-weight: 600; line-height: 1.5; vertical-align: .08em; white-space: nowrap; }
+.ip svg { width: .9em; height: .9em; color: #8fd8ff; }
+.ip.ok { color: #0a2240; background: #8fd8ff; border-color: #8fd8ff; }
+.ip.ok i { width: .5em; height: .5em; border-radius: 50%; background: #0a2240; }
+.ip.price { color: #0a2240; background: #a8e4ff; border-color: #a8e4ff; font-weight: 800; }
+
+/* ===== Works with every game ===== */
+.games-strip { position: relative; padding: 110px 0 170px; background: radial-gradient(ellipse 70% 60% at 50% 0%, #1f4b7e, transparent 70%), var(--navy-2); overflow: visible; }
+.sec-head h2 .dim { color: #93b3d1; }
+.gs-rows { display: flex; flex-direction: column; align-items: center; gap: 22px; margin-top: 44px; padding: 0 16px; }
+.gs-row { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
+.gs-icon { position: relative; width: 84px; height: 84px; border-radius: 20px; background: #13325a; box-shadow: 0 14px 24px -10px rgba(0, 0, 0, .7); -webkit-box-reflect: below 6px linear-gradient(transparent 55%, rgba(255, 255, 255, .22)); transition: transform .35s cubic-bezier(.3, 1.5, .5, 1); }
+.gs-icon img { width: 100%; height: 100%; border-radius: 20px; object-fit: cover; display: block; }
+.gs-icon:hover { transform: translateY(-6px) rotate(-3deg); }
+.gs-wave { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 110px; }
+.gs-momo { position: absolute; z-index: 2; right: 16%; bottom: 74px; width: 96px; }
+
+/* ===== Feature cards with real app slices ===== */
+.demo.shot { position: relative; padding: 18px 0 0 18px; overflow: hidden; height: 240px; border-radius: 18px; background: linear-gradient(180deg, #2a5e95, #7fb6e3 70%, #cfe6f6); }
+.demo.shot::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 70% at 20% 10%, rgba(255, 255, 255, .35), transparent 60%); pointer-events: none; }
+.demo.shot img { position: relative; display: block; width: 118%; max-width: none; border-radius: 12px 0 0 0; border: 1px solid rgba(255, 255, 255, .18); box-shadow: 0 20px 40px -12px rgba(5, 15, 35, .7); }
+.card.wide .demo.shot img { width: 100%; }
+.card { position: relative; }
+.card-momo { position: absolute; z-index: 3; top: -44px; left: 26px; width: 80px; }
+
+/* ===== Sections as rounded sheets ===== */
+.nums, .feats { margin: 0 14px; border-radius: 36px; }
+.nums { margin-top: 30px; }
+.feats { margin-top: 24px; margin-bottom: 24px; }
+@media (max-width: 700px) { .nums, .feats { margin: 0 6px; border-radius: 24px; } .gs-icon { width: 64px; height: 64px; border-radius: 16px; } .gs-icon img { border-radius: 16px; } .gs-momo { right: 8%; width: 70px; } }
