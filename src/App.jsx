@@ -196,10 +196,11 @@ function Frame() {
 // Optional backdrops behind the app when no custom background is set.
 // Frost palette: deep navy, ice-blue surfaces, white text.
 const FROST = {
-  "--bg-0": "#0a1a31", "--bg-1": "#0e2342", "--surface": "#13305a", "--surface-2": "#183b6b", "--surface-3": "#1f4880",
-  "--line": "rgba(168, 228, 255, 0.10)", "--line-2": "rgba(168, 228, 255, 0.2)",
-  "--text": "#ffffff", "--text-2": "#cfe2f3", "--text-3": "#93b3d1",
-  "--o-surface": "#13305a", "--o-surface-2": "#183b6b", "--o-surface-3": "#1f4880", "--o-line": "rgba(168, 228, 255, 0.12)", "--o-line-hi": "rgba(168, 228, 255, 0.28)", "--o-ink": "#071628", "--o-light": "#f2fbff",
+  // Charcoal surfaces like the redENGINE menu, with ice as the accent.
+  "--bg-0": "#101215", "--bg-1": "#14161a", "--surface": "#1a1d21", "--surface-2": "#202328", "--surface-3": "#272b31",
+  "--line": "rgba(255, 255, 255, 0.07)", "--line-2": "rgba(255, 255, 255, 0.12)",
+  "--text": "#f3f5f7", "--text-2": "#b9c0c8", "--text-3": "#7f8893",
+  "--o-surface": "#1a1d21", "--o-surface-2": "#202328", "--o-surface-3": "#272b31", "--o-line": "rgba(255, 255, 255, 0.08)", "--o-line-hi": "rgba(255, 255, 255, 0.16)", "--o-ink": "#0b0d10", "--o-light": "#f3f5f7",
 };
 
 function BgMode({ mode }) {
