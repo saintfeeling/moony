@@ -92,8 +92,8 @@ const CAT_DESC = {
   advanced: "Resets and keyboard shortcuts.",
 };
 
-const Row = ({ title, desc, children, preview }) => (
-  <div className={"setting" + (preview ? " has-prev" : "")}>{preview && <span className="set-prev" aria-hidden>{preview}</span>}<div><b>{title}</b>{desc && <small>{desc}</small>}</div><div className="setting-ctl">{children}</div></div>
+const Row = ({ title, desc, children }) => (
+  <div className="setting"><div><b>{title}</b>{desc && <small>{desc}</small>}</div><div className="setting-ctl">{children}</div></div>
 );
 
 const PANELS = { general: General, appearance: Appearance, updates: Updates, roblox: Performance, launch: Launch, hud: HudCat, performance: BoostCat, accounts: AccountsCat, notifications: Notifications, discord: Discord, privacy: Privacy, advanced: Advanced };
