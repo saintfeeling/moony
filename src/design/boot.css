@@ -24,3 +24,5 @@
 .boot-big { justify-self: center; width: 64px; height: 64px; color: #8fd8ff; filter: drop-shadow(0 6px 0 #2e74b0); animation: boot-in .4s cubic-bezier(.2, .8, .2, 1) both, boot-bob 2.4s ease-in-out .4s infinite; }
 @keyframes boot-bob { 50% { transform: translateY(-5px); } }
 @media (prefers-reduced-motion: reduce) { .boot-big { animation: none; } }
+.boot-momo { justify-self: center; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .45)); animation: boot-in .4s cubic-bezier(.2, .8, .2, 1) both, boot-bob 2.4s ease-in-out .4s infinite; }
+@media (prefers-reduced-motion: reduce) { .boot-momo { animation: none; } }

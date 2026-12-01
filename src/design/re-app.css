@@ -443,3 +443,6 @@
 .frame.nf.fx.re .sb .side-acct { flex: none; }
 .frame.nf.fx.re .sb .side-pop { position: absolute !important; left: 0; right: 0; bottom: calc(100% + 6px); top: auto !important; z-index: 30; }
 .frame.nf.fx.re .sb .side-pop:not(.open) { display: none; }
+/* Momo dozing in the corner of empty pages */
+.frame.nf.fx.re .empty-momo { position: absolute; right: 14px; bottom: 10px; z-index: 0; opacity: .9; pointer-events: none; }
+.frame.nf.fx.re .empty-state > .empty-momo { position: absolute !important; right: 26px; bottom: 14px; opacity: 1; }

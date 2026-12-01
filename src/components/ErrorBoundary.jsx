@@ -1,4 +1,5 @@
 import { Component } from "react";
+import { Momo } from "./Momo";
 
 export class ErrorBoundary extends Component {
   constructor(props) { super(props); this.state = { error: null }; }
@@ -10,6 +11,7 @@ export class ErrorBoundary extends Component {
     return (
       <div className="page">
         <div className="error-state" style={{ flexDirection: "column", alignItems: "flex-start", gap: 10 }}>
+          <Momo pose="sad" size={64} />
           <b>Something went wrong on this page.</b>
           <small style={{ color: "inherit" }}>{String(this.state.error?.message || this.state.error)}</small>
           <button className="btn ghost sm" onClick={() => this.setState({ error: null })}>Try again</button>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useApp } from "../lib/store";
+import { Momo } from "./Momo";
 
 const STEPS = [
   { id: "ui", label: "Starting up" },
@@ -53,7 +54,7 @@ export function Boot() {
   const current = STEPS.find((s) => !done[s.id]);
   return (
     <div className={"boot " + phase} role="status" aria-live="polite" aria-label={ready ? "Moony is ready" : current?.label || "Loading"}>
-      <svg className="boot-big" viewBox="0 0 10 10" shapeRendering="crispEdges" aria-hidden><path d={M} fill="currentColor" /></svg>
+      <Momo pose={ready ? "happy" : "wave"} size={96} className="boot-momo" />
       <div className="boot-card">
         <div className="boot-head">
           <svg className="boot-m" viewBox="0 0 10 10" shapeRendering="crispEdges" aria-hidden><path d={M} fill="currentColor" /></svg>
