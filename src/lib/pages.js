@@ -2,8 +2,6 @@
 export const PAGES = {
   discover: () => import("../pages/Discover"),
   favorites: () => import("../pages/Favorites"),
-  visuals: () => import("../pages/Visuals"),
-  profiles: () => import("../pages/Profiles"),
   charts: () => import("../pages/Charts"),
   servers: () => import("../pages/Servers"),
   friends: () => import("../pages/Friends"),

@@ -1,6 +1,6 @@
 import { DiscordIcon } from "./DiscordIcon";
 import { api } from "../lib/bridge";
-import { IcHome, IcDiscover, IcLibrary, IcFavorites, IcFriends, IcParty, IcServers, IcPerformance, IcHud, IcTweaks, IcProfiles, IcVersions, IcAccounts, IcSettings } from "./NavIcons";
+import { IcHome, IcDiscover, IcLibrary, IcFavorites, IcFriends, IcParty, IcServers, IcPerformance, IcHud, IcTweaks, IcVersions, IcAccounts, IcSettings } from "./NavIcons";
 import { DISCORD_URL } from "../lib/links";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SlidersHorizontal, CloudMoon, MessageSquareHeart, LayoutDashboard, MessageSquare, Newspaper, Shirt, Wand2, ArrowLeft, LibraryBig, ShoppingBag, ChartNoAxesColumn, Server, CheckCircle2, ChevronDown, Compass, Heart, Home, Info, Minus, PanelRight, Play, Search, Settings, Square, Copy, UserPlus, Users, UsersRound, X, AlertCircle, Layers, Gauge, PartyPopper, Sparkles, PanelLeft, WifiOff } from "lucide-react";
@@ -24,7 +24,6 @@ export const NAV = [
   { id: "performance", label: "Performance", icon: IcPerformance, group: 3, desc: "Boost mode, ping, CPU and RAM per session" },
   { id: "hud", label: "HUD", icon: IcHud, group: 3, desc: "The overlay you see on top of Roblox" },
   { id: "tweaks", label: "Tweaks", icon: IcTweaks, group: 3, desc: "Mods and engine settings (FFlags)" },
-  { id: "profiles", label: "Profiles", icon: IcProfiles, group: 3, desc: "Switch Tweaks, HUD and Boost together" },
   { id: "versions", label: "Versions", icon: IcVersions, group: 3, desc: "Pick or download a Roblox version" },
   { id: "accounts", label: "Accounts", icon: IcAccounts, group: 4, desc: "Sign in and switch accounts" },
   { id: "settings", label: "Settings", icon: IcSettings, group: 4, desc: "Theme, launching, notifications, Discord" },
