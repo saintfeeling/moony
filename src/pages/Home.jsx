@@ -113,9 +113,10 @@ function Ranked({ games, loading }) {
               <Img src={g.icon} className="rank-art" />
               <span className="grow rank-txt">
                 <b title={g.name}>{cleanName(g.name)}</b>
-                <span className="rank-bar"><i style={{ width: `${share * 100}%` }} /></span>
+                <small>{g.creator || "Roblox"}</small>
               </span>
-              <span className="rank-count">{compact(g.playing)}</span>
+              <span className="rank-count"><i />{compact(g.playing)}<small>playing</small></span>
+              <span className="rank-bar" aria-hidden><i style={{ width: `${share * 100}%` }} /></span>
               <button className="rank-play" aria-label={`Play ${g.name}`} onClick={(e) => { e.stopPropagation(); play(g); }}><Play size={13} fill="currentColor" /></button>
             </li>
           ))}
