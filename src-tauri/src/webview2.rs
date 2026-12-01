@@ -9,13 +9,18 @@ const NO_WINDOW: u32 = 0x0800_0000;
 
 pub enum State { Ready, Missing, Broken }
 
-/// The runtime version WebView2 reports, or None if it can't be used.
+/// The runtime version WebView2 reports, or None if it can't be used. Failures are written to
+/// %TEMP%\moony-webview2.txt so a user can send it to us.
 fn version() -> Option<String> {
     use webview2_com::Microsoft::Web::WebView2::Win32::GetAvailableCoreWebView2BrowserVersionString;
     let mut v = windows_core::PWSTR::null();
-    let ok = unsafe { GetAvailableCoreWebView2BrowserVersionString(windows_core::PCWSTR::null(), &mut v) }.is_ok();
-    if !ok || v.is_null() { return None; }
-    Some(webview2_com::take_pwstr(v)).filter(|s| !s.is_empty())
+    let r = unsafe { GetAvailableCoreWebView2BrowserVersionString(windows_core::PCWSTR::null(), &mut v) };
+    let out = if r.is_ok() && !v.is_null() { Some(webview2_com::take_pwstr(v)).filter(|s| !s.is_empty()) } else { None };
+    if out.is_none() {
+        let msg = format!("WebView2 check failed: {:?}\nregistered: {}\narch: {}\n", r.err(), registered(), std::env::var("PROCESSOR_ARCHITECTURE").unwrap_or_default());
+        let _ = std::fs::write(std::env::temp_dir().join("moony-webview2.txt"), msg);
+    }
+    out
 }
 
 /// Some installer has registered WebView2 on this PC (so Microsoft's bootstrapper would refuse to install it again).
@@ -28,7 +33,9 @@ fn registered() -> bool {
 /// running the bootstrapper, which would just answer "already installed".
 pub fn ensure(silent: bool) -> State {
     if version().is_some() { return State::Ready; }
-    if registered() { return State::Broken; }
+    // Installed but the quick check says no: some PCs answer this way even though the window works,
+    // so trust the install and let the window try. Only a truly absent runtime gets installed.
+    if registered() { return State::Ready; }
     let f = std::env::temp_dir().join("MoonyWebView2Setup.exe");
     if std::fs::write(&f, BOOTSTRAPPER).is_err() { return State::Missing; }
     let mut c = Command::new(&f);

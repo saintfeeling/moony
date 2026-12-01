@@ -1,5 +1,12 @@
 export const CHANGELOG = [
   {
+    version: "4.3.8",
+    title: "Setup opens again",
+    items: [
+      "Setup no longer stops with a WebView2 repair message on PCs that already have WebView2.",
+    ],
+  },
+  {
     version: "4.3.7",
     title: "WebView2 fix, take two",
     items: [
