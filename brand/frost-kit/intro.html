@@ -30,7 +30,9 @@ html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; backgro
 <script>
 const q = new URLSearchParams(location.search);
 const ver = q.get("v") || "v4.3.1", sub = q.get("s") || "A whole new look";
-document.getElementById("t").innerHTML = `Update <em>${ver.replace(/</g, "")}</em>`;
+const custom = q.get("title"), hi = q.get("hi") || "";
+if (custom) { const t = document.getElementById("t"); t.textContent = custom + (hi ? " " : ""); if (hi) { const e = document.createElement("em"); e.textContent = hi; t.append(e); } }
+else document.getElementById("t").innerHTML = `Update <em>${ver.replace(/</g, "")}</em>`;
 document.getElementById("s").textContent = sub;
 
 const M = "M0 1H1V0H3V1H4V2H6V1H7V0H9V1H10V10H7V5H6V6H4V5H3V10H0Z";

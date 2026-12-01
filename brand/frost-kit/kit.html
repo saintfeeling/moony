@@ -79,11 +79,27 @@ if (q.get("icon") !== null) {
       <path d="M0 360 C200 344 420 356 600 352 C800 348 1000 340 1200 356 L1200 400 L0 400 Z" fill="#e4f2fc"></path>
       <path d="M0 386 C240 376 460 386 640 382 C840 378 1020 372 1200 384 L1200 400 L0 400 Z" fill="#cfe6f6"></path>
       ${P(80, 460, 1.4, "#1d4d7e")}${P(210, 440, 0.8, "#286097")}${P(1120, 460, 1.45, "#1d4d7e")}${P(990, 445, 0.78, "#286097")}
-      ${flakes(1200, 380, 60)}
+      <g id="fl">${flakes(1200, 380, 60)}</g>
     </svg>${q.get("og") ? [[92,70,70,-18],[1040,96,58,16],[245,255,38,12],[1090,330,46,-14],[980,30,30,24]].map(([x,y,w,r])=>`<svg class="ogm" viewBox="0 0 10 10" style="left:${x}px;top:${y}px;width:${w}px;height:${w}px;transform:rotate(${r}deg)"><use href="#m"></use></svg>`).join("") : ""}<svg width="0" height="0">
     </svg>
     <div class="title"><div class="word"><svg class="m" viewBox="0 0 10 10"><use href="#m"></use></svg><b>${title}</b></div>${sub ? `<span class="sub">${tag ? `<i>${tag}</i>` : ""}${sub}</span>` : ""}</div>
   </div>`;
+}
+
+// Animation mode for GIF banners: window.seek(t) with t in seconds, loops every LOOP seconds.
+window.LOOP = 3;
+const fl = [...document.querySelectorAll('#fl circle')].map((c, i) => ({ c, y: +c.getAttribute('cy'), x: +c.getAttribute('cx'), sp: 40 + (i % 5) * 18 }));
+const word = document.querySelector('.word'), sub = document.querySelector('.sub');
+window.seek = (t) => {
+  const k = (t % LOOP) / LOOP, a = k * Math.PI * 2;
+  for (const f of fl) { const dy = (k * 400) % 400; f.c.setAttribute('cy', ((f.y + dy) % 400).toFixed(1)); f.c.setAttribute('cx', (f.x + Math.sin(a + f.x) * 6).toFixed(1)); }
+  if (word) word.style.transform = 'translateY(' + (Math.sin(a) * -4).toFixed(2) + 'px)';
+  if (sub) sub.style.transform = 'scale(' + (1 + Math.sin(a * 2) * 0.015).toFixed(3) + ')';
+  document.documentElement.style.setProperty('--sweep', (k * 160 - 30).toFixed(1) + '%');
+};
+if (q.get('anim')) {
+  document.head.insertAdjacentHTML('beforeend', '<style>.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent calc(var(--sweep) - 12%),rgba(255,255,255,.18) var(--sweep),transparent calc(var(--sweep) + 12%));pointer-events:none}</style>');
+  window.seek(0);
 }
 </script>
 </body>
