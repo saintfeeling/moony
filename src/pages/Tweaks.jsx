@@ -1,19 +1,21 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Link2, Brush, Check, Code2, FileUp, Globe, Pause, Play, Plus, RefreshCw, RotateCcw, Save, Search, Sliders, Trash2, Wand2, WifiOff } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Brush, Check, Code2, FileUp, RotateCcw, Save, Sliders, Wand2, Braces, Eraser } from "lucide-react";
+import { MousePointer2, Type } from "lucide-react";
 import { useApp } from "../lib/store";
-import { MousePointer2, Type, Volume2 } from "lucide-react";
-
-const GROUP_ICON = { Cursors: MousePointer2, Sounds: Volume2, Text: Type };
 import { fflagsApi, modsApi } from "../lib/bridge";
-import { Empty, Segmented, Toggle } from "../components/ui";
+import { Empty } from "../components/ui";
+
+// Only cursors and text are offered; sounds were dropped from Moony.
+const GROUPS = ["Cursors", "Text"];
+const GROUP_ICON = { Cursors: MousePointer2, Text: Type };
 
 export default function Tweaks() {
   const [tab, setTab] = useState("mods");
   return (
-    <div className="page tweaks">
-      <div className="tw-head">
-        <div className="page-head"><h1>Tweaks</h1><p>Mods and engine settings for the Roblox player on this PC. Previews update as you change things.</p></div>
-        <div className="tw-tabs" role="tablist">
+    <div className="page tweaks twx">
+      <div className="page-head row">
+        <div><h1>Tweaks</h1><p>Change Roblox's cursors and font, or set engine flags. Changes show the next time Roblox starts.</p></div>
+        <div className="twx-tabs" role="tablist">
           <button role="tab" aria-selected={tab === "mods"} className={tab === "mods" ? "on" : ""} onClick={() => setTab("mods")}><Brush size={14} />Mods</button>
           <button role="tab" aria-selected={tab === "fflags"} className={tab === "fflags" ? "on" : ""} onClick={() => setTab("fflags")}><Sliders size={14} />FFlags</button>
         </div>
@@ -37,43 +39,51 @@ function Mods() {
     setSt(r.status); setRev((x) => x + 1);
     toast(msg + " Restart Roblox to see it in game.", "success");
   };
+  const kinds = useMemo(() => (st ? Object.entries(st.kinds).filter(([, v]) => v.available && GROUPS.includes(v.group)) : []), [st]);
   if (!st) return null;
   if (!st.installed) return <Empty icon={Wand2} title="Roblox isn't installed" text="Install Roblox, then come back to mod it." />;
-  const groups = {};
-  for (const [k, v] of Object.entries(st.kinds)) if (v.available && v.group !== "Visuals") (groups[v.group] ||= []).push([k, v]); // skies live on the Visuals page
-  const cur = st.kinds[sel];
+  const key = kinds.some(([k]) => k === sel) ? sel : kinds[0]?.[0];
+  const cur = key && st.kinds[key];
+  if (!cur) return <Empty icon={Wand2} title="Nothing to change here yet" text="This Roblox version has no cursor or font files Moony can swap." />;
 
   return (
-    <div className="mods-layout">
-      <div className="mods-list">
-        {Object.entries(groups).map(([g, items]) => (
-          <div key={g} className="tw-group">
-            <h3 className="list-title">{g}</h3>
-            {items.map(([k, v]) => { const Icon = GROUP_ICON[g] || Wand2; return (
-              <button key={k} className={"mod-row tw-row" + (sel === k ? " on" : "") + (v.current ? " modded" : "")} onClick={() => setSel(k)}>
-                <span className="tw-ic"><Icon size={15} /></span>
-                <span className="tw-txt"><b>{v.label}</b><small>{v.current ? v.current.name : "Roblox default"}</small></span>
-                {v.current && <i className="tw-dot" aria-label="Changed" />}
-              </button>
-            ); })}
-          </div>
-        ))}
-      </div>
+    <>
+      {GROUPS.map((g) => {
+        const items = kinds.filter(([, v]) => v.group === g);
+        if (!items.length) return null;
+        const Icon = GROUP_ICON[g];
+        return (
+          <section key={g} className="twx-group">
+            <h3 className="twx-h">{g}</h3>
+            <div className="twx-picks">
+              {items.map(([k, v]) => (
+                <button key={k} className={"twx-pick" + (key === k ? " on" : "")} onClick={() => setSel(k)}>
+                  <span className="twx-pick-ic"><Icon size={16} /></span>
+                  <span className="twx-pick-txt"><b>{v.label}</b><small>{v.current ? v.current.name : "Roblox default"}</small></span>
+                  {v.current && <span className="twx-changed"><Check size={11} /></span>}
+                </button>
+              ))}
+            </div>
+          </section>
+        );
+      })}
 
-      <div className="mod-detail" key={sel}>
-        <h2>{cur.label}</h2>
-        <ModPreview kind={sel} group={cur.group} rev={rev} />
-        {cur.group === "Cursors" && modsApi.online && <OnlineCursors kind={sel} current={cur.current?.name} onPick={(item) => run(modsApi.online(sel, item), `${item.name} applied.`)} />}
-        <div className="mod-actions">
-          {Object.entries(cur.presets).map(([pk, label]) => (
-            <button key={pk} className={"btn " + (cur.current?.preset === pk ? "primary" : "secondary")} onClick={() => run(modsApi.preset(sel, pk), `${label} applied.`)}><Wand2 size={13} /> {label}</button>
-          ))}
-          <button className="btn secondary" onClick={() => run(modsApi.pick(sel), `${cur.label} applied.`)}><FileUp size={13} /> Choose a file ({cur.ext.join(", ")})</button>
-          {cur.current && <button className="btn ghost" onClick={() => run(modsApi.remove(sel), `${cur.label} reset to Roblox's default.`)}><RotateCcw size={13} /> Reset to default</button>}
-        </div>
-        <p className="settings-foot">Moony keeps Roblox's original files and puts your mods back automatically after Roblox updates ({st.version}{st.upToDate ? ", mods applied" : ""}). Only you see them.</p>
-      </div>
-    </div>
+      <section className="twx-detail" key={key}>
+        <header>
+          <div><b>{cur.label}</b><small>{cur.current ? `Using ${cur.current.name}` : "Using Roblox's default"}</small></div>
+          <div className="twx-actions">
+            {Object.entries(cur.presets).map(([pk, label]) => (
+              <button key={pk} className={"btn sm " + (cur.current?.preset === pk ? "primary" : "secondary")} onClick={() => run(modsApi.preset(key, pk), `${label} applied.`)}>{label}</button>
+            ))}
+            <button className="btn sm secondary" onClick={() => run(modsApi.pick(key), `${cur.label} applied.`)}><FileUp size={13} /> Choose file</button>
+            {cur.current && <button className="btn sm ghost" onClick={() => run(modsApi.remove(key), `${cur.label} reset to Roblox's default.`)}><RotateCcw size={13} /> Reset</button>}
+          </div>
+        </header>
+        <ModPreview kind={key} group={cur.group} rev={rev} />
+        {cur.group === "Cursors" && modsApi.online && <OnlineCursors kind={key} current={cur.current?.name} onPick={(item) => run(modsApi.online(key, item), `${item.name} applied.`)} />}
+        <p className="twx-foot">Accepts {cur.ext.join(", ")}. Moony keeps Roblox's originals and puts your mods back after Roblox updates ({st.version}{st.upToDate ? ", applied" : ""}).</p>
+      </section>
+    </>
   );
 }
 
@@ -83,19 +93,14 @@ function OnlineCursors({ kind, current, onPick }) {
   useEffect(() => { if (!cursorCache) fetch("https://moonylauncher.xyz/cursors.json", { cache: "no-store" }).then((r) => r.json()).then((j) => { cursorCache = j.items || []; setItems(cursorCache); }).catch(() => setItems([])); }, []);
   const want = kind === "crosshair" ? "crosshair" : "cursor";
   const list = (items || []).filter((x) => x.kind === want);
-  if (!items) return <p className="muted-text" style={{ margin: "10px 0" }}>Loading cursor presets…</p>;
-  if (!list.length) return null;
+  if (!items || !list.length) return null;
   return (
-    <div className="cur-presets">
-      <h3 className="list-title">Cursor presets <small>· from moonylauncher.xyz</small></h3>
-      <div className="cur-grid">
-        {list.map((it) => (
-          <button key={it.id} className={"cur-tile" + (current === it.name ? " on" : "")} onClick={() => onPick(it)} title={it.name}>
-            <span className="cur-img"><img src={it.url} alt="" /></span>
-            <small>{it.name}</small>
-          </button>
-        ))}
-      </div>
+    <div className="twx-cursors">
+      {list.map((it) => (
+        <button key={it.id} className={"twx-cur" + (current === it.name ? " on" : "")} onClick={() => onPick(it)} title={it.name}>
+          <span><img src={it.url} alt="" /></span><small>{it.name}</small>
+        </button>
+      ))}
     </div>
   );
 }
@@ -104,33 +109,18 @@ function ModPreview({ kind, group, rev }) {
   const [p, setP] = useState(null);
   const [compare, setCompare] = useState(false);
   useEffect(() => { modsApi.preview(kind).then(setP).catch(() => setP({})); }, [kind, rev]);
-  if (!p) return <div className="mod-preview" />;
+  if (!p) return <div className="twx-stage" />;
   const shown = compare || !p.current ? p.original : p.current;
-
   if (group === "Cursors") {
     return (
-      <div className="mod-preview cursor-stage" style={{ cursor: shown ? `url(${shown}) 32 32, auto` : "auto" }}>
-        <div className="stage-sky" /><div className="stage-ground" />
-        <span className="stage-hint">Move your mouse here: this is your {compare ? "original" : "current"} cursor{p.current ? "" : " (default)"}{p.size ? ` · any image is auto-resized to ${p.size.width}×${p.size.height} for Roblox` : ""}</span>
-        {p.current && <button className="btn glass sm compare" onMouseDown={() => setCompare(true)} onMouseUp={() => setCompare(false)} onMouseLeave={() => setCompare(false)}>Hold to compare with original</button>}
-        {shown && <img src={shown} alt="" className="cursor-big" />}
+      <div className="twx-stage cursor" style={{ cursor: shown ? `url(${shown}) 32 32, auto` : "auto" }}>
+        {shown && <img src={shown} alt="" className="twx-cur-big" />}
+        <span className="twx-hint">Move your mouse here to try {compare ? "the original" : "it"}</span>
+        {p.current && <button className="btn sm secondary twx-compare" onMouseDown={() => setCompare(true)} onMouseUp={() => setCompare(false)} onMouseLeave={() => setCompare(false)}>Hold to compare</button>}
       </div>
     );
   }
-  if (group === "Sounds") return <div className="mod-preview sound-stage"><SoundButton src={p.current || p.original} label={p.current ? "Your sound" : "Default sound"} />{p.current && <SoundButton src={p.original} label="Original" ghost />}</div>;
   return <FontPreview src={p.current} />;
-}
-
-function SoundButton({ src, label, ghost }) {
-  const a = useRef(null);
-  const [playing, setPlaying] = useState(false);
-  if (!src) return null;
-  return (
-    <button className={"btn " + (ghost ? "ghost" : "primary") + " lg"} onClick={() => {
-      if (playing) { a.current?.pause(); setPlaying(false); return; }
-      a.current = new Audio(src); a.current.onended = () => setPlaying(false); a.current.play(); setPlaying(true);
-    }}>{playing ? <Pause size={15} /> : <Play size={15} />} {label}</button>
-  );
 }
 
 function FontPreview({ src }) {
@@ -141,182 +131,52 @@ function FontPreview({ src }) {
     f.load().then((ff) => { document.fonts.add(ff); setFamily("MoonyModFont"); }).catch(() => setFamily(null));
   }, [src]);
   return (
-    <div className="mod-preview font-stage" style={{ fontFamily: family ? `${family}, sans-serif` : "'Builder Sans', 'Inter Variable', sans-serif" }}>
-      <div className="font-big">The quick brown fox</div>
-      <div className="font-ui"><span>PLAY</span><span>Settings</span><span>Leaderboard</span></div>
-      <div className="font-chat"><b>Player123:</b> gg everyone, that obby was hard!</div>
-      <small className="font-note">{family ? "Preview using your font" : "Roblox's default font"}</small>
+    <div className="twx-stage font" style={{ fontFamily: family ? `${family}, sans-serif` : "'Builder Sans', 'Inter Variable', sans-serif" }}>
+      <div className="twx-font-big">The quick brown fox</div>
+      <div className="twx-font-ui"><span>PLAY</span><span>Settings</span><span>Leaderboard</span></div>
+      <div className="twx-font-chat"><b>Player123:</b> gg everyone, that obby was hard!</div>
     </div>
   );
 }
 
-const kindOf = (k) => (/^(D|F|S)?FFlag/.test(k) ? "Flag" : /^(D|F|S)?FInt/.test(k) ? "Int" : /^(D|F|S)?FString/.test(k) ? "String" : /^(D|F|S)?FLog/.test(k) ? "Log" : "Other");
-const parseVal = (s) => (s === "true" ? true : s === "false" ? false : /^-?\d+$/.test(s) ? Number(s) : s);
-const same = (a, b) => String(a) === String(b);
-
+// FFlags: one JSON editor. What you save here is exactly what Roblox gets.
 function FFlags() {
   const { toast } = useApp();
   const [st, setSt] = useState(null);
-  const [draft, setDraft] = useState({});
-  const [mode, setMode] = useState("table");
   const [raw, setRaw] = useState("");
-  const [rawErr, setRawErr] = useState("");
-  useEffect(() => { fflagsApi.get().then((s) => { setSt(s); setDraft(s.flags); }); }, []);
-  const dirty = st && JSON.stringify(draft) !== JSON.stringify(st.flags);
-
-  const setFlag = (k, v) => setDraft((d) => { const n = { ...d }; if (v === null || v === undefined) delete n[k]; else n[k] = v; return n; });
-  const switchMode = (m) => {
-    if (m === "json") { setRaw(JSON.stringify(draft, null, 2)); setRawErr(""); }
-    if (m === "table" && mode === "json") { try { setDraft(JSON.parse(raw || "{}")); } catch { return toast("Fix the JSON first", "error"); } }
-    setMode(m);
-  };
-  const save = async () => {
-    let flags = draft;
-    if (mode === "json") { try { flags = JSON.parse(raw || "{}"); } catch { return toast("That isn't valid JSON", "error"); } }
-    try { const s = await fflagsApi.set(flags); setSt(s); setDraft(s.flags); if (mode === "json") setRaw(JSON.stringify(s.flags, null, 2)); toast("Flags saved. Restart Roblox to apply them.", "success"); }
-    catch (e) { toast(e.message.replace(/^.*Error: /, ""), "error"); }
-  };
+  const [err, setErr] = useState("");
+  useEffect(() => { fflagsApi.get().then((s) => { setSt(s); setRaw(JSON.stringify(s.flags, null, 2)); }); }, []);
   if (!st) return null;
   if (!st.installed) return <Empty icon={Code2} title="Roblox isn't installed" text="Install Roblox, then come back." />;
-  const count = Object.keys(draft).length;
-
-  return (
-    <>
-      <div className="fps-cap">
-        <div><b>Frame rate limit</b><small>Roblox caps at 60 FPS by default. Save to Roblox to apply.</small></div>
-        <div className="segmented">{[[0, "Default"], [120, "120"], [144, "144"], [240, "240"], [360, "360"]].map(([v, l]) => <button key={v} className={(draft.DFIntTaskSchedulerTargetFps || 0) === v ? "on" : ""} onClick={() => setFlag("DFIntTaskSchedulerTargetFps", v || null)}>{l}</button>)}</div>
-      </div>
-      <PresetLibrary draft={draft} setDraft={(fn) => { setDraft(fn); if (mode === "json") setRaw((r) => { try { return JSON.stringify(fn(JSON.parse(r || "{}")), null, 2); } catch { return r; } }); }} />
-      <div className="fflag-bar">
-        <Segmented value={mode} onChange={switchMode} options={[{ value: "table", label: `All flags (${count})` }, { value: "json", label: "JSON" }]} />
-        <span className="grow" />
-        {(dirty || mode === "json") && <button className="btn ghost" onClick={() => { setDraft(st.flags); setRaw(JSON.stringify(st.flags, null, 2)); }}>Discard</button>}
-        <button className="btn primary" disabled={!dirty && mode !== "json"} onClick={save}><Save size={14} /> Save to Roblox</button>
-      </div>
-      {mode === "table" ? <FlagTable draft={draft} setFlag={setFlag} />
-        : <>
-          <textarea className={"json-edit" + (rawErr ? " bad" : "")} spellCheck={false} value={raw}
-            onChange={(e) => { setRaw(e.target.value); try { JSON.parse(e.target.value || "{}"); setRawErr(""); } catch (x) { setRawErr(x.message); } }} />
-          <p className="settings-foot" style={{ color: rawErr ? "#ff8a96" : undefined }}>{rawErr || "Paste a JSON object of flags. Saving replaces all your flags with this."}</p>
-        </>}
-      <p className="settings-foot">Roblox only accepts flags on its launcher allowlist; others are ignored. Saved flags are put back after Roblox updates.</p>
-    </>
-  );
-}
-
-function parseFlagText(text) {
-  const start = text.indexOf("{"), end = text.lastIndexOf("}");
-  if (start < 0 || end < start) throw new Error("No flags found in that link");
-  let body = text.slice(start, end + 1).replace(/\/\/[^\n]*/g, "").replace(/,\s*([}\]])/g, "$1");
-  let j = JSON.parse(body);
-  if (j.flags && typeof j.flags === "object") j = j.flags;
-  const out = {};
-  for (const [k, v] of Object.entries(j)) if (/^[A-Za-z][A-Za-z0-9_]{2,100}$/.test(k) && ["string", "number", "boolean"].includes(typeof v)) out[k] = typeof v === "string" && /^(true|false)$/i.test(v) ? v.toLowerCase() === "true" : typeof v === "string" && /^-?\d+$/.test(v) ? Number(v) : v;
-  if (!Object.keys(out).length) throw new Error("No flags found in that link");
-  return out;
-}
-
-function ImportLink({ setDraft }) {
-  const { toast } = useApp();
-  const [open, setOpen] = useState(false);
-  const [url, setUrl] = useState("");
-  const [busy, setBusy] = useState(false);
-  if (!fflagsApi.fromUrl) return null;
-  const go = async (e) => {
-    e.preventDefault();
-    setBusy(true);
-    try {
-      const flags = parseFlagText(await fflagsApi.fromUrl(url));
-      setDraft((d) => ({ ...d, ...flags }));
-      toast(`Added ${Object.keys(flags).length} flags. Review them, then Save to Roblox.`, "success");
-      setOpen(false); setUrl("");
-    } catch (err) { toast(err.message.replace(/^.*Error: /, ""), "error"); }
-    setBusy(false);
-  };
-  return open ? (
-    <form className="flag-import" onSubmit={go}>
-      <input className="input" autoFocus placeholder="Paste a link: raw GitHub, Gist, Pastebin…" value={url} onChange={(e) => setUrl(e.target.value)} />
-      <button className="btn primary" disabled={busy || !url.trim()}>{busy ? "Loading…" : "Import"}</button>
-      <button type="button" className="btn ghost" onClick={() => setOpen(false)}>Cancel</button>
-    </form>
-  ) : <button className="btn sm secondary" onClick={() => setOpen(true)}><Link2 size={13} /> Import from link</button>;
-}
-
-function PresetLibrary({ draft, setDraft }) {
-  const [lib, setLib] = useState(null);
-  const [tag, setTag] = useState("All");
-  useEffect(() => { fflagsApi.presets?.().then(setLib).catch(() => setLib({ presets: [] })); }, []);
-  if (!lib) return <div className="preset-lib loading"><RefreshCw size={14} className="spin" /> Loading presets…</div>;
-  const tags = ["All", ...new Set(lib.presets.map((p) => p.tag).filter(Boolean))];
-  const list = lib.presets.filter((p) => tag === "All" || p.tag === tag);
-  const applied = (p) => Object.entries(p.flags).every(([k, v]) => k in draft && same(draft[k], v));
-  const toggle = (p) => setDraft((d) => {
-    const n = { ...d };
-    if (applied(p)) for (const k of Object.keys(p.flags)) delete n[k];
-    else {
-      if (Object.keys(p.flags).some((k) => /^FFlagDebugGraphicsPrefer/.test(k))) for (const k of Object.keys(n)) if (/^FFlagDebugGraphicsPrefer/.test(k)) delete n[k];
-      Object.assign(n, p.flags);
-    }
-    return n;
-  });
-  return (
-    <div className="preset-lib">
-      <div className="preset-head">
-        <b>Preset library</b>
-        <span className={"preset-src" + (lib.online ? " on" : "")}>{lib.online ? <><Globe size={12} /> Live from moonylauncher.xyz</> : <><WifiOff size={12} /> Offline copy</>}</span>
-        <span className="grow" />
-        <div className="preset-tags">{tags.map((t) => <button key={t} className={"chip" + (tag === t ? " on" : "")} onClick={() => setTag(t)}>{t}</button>)}</div>
-        <ImportLink setDraft={setDraft} />
-      </div>
-      <div className="preset-grid">
-        {list.map((p) => {
-          const on = applied(p);
-          return (
-            <button key={p.id || p.name} className={"preset-card" + (on ? " on" : "")} onClick={() => toggle(p)} title={Object.entries(p.flags).map(([k, v]) => `${k} = ${v}`).join("\n")}>
-              <span className="preset-top"><span className="preset-tag">{p.tag || "Preset"}</span><span className="preset-n">{Object.keys(p.flags).length} flag{Object.keys(p.flags).length === 1 ? "" : "s"}</span></span>
-              <b>{p.name}</b>
-              <small>{p.desc}</small>
-              <span className="preset-act">{on ? <><Check size={13} /> Added · click to remove</> : <><Plus size={13} /> Add</>}</span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-function FlagTable({ draft, setFlag }) {
-  const [q, setQ] = useState("");
-  const [k, setK] = useState("");
-  const [v, setV] = useState("");
-  const rows = useMemo(() => Object.entries(draft).filter(([key]) => key.toLowerCase().includes(q.toLowerCase())).sort(([a], [b]) => a.localeCompare(b)), [draft, q]);
-  const add = (e) => {
-    e.preventDefault();
-    if (!/^[A-Za-z][A-Za-z0-9_]{2,100}$/.test(k.trim()) || !v.trim()) return;
-    setFlag(k.trim(), parseVal(v.trim())); setK(""); setV("");
+  const saved = JSON.stringify(st.flags, null, 2);
+  let parsed = null; try { parsed = JSON.parse(raw || "{}"); } catch { /* shown below */ }
+  const valid = parsed && typeof parsed === "object" && !Array.isArray(parsed);
+  const count = valid ? Object.keys(parsed).length : 0;
+  const dirty = raw.trim() !== saved.trim();
+  const lines = raw.split("\n").length;
+  const edit = (v) => { setRaw(v); try { const j = JSON.parse(v || "{}"); setErr(j && typeof j === "object" && !Array.isArray(j) ? "" : "Flags must be one JSON object, like {\"FFlagName\": true}"); } catch (x) { setErr(x.message); } };
+  const save = async () => {
+    if (!valid) return toast("Fix the JSON first", "error");
+    try { const s = await fflagsApi.set(parsed); setSt(s); setRaw(JSON.stringify(s.flags, null, 2)); toast("Flags saved. Restart Roblox to apply them.", "success"); }
+    catch (e) { toast(e.message.replace(/^.*Error: /, ""), "error"); }
   };
   return (
-    <div className="flag-table">
-      <form className="flag-add" onSubmit={add}>
-        <input className="input" placeholder="FlagName, e.g. FFlagDebugSkyGray" value={k} onChange={(e) => setK(e.target.value)} />
-        <input className="input" placeholder="Value: true, 0, text…" value={v} onChange={(e) => setV(e.target.value)} />
-        <button className="btn secondary"><Plus size={14} /> Add flag</button>
-      </form>
-      {Object.keys(draft).length > 6 && <div className="flag-search"><Search size={14} /><input placeholder="Search your flags" value={q} onChange={(e) => setQ(e.target.value)} /></div>}
-      {rows.length === 0 && <p className="muted-text" style={{ padding: "18px 4px" }}>{q ? "No flags match." : "No flags yet. Add one above or pick a preset."}</p>}
-      {rows.map(([key, val]) => {
-        const kind = kindOf(key);
-        return (
-          <div className="flag-row" key={key}>
-            <span className={"flag-kind k-" + kind.toLowerCase()}>{kind}</span>
-            <code title={key}>{key}</code>
-            {typeof val === "boolean"
-              ? <div className="flag-val"><Toggle checked={val} onChange={(x) => setFlag(key, x)} /><small>{String(val)}</small></div>
-              : <input className="input flag-val" value={String(val)} onChange={(e) => setFlag(key, parseVal(e.target.value))} />}
-            <button className="btn ghost sm icon-only" title="Remove" onClick={() => setFlag(key, null)}><Trash2 size={13} /></button>
-          </div>
-        );
-      })}
-    </div>
+    <section className="twx-json">
+      <header>
+        <div><b>Engine flags</b><small>{valid ? `${count} flag${count === 1 ? "" : "s"}` : "Not valid JSON yet"}{dirty ? " · not saved" : ""}</small></div>
+        <div className="twx-actions">
+          <button className="btn sm ghost" disabled={!valid} onClick={() => edit(JSON.stringify(parsed, null, 2))}><Braces size={13} /> Format</button>
+          <button className="btn sm ghost" onClick={() => edit("{\n}")}><Eraser size={13} /> Clear</button>
+          {dirty && <button className="btn sm ghost" onClick={() => edit(saved)}><RotateCcw size={13} /> Undo changes</button>}
+          <button className="btn sm primary" disabled={!dirty || !valid} onClick={save}><Save size={13} /> Save to Roblox</button>
+        </div>
+      </header>
+      <div className={"twx-editor" + (err ? " bad" : "")}>
+        <pre className="twx-lines" aria-hidden>{Array.from({ length: lines }, (_, i) => i + 1).join("\n")}</pre>
+        <textarea spellCheck={false} value={raw} onChange={(e) => edit(e.target.value)} aria-label="FFlags JSON" onScroll={(e) => (e.currentTarget.previousSibling.scrollTop = e.currentTarget.scrollTop)}
+          onKeyDown={(e) => { if (e.key === "Tab") { e.preventDefault(); const t = e.currentTarget, a = t.selectionStart; edit(raw.slice(0, a) + "  " + raw.slice(t.selectionEnd)); requestAnimationFrame(() => (t.selectionStart = t.selectionEnd = a + 2)); } if ((e.ctrlKey || e.metaKey) && e.key === "s") { e.preventDefault(); save(); } }} />
+      </div>
+      <p className={"twx-foot" + (err ? " bad" : "")}>{err || "Paste a JSON object of flags. Saving replaces all your flags. Roblox ignores flags that aren't on its allowlist. Ctrl+S saves."}</p>
+    </section>
   );
 }
