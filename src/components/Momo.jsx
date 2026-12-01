@@ -23,14 +23,23 @@ function rows(pose) {
   return r;
 }
 
-export function Momo({ pose = "idle", size = 72, className, bob = false, title }) {
+// Which group a pixel belongs to, so parts can move on their own: eyes blink, the arm waves, the Z floats.
+const part = (pose, c, x, y) => (c === "z" ? "z" : c === "k" && (y === 6 || y === 7) && pose !== "sleep" ? "eye" : pose === "wave" && x >= 15 && y >= 2 && y <= 7 && (c === "w" || c === "v") && (x >= 16 || y <= 3) ? "arm" : y <= 2 && c === "d" ? "tuft" : "body");
+
+export function Momo({ pose = "idle", size = 72, className, animate = true, title }) {
   const r = rows(pose);
   const w = Math.max(...r.map((x) => x.length)), h = r.length;
-  const cells = [];
-  r.forEach((row, y) => [...row].forEach((c, x) => { if (PAL[c]) cells.push(<rect key={x + "-" + y} x={x} y={y} width="1.02" height="1.02" fill={PAL[c]} />); }));
+  const groups = { body: [], tuft: [], eye: [], arm: [], z: [] };
+  r.forEach((row, y) => [...row].forEach((c, x) => { if (PAL[c]) groups[part(pose, c, x, y)].push(<rect key={x + "-" + y} x={x} y={y} width="1.02" height="1.02" fill={PAL[c]} />); }));
   return (
-    <svg className={"momo" + (bob ? " momo-bob" : "") + (className ? " " + className : "")} width={size} height={(size * h) / w} viewBox={`0 0 ${w} ${h}`} shapeRendering="crispEdges" role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
-      {cells}
+    <svg className={"momo momo-" + pose + (animate ? " momo-anim" : "") + (className ? " " + className : "")} width={size} height={(size * h) / w} viewBox={`0 0 ${w} ${h}`} shapeRendering="crispEdges" role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
+      <g className="momo-all">
+        <g className="momo-tuft">{groups.tuft}</g>
+        {groups.body}
+        <g className="momo-eyes">{groups.eye}</g>
+        <g className="momo-arm">{groups.arm}</g>
+      </g>
+      <g className="momo-z">{groups.z}</g>
     </svg>
   );
 }
