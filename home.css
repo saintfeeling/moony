@@ -261,3 +261,7 @@ body:not(.loading) .loader-m { animation: ldpop .5s cubic-bezier(.3, 1.6, .5, 1)
 .last-momo { width: 120px; margin-bottom: 6px; }
 .foot-momo { width: 54px; margin-bottom: 8px; }
 @media (max-width: 900px) { .hero-momo { left: auto; right: 16px; bottom: 120px; width: 96px; } }
+
+/* Real app screenshot in the hero, in place of the old mockup */
+.app.app-real { padding: 0 !important; width: min(780px, calc(100% - 32px)); height: 372px; aspect-ratio: auto; background: #0c0d10; border: 1px solid rgba(255, 255, 255, .12); border-radius: 14px; overflow: hidden; box-shadow: 0 40px 90px -20px rgba(5, 15, 35, .8); }
+.app.app-real img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
