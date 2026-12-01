@@ -7,6 +7,8 @@ import { Carousel } from "../components/Carousel";
 import { GameCard, GameCardSkeleton } from "../components/GameCard";
 import { NowPlaying, PlaytimeSection } from "../components/Playtime";
 import { ErrorState, Img, Odo, Skeleton } from "../components/ui";
+import { DiscordIcon } from "../components/DiscordIcon";
+import { DISCORD_URL } from "../lib/links";
 
 const pick = (sorts, id) => (sorts.find((s) => s.id === id)?.games ?? []).slice(0, 30);
 
@@ -18,7 +20,10 @@ export default function Home() {
 
   return (
     <div className="page home nf-home">
-      <Hero game={recent[0] || popular[0]} isRecent={!!recent[0]} />
+      <div className="re-duo">
+        <Hero game={recent[0] || popular[0]} isRecent={!!recent[0]} />
+        <DiscordFrame />
+      </div>
       <NowPlaying />
       {sorts.status === "error" && !recent.length ? <ErrorState message={sorts.error} onRetry={loadSorts} /> : (
         <section className="covers-sec">
@@ -39,6 +44,37 @@ export default function Home() {
 }
 
 
+const M_PATH = "M0 1 H1 V0 H3 V1 H4 V2 H6 V1 H7 V0 H9 V1 H10 V10 H7 V5 H6 V6 H4 V5 H3 V10 H0 Z";
+
+// Icons falling slowly behind a frame, mixed small and big. Positions are fixed per index so they don't jump on re-render.
+function Rain({ kind, n = 14 }) {
+  const { settings } = useApp();
+  if (settings.reduceMotion) return null;
+  return (
+    <div className="re-rain" aria-hidden>
+      {Array.from({ length: n }, (_, i) => {
+        const big = i % 4 === 0, s = big ? 34 + (i % 3) * 8 : 12 + (i % 5) * 3;
+        const style = { left: ((i * 37.7) % 96) + "%", width: s, height: s, "--r": ((i * 23) % 50) - 25 + "deg", opacity: big ? 0.09 : 0.16, animationDuration: 9 + (i % 6) * 1.7 + "s", animationDelay: -((i * 1.9) % 12) + "s" };
+        return kind === "m"
+          ? <svg key={i} className="re-drop" style={style} viewBox="0 0 10 10" shapeRendering="crispEdges"><path d={M_PATH} fill="currentColor" /></svg>
+          : <span key={i} className="re-drop" style={style}><DiscordIcon size={s} /></span>;
+      })}
+    </div>
+  );
+}
+
+function DiscordFrame() {
+  return (
+    <a className="re-discord" href={DISCORD_URL} target="_blank" rel="noreferrer">
+      <Rain kind="discord" n={12} />
+      <span className="re-discord-ic"><DiscordIcon size={30} /></span>
+      <b>Join the Moony Discord</b>
+      <small>Updates first, help from the team and other players.</small>
+      <span className="btn primary">Join server</span>
+    </a>
+  );
+}
+
 // Flat dashboard header: the game you'll most likely play next and one-click actions.
 function Hero({ game, isRecent }) {
   const { play, openGame, settings, playtime, setPage } = useApp();
@@ -47,6 +83,8 @@ function Hero({ game, isRecent }) {
   for (let i = 0; i < 7; i++) week += playtime.days?.[dayKey(new Date(Date.now() - i * 86400000))] || 0;
   return (
     <header className="re-hero">
+      <Rain kind="m" />
+      <svg className="re-corner-m" viewBox="0 0 10 10" shapeRendering="crispEdges" aria-hidden><path d={M_PATH} fill="currentColor" /></svg>
       <div className="re-hero-art">{game ? <Img src={game.icon} /> : <Skeleton w="100%" h="100%" />}</div>
       <div className="re-hero-main">
         <small>{isRecent ? "Continue playing" : "Most played right now"}</small>

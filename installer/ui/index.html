@@ -124,7 +124,83 @@ h2 { font: 900 30px/1.05 Rubik; letter-spacing: -.025em; }
 .btn.ghost:active { box-shadow: 0 1px 0 var(--line); }
 .btn.danger { color: #fff; background: var(--bad); box-shadow: 0 5px 0 #9c2a3b; }
 
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; } }
+@font-face { font-family: "Inter"; src: url(fonts/inter-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; }
+/* ===== Matches the app: flat charcoal, M in the center, everything stacked below it ===== */
+:root { --navy: #f2f4f7; --navy-2: #9aa1ac; --navy-3: #6b717c; --paper: #16181d; --paper-2: #1c1f25; --line: rgba(255, 255, 255, .08); --ice: #8fd8ff; --ice-deep: #8fd8ff; --good: #8fd8ff; }
+body { background: #0c0d10; color: #f2f4f7; font-family: Inter, Rubik, system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; padding-top: 26px; }
+.world { display: none; }
+.rain { position: fixed; inset: 0; overflow: hidden; pointer-events: none; color: #8fd8ff; }
+.rain svg { position: absolute; top: -50px; animation: drop linear infinite; }
+@keyframes drop { to { transform: translateY(640px) rotate(40deg); } }
+.corner-m { position: fixed; right: -50px; bottom: -70px; width: 260px; height: 260px; color: #8fd8ff; opacity: .06; transform: rotate(-16deg); pointer-events: none; }
+.winbtns button { background: #16181d; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); border-radius: 6px; }
+.winbtns button:hover { background: #23262d; }
+.hero { position: relative; left: auto; right: auto; top: auto; bottom: auto; display: block; z-index: 2; }
+.hero .stack { transform: none; }
+.hero .mk { width: 74px; height: 74px; filter: drop-shadow(0 5px 0 #2e74b0); }
+.hero .word, .hero .ver { display: none; }
+.hero .pct { font: 700 13px Inter, sans-serif; color: #9aa1ac; text-shadow: none; margin-top: 8px; }
+.hero .pct.on { margin-top: 8px; }
+.card { position: relative; left: auto; top: auto; bottom: auto; margin-top: 16px; width: 480px; height: 404px; background: #16181d; border: 1px solid rgba(255, 255, 255, .06); border-radius: 10px; box-shadow: 0 30px 60px -24px rgba(0, 0, 0, .8); }
+.card-top { padding: 16px 22px 0; }
+.card-top .logo { display: none; }
+.card-top b { font: 600 13px Inter, sans-serif; color: #9aa1ac; }
+.dots i { background: rgba(255, 255, 255, .1); }
+.dots i.past { background: rgba(143, 216, 255, .5); }
+.dots i.on { background: #8fd8ff; }
+.page { padding: 14px 22px 20px; }
+h1 { font: 700 26px/1.15 Inter, sans-serif; letter-spacing: -.02em; }
+h2 { font: 700 22px/1.2 Inter, sans-serif; letter-spacing: -.02em; }
+.lead { font-size: 14px; margin-top: 8px; }
+.note { background: rgba(143, 216, 255, .1); color: #8fd8ff; border-radius: 6px; }
+.perks { margin-top: 16px; gap: 6px; }
+.perk { padding: 9px 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .05); }
+.perk .pi { width: 32px; height: 32px; border-radius: 6px; box-shadow: none; }
+.perk .pi svg { width: 16px; height: 16px; }
+.perk b { font: 600 14px Inter, sans-serif; }
+.field { margin-top: 14px; }
+.field label { font: 600 12px Inter, sans-serif; }
+.path { border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+.path button { border-radius: 5px; background: #23262d; box-shadow: none; color: #f2f4f7; font: 600 12px Inter, sans-serif; }
+.opts { margin-top: 10px; gap: 6px; }
+.toggle { padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .05); }
+.toggle:hover { background: #23262d; }
+.toggle b { font: 600 14px Inter, sans-serif; }
+/* Checkbox with a checkmark, like the app */
+.sw { width: 20px; height: 20px; border-radius: 5px; background: transparent; border: 1.5px solid rgba(255, 255, 255, .2); display: grid; place-items: center; }
+.sw::after { content: ""; position: static; width: 9px; height: 5px; border: solid #0c0d10; border-width: 0 0 2.2px 2.2px; border-radius: 0; background: none; box-shadow: none; transform: translateY(-1px) rotate(-45deg) scale(0); transition: transform .2s cubic-bezier(.34, 1.4, .5, 1); }
+.toggle[aria-checked="true"] .sw { background: #8fd8ff; border-color: #8fd8ff; }
+.toggle[aria-checked="true"] .sw::after { transform: translateY(-1px) rotate(-45deg) scale(1); background: none; }
+.tasks { margin-top: 12px; gap: 5px; }
+.task { padding: 7px 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .05); }
+.task .ic { width: 20px; height: 20px; border-radius: 5px; background: transparent; border: 1.5px solid rgba(255, 255, 255, .18); }
+.task.run .ic { background: transparent; border-color: #8fd8ff; }
+.task.done .ic { background: #8fd8ff; border-color: #8fd8ff; transform: none; }
+.task .ic svg { stroke: #0c0d10; width: 12px; height: 12px; }
+.task b { font: 600 13px Inter, sans-serif; }
+.task.run { background: rgba(143, 216, 255, .06); }
+.task .mini { left: 44px; }
+.task .mini i { background: #8fd8ff; }
+.err { background: rgba(214, 75, 95, .12); color: #ff9aa8; border-radius: 8px; }
+.btn { height: 40px; padding: 0 20px; border-radius: 6px; font: 600 14px Inter, sans-serif; box-shadow: none !important; }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: #8fd8ff; color: #0c0d10; }
+.btn.primary:hover { background: #b4e6ff; }
+.btn.ghost { background: #1c1f25; color: #f2f4f7; border: 1px solid rgba(255, 255, 255, .08); }
+.btn.danger { background: #d64b5f; }
+.actions .grow { color: #6b717c; }
+
+/* Fit in 560px: the card takes whatever height is left under the M */
+body { padding: 18px 0 16px; height: 100vh; }
+.hero .mk { width: 60px; height: 60px; }
+.hero .pct { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 2px); margin: 0 !important; white-space: nowrap; }
+.card { flex: 1 1 auto; min-height: 0; height: auto; margin-top: 22px; }
+.task { grid-template-columns: 20px 1fr auto; padding: 8px 12px; }
+.task .ic { grid-row: auto; }
+.task small { grid-column: 3; text-align: right; max-width: 220px; }
+.task .mini { left: 44px; bottom: 3px; }
+button:focus-visible { outline: 2px solid rgba(143, 216, 255, .45); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .rain { display: none; } *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; } }
 </style>
 </head>
 <body>
@@ -149,6 +225,8 @@ h2 { font: 900 30px/1.05 Rubik; letter-spacing: -.025em; }
   <div id="snow"></div>
 </div>
 
+<div class="rain" id="rain" aria-hidden="true"></div>
+<svg class="corner-m" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 1H1V0H3V1H4V2H6V1H7V0H9V1H10V10H7V5H6V6H4V5H3V10H0Z" fill="currentColor"/></svg>
 <div class="drag" data-tauri-drag-region></div>
 <div class="winbtns">
   <button onclick="win('min')" aria-label="Minimize"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
@@ -341,11 +419,11 @@ function win(a) { if (mode === "uninstall" && step === 2) return finish(); invok
 
 function snow() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const box = $("#snow");
-  for (let i = 0; i < 26; i++) {
-    const f = document.createElement("i"); f.className = "flake"; const s = (Math.random() * 3 + 2).toFixed(1);
-    f.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;width:${s}px;height:${s}px;opacity:${(Math.random() * .5 + .35).toFixed(2)};animation-duration:${(Math.random() * 8 + 9).toFixed(1)}s;animation-delay:-${(Math.random() * 16).toFixed(1)}s`;
-    box.appendChild(f);
+  // Small and big Ms drifting down behind everything, like the app's home frame.
+  const box = $("#rain");
+  for (let i = 0; i < 18; i++) {
+    const big = i % 4 === 0, sz = big ? 30 + (i % 3) * 10 : 10 + (i % 5) * 3;
+    box.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 10 10" shape-rendering="crispEdges" style="left:' + ((i * 37.7) % 96).toFixed(1) + '%;width:' + sz + 'px;height:' + sz + 'px;opacity:' + (big ? 0.06 : 0.12) + ';animation-duration:' + (10 + (i % 6) * 1.8).toFixed(1) + 's;animation-delay:-' + ((i * 1.9) % 14).toFixed(1) + 's"><path d="M0 1H1V0H3V1H4V2H6V1H7V0H9V1H10V10H7V5H6V6H4V5H3V10H0Z" fill="currentColor"/></svg>');
   }
 }
 

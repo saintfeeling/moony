@@ -88,3 +88,34 @@
 .frame.nf.fx.re .boot { background: #0c0d10 !important; }
 .frame.nf.fx.re .settings-title { font: 700 24px/1.2 Inter, sans-serif !important; background: none !important; -webkit-text-fill-color: #f2f4f7 !important; color: #f2f4f7 !important; text-shadow: none !important; filter: none !important; }
 .frame.nf.fx.re :is(.st-nav button, .settings-nav button) { border-radius: 6px !important; }
+
+/* Home: two frames side by side, continue playing and the Discord invite, each with icons drifting down */
+.re-duo { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; margin-bottom: 26px; }
+.re-duo .re-hero { margin-bottom: 0; }
+.re-hero, .re-discord { position: relative; overflow: hidden; isolation: isolate; }
+.re-hero > :not(.re-rain, .re-corner-m) { position: relative; z-index: 1; }
+.re-rain { position: absolute; inset: 0; z-index: 0; pointer-events: none; color: #8fd8ff; }
+.re-drop { position: absolute; top: -60px; display: block; transform: rotate(var(--r)); animation: re-fall linear infinite; }
+@keyframes re-fall { to { transform: translateY(340px) rotate(calc(var(--r) + 40deg)); } }
+.re-corner-m { position: absolute; z-index: 0; right: -38px; bottom: -54px; width: 210px; height: 210px; color: #8fd8ff; opacity: .1; transform: rotate(-16deg); pointer-events: none; }
+.re-discord { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 20px; border-radius: 8px; background: #16181d; border: 1px solid rgba(255, 255, 255, .06); color: #f2f4f7; text-decoration: none; transition: border-color .15s; }
+.re-discord:hover { border-color: rgba(88, 101, 242, .6); }
+.re-discord .re-rain { color: #5865f2; }
+.re-discord > :not(.re-rain) { position: relative; z-index: 1; }
+.re-discord-ic { width: 48px; height: 48px; border-radius: 8px; display: grid; place-items: center; background: #5865f2; color: #fff; margin-bottom: 8px; }
+.re-discord b { font-size: 16px; }
+.re-discord small { font-size: 12px; color: #9aa1ac; line-height: 1.45; }
+.frame.nf.fx.re .re-discord .btn { margin-top: auto; background: #5865f2 !important; color: #fff !important; padding: 0 16px; height: 34px; display: inline-flex; align-items: center; }
+@media (max-width: 1100px) { .re-duo { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .re-drop { animation: none; } }
+
+/* Game cards: dark overlay with labelled Play and Servers buttons on hover */
+.frame.nf.fx.re .gcard-art::after { content: ""; position: absolute; inset: 0; z-index: 1; background: rgba(12, 13, 16, .55); opacity: 0; transition: opacity .15s; pointer-events: none; }
+.frame.nf.fx.re .gcard:hover .gcard-art::after, .frame.nf.fx.re .gcard:focus-within .gcard-art::after { opacity: 1; }
+.frame.nf.fx.re :is(.gcard-play, .gcard-srv) { position: absolute !important; z-index: 2; left: 50% !important; right: auto !important; width: 118px !important; height: 34px !important; padding: 0 !important; display: flex !important; align-items: center; justify-content: center; gap: 7px; border-radius: 6px !important; font: 600 13px Inter, sans-serif; opacity: 0; transform: translate(-50%, 6px) !important; transition: opacity .15s, transform .2s cubic-bezier(.2, .8, .2, 1), background .15s !important; box-shadow: none !important; }
+.frame.nf.fx.re .gcard-play { top: calc(50% - 40px) !important; bottom: auto !important; }
+.frame.nf.fx.re .gcard-srv { top: calc(50% + 2px) !important; bottom: auto !important; background: #1c1f25 !important; color: #f2f4f7 !important; border: 1px solid rgba(255, 255, 255, .12) !important; }
+.frame.nf.fx.re .gcard:hover :is(.gcard-play, .gcard-srv), .frame.nf.fx.re .gcard:focus-within :is(.gcard-play, .gcard-srv) { opacity: 1; transform: translate(-50%, 0) !important; }
+.frame.nf.fx.re .gcard-play:hover { background: #b4e6ff !important; }
+.frame.nf.fx.re .gcard-srv:hover { background: #23262d !important; }
+.frame.nf.fx.re .gcard-fav, .frame.nf.fx.re .gcard-live, .frame.nf.fx.re .gcard-hot { z-index: 3; }
