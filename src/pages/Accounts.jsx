@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BadgeCheck, CheckCircle2, ExternalLink, KeyRound, LogIn, LogOut, Plus, ShieldCheck, Trash2, UserPlus, UserSearch } from "lucide-react";
+import { BadgeCheck, ExternalLink, LogIn, LogOut, Plus, Trash2, UserPlus, UserSearch } from "lucide-react";
 import { useApp } from "../lib/store";
 import { api, auth } from "../lib/bridge";
 import { Avatar, Empty, Modal, Toggle } from "../components/ui";
@@ -33,9 +33,9 @@ export default function Accounts() {
   };
 
   return (
-    <div className="page accounts">
+    <div className="page accounts acx">
       <div className="page-head row">
-        <div><h1>Accounts</h1><p>Keep all your Roblox accounts in one place and switch between them.</p></div>
+        <div><h1>Accounts</h1><p>{accounts.length ? `${accounts.length} linked · ${accounts.filter((a) => isSignedIn(a.id)).length} signed in` : "Keep all your Roblox accounts in one place and switch between them."}</p></div>
         <button className="btn primary" onClick={() => setAdding(true)}><Plus size={15} /> Add account</button>
       </div>
 
@@ -43,67 +43,60 @@ export default function Accounts() {
         <Empty icon={UserPlus} title="No accounts yet" text="Sign in with Roblox to play as your account and see your friends."
           action={<button className="btn primary" onClick={() => setAdding(true)}><Plus size={15} /> Add account</button>} />
       ) : (
-        <div className="acct-layout">
-          <div className="acct-list">
-            {accounts.map((a) => (
-              <button key={a.id} className={"acct-row" + (sel?.id === a.id ? " sel" : "")} onClick={() => setSelected(a.id)}>
-                <Avatar src={a.avatar} size={42} alt={a.name} />
-                <span className="grow">
-                  <b>{a.label || a.displayName} {a.verified && <BadgeCheck size={13} className="verified" />}</b>
-                  <small className={isSignedIn(a.id) ? "signed" : ""}>{isSignedIn(a.id) ? "Signed in" : "Profile only"} · @{a.name}</small>
-                </span>
-                {activeAccount?.id === a.id ? <span className="pill active"><CheckCircle2 size={12} /> Active</span> : null}
-              </button>
-            ))}
+        <>
+          <div className="acx-grid">
+            {accounts.map((a) => {
+              const on = activeAccount?.id === a.id, signed = isSignedIn(a.id);
+              return (
+                <div key={a.id} className={"acx-card" + (sel?.id === a.id ? " sel" : "") + (on ? " active" : "")} onClick={() => setSelected(a.id)} role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && setSelected(a.id)}>
+                  <div className="acx-band" aria-hidden>
+                    <svg viewBox="0 0 10 10" shapeRendering="crispEdges"><path d="M0 1 H1 V0 H3 V1 H4 V2 H6 V1 H7 V0 H9 V1 H10 V10 H7 V5 H6 V6 H4 V5 H3 V10 H0 Z" fill="currentColor" /></svg>
+                  </div>
+                  <Avatar src={a.avatar} size={64} alt={a.name} />
+                  <b className="acx-name">{a.label || a.displayName}{a.verified && <BadgeCheck size={13} className="verified" />}</b>
+                  <small className="acx-at">@{a.name}</small>
+                  <div className="acx-tags">
+                    <span className={"acx-tag" + (signed ? " ok" : "")}><span className="acx-box">{signed && <svg viewBox="0 0 12 12"><path d="M2.5 6.4l2.3 2.3 4.7-5" /></svg>}</span>{signed ? "Signed in" : "Profile only"}</span>
+                    {on && <span className="acx-tag ice">Active</span>}
+                  </div>
+                  {on ? <button className="btn secondary sm" disabled>In use</button>
+                    : <button className="btn primary sm" onClick={(e) => { e.stopPropagation(); setActiveId(a.id); toast(`Switched to ${a.displayName}`, "success"); }}>Switch</button>}
+                </div>
+              );
+            })}
+            <button className="acx-card acx-add" onClick={() => setAdding(true)}><span><Plus size={20} /></span><b>Add account</b><small>Sign in or link by username</small></button>
           </div>
 
           {sel && (
-            <div className="acct-detail" key={sel.id}>
-              <div className="acct-hero">
-                <Avatar src={sel.avatar} size={84} alt={sel.name} />
-                <div className="grow">
-                  <h2>{sel.displayName}</h2>
-                  <small>@{sel.name} · ID {sel.id}</small>
-                </div>
-                {activeAccount?.id === sel.id
-                  ? <span className="pill active lg"><CheckCircle2 size={14} /> Active account</span>
-                  : <button className="btn primary" onClick={() => { setActiveId(sel.id); toast(`Switched to ${sel.displayName}`, "success"); }}>Switch to this account</button>}
-              </div>
-
-              <div className={"session-card" + (isSignedIn(sel.id) ? " on" : "")}>
-                {isSignedIn(sel.id) ? <ShieldCheck size={18} /> : <KeyRound size={18} />}
-                <div className="grow">
-                  <b>{isSignedIn(sel.id) ? "Signed in" : "Not signed in"}</b>
-                  <small>{isSignedIn(sel.id)
-                    ? "Games launch as this account when it's active, and you can see and join its friends."
-                    : "Linked by public profile only. Sign in to launch games as this account and see its friends."}</small>
-                </div>
-                {isSignedIn(sel.id)
-                  ? <button className="btn ghost sm" onClick={() => doSignOut(sel)}><LogOut size={13} /> Sign out</button>
-                  : <button className="btn primary sm" disabled={!auth || busy} title={!auth ? "Works in the desktop app" : undefined} onClick={doSignIn}><LogIn size={13} /> {busy ? "Waiting…" : "Sign in"}</button>}
-              </div>
-
+            <section className="acx-detail" key={sel.id}>
+              <header>
+                <Avatar src={sel.avatar} size={40} alt={sel.name} />
+                <div className="grow"><b>{sel.label || sel.displayName}</b><small>@{sel.name} · ID {sel.id}</small></div>
+                <button className="btn ghost sm" onClick={() => openProfile(sel)}><ExternalLink size={13} /> Profile</button>
+              </header>
               <div className="settings-group">
+                <div className="setting">
+                  <div><b>{isSignedIn(sel.id) ? "Signed in" : "Not signed in"}</b><small>{isSignedIn(sel.id) ? "Games launch as this account when it's active, and you can see and join its friends." : "Linked by public profile only. Sign in to launch games as this account and see its friends."}</small></div>
+                  {isSignedIn(sel.id)
+                    ? <button className="btn ghost sm" onClick={() => doSignOut(sel)}><LogOut size={13} /> Sign out</button>
+                    : <button className="btn primary sm" disabled={!auth || busy} title={!auth ? "Works in the desktop app" : undefined} onClick={doSignIn}><LogIn size={13} /> {busy ? "Waiting…" : "Sign in"}</button>}
+                </div>
                 <div className="setting">
                   <div><b>Nickname</b><small>Shown in Moony instead of the display name.</small></div>
                   <input className="input" value={sel.label || ""} placeholder={sel.displayName} maxLength={24} onChange={(e) => update(sel.id, { label: e.target.value })} />
                 </div>
                 <div className="setting">
-                  <div><b>Show in quick switcher</b><small>List this account in the title bar and side panel.</small></div>
+                  <div><b>Show in account switcher</b><small>List this account when you click your name in the sidebar.</small></div>
                   <Toggle checked={!sel.hidden} onChange={(v) => update(sel.id, { hidden: !v })} />
-                </div>
-                <div className="setting">
-                  <div><b>Profile</b><small>This account's profile, stats and 3D avatar.</small></div>
-                  <button className="btn ghost sm" onClick={() => openProfile(sel)}>View profile</button>
                 </div>
                 <div className="setting">
                   <div><b>Remove account</b><small>Unlinks it from Moony and signs it out. Nothing changes on Roblox.</small></div>
                   <button className="btn danger sm" onClick={() => remove(sel)}><Trash2 size={13} /> Remove</button>
                 </div>
               </div>
-            </div>
+            </section>
           )}
-        </div>
+        </>
       )}
 
       <AddAccount open={adding} busy={busy} onClose={() => setAdding(false)} onSignIn={doSignIn} onAdd={(u) => {

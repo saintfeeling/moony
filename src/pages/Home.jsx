@@ -1,8 +1,7 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { History, Play, Rocket, Server, Sparkles, TrendingUp, Users } from "lucide-react";
 import { useApp } from "../lib/store";
-import { cleanName, compact, duration } from "../lib/format";
-import { dayKey } from "../lib/stats";
+import { cleanName, compact } from "../lib/format";
 import { Carousel } from "../components/Carousel";
 import { GameCard, GameCardSkeleton } from "../components/GameCard";
 import { NowPlaying, PlaytimeSection } from "../components/Playtime";
@@ -21,7 +20,7 @@ export default function Home() {
   return (
     <div className="page home nf-home">
       <div className="re-duo">
-        <Hero game={recent[0] || popular[0]} isRecent={!!recent[0]} />
+        <Hero />
         <DiscordFrame />
       </div>
       <NowPlaying />
@@ -75,30 +74,26 @@ function DiscordFrame() {
   );
 }
 
-// Flat dashboard header: the game you'll most likely play next and one-click actions.
-function Hero({ game, isRecent }) {
-  const { play, openGame, playtime } = useApp();
-  const mineSecs = game ? playtime.games?.[game.universeId]?.seconds || 0 : 0;
-  let week = 0;
-  for (let i = 0; i < 7; i++) week += playtime.days?.[dayKey(new Date(Date.now() - i * 86400000))] || 0;
+const WORDS = ["the best Roblox launcher", "free, forever", "open source", "ad-free", "faster to join", "made for players"];
+
+// "Moony is" with the ending swapping from bottom to top every few seconds.
+function Hero() {
+  const { settings } = useApp();
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (settings.reduceMotion) return;
+    const t = setInterval(() => setI((n) => (n + 1) % WORDS.length), 2600);
+    return () => clearInterval(t);
+  }, [settings.reduceMotion]);
   return (
-    <header className="re-hero">
+    <header className="re-hero re-head">
       <Rain kind="m" />
       <svg className="re-corner-m" viewBox="0 0 10 10" shapeRendering="crispEdges" aria-hidden><path d={M_PATH} fill="currentColor" /></svg>
-      <div className="re-hero-art">{game ? <Img src={game.icon} /> : <Skeleton w="100%" h="100%" />}</div>
-      <div className="re-hero-main">
-        <small>{isRecent ? "Continue playing" : "Most played right now"}</small>
-        <h1>{game ? cleanName(game.name) : "Loading…"}</h1>
-        <div className="re-hero-meta">
-          {game?.playing != null && <span><b>{compact(game.playing)}</b> playing</span>}
-          {isRecent && mineSecs > 0 && <span><b>{duration(mineSecs)}</b> played</span>}
-          {week > 0 && <span><b>{duration(week)}</b> this week</span>}
-        </div>
-        <div className="re-hero-cta">
-          <button className="btn primary lg" disabled={!game} onClick={() => play(game)}><Play size={15} fill="currentColor" /> Play</button>
-          <button className="btn secondary lg" disabled={!game} onClick={() => openGame({ ...game, tab: "servers" })}><Server size={15} /> Pick a server</button>
-        </div>
-      </div>
+      <h1 className="re-is" aria-label={"Moony is " + WORDS.join(", ")}>
+        <span className="re-is-lead" aria-hidden>Moony is</span>
+        <span className="re-is-slot" aria-hidden><span key={i} className="re-is-word">{WORDS[i]}</span></span>
+      </h1>
+      <p className="re-is-sub">A free launcher for Roblox on Windows. Pick your server, follow friends and boost your FPS.</p>
     </header>
   );
 }

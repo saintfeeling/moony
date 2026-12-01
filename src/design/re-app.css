@@ -168,3 +168,74 @@
 .frame.nf.fx.re .empty-state > :not(.empty-pix-corner) { position: relative; z-index: 1; }
 .frame.nf.fx.re .empty-pix { display: block; margin: 0 auto 14px; color: #8fd8ff; filter: drop-shadow(0 3px 0 #2e74b0); }
 .frame.nf.fx.re .empty-pix-corner { position: absolute; right: -34px; bottom: -42px; z-index: 0; color: #8fd8ff; opacity: .12; transform: rotate(-16deg); pointer-events: none; }
+
+/* Sidebar: no left bar and no focus ring after a click; keyboard focus keeps a subtle ring */
+.frame.nf.fx.re .sb-item.on::before { display: none !important; }
+.frame.nf.fx.re .sb-item:focus:not(:focus-visible), .frame.nf.fx.re .side-acct-btn:focus:not(:focus-visible) { outline: none !important; box-shadow: none !important; }
+.frame.nf.fx.re .sb-item:focus-visible, .frame.nf.fx.re .side-acct-btn:focus-visible { outline: 1px solid rgba(143, 216, 255, .45) !important; outline-offset: 1px; }
+.frame.nf.fx.re .sb-item { -webkit-tap-highlight-color: transparent; }
+
+/* Home headline: "Moony is" and an ending that rolls up from below */
+.re-head { display: flex !important; flex-direction: column; justify-content: center; min-height: 210px; padding: 28px 30px !important; }
+.re-is { margin: 0; display: flex; flex-direction: column; gap: 2px; font: 700 40px/1.12 "Outfit Variable", Outfit, sans-serif; letter-spacing: -.02em; color: #f2f4f7; }
+.re-is-lead { color: #9aa1ac; font-size: 22px; font-weight: 600; }
+.re-is-slot { display: block; height: 1.2em; overflow: hidden; }
+.re-is-word { display: block; color: #8fd8ff; animation: re-roll 2.6s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes re-roll { 0% { transform: translateY(100%); opacity: 0; } 14% { transform: none; opacity: 1; } 86% { transform: none; opacity: 1; } 100% { transform: translateY(-100%); opacity: 0; } }
+.re-is-sub { margin: 14px 0 0; max-width: 46ch; color: #9aa1ac; font-size: 13px; line-height: 1.5; }
+@media (prefers-reduced-motion: reduce) { .re-is-word { animation: none; } }
+
+/* Accounts: a card per account with a pixel-M band, checkbox status, and a settings panel for the selected one */
+.acx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.acx-card { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 0 16px 16px; border-radius: 8px; background: #16181d; border: 1px solid rgba(255, 255, 255, .06); cursor: pointer; overflow: hidden; color: #f2f4f7; font: inherit; transition: border-color .15s, background .15s; }
+.acx-card:hover { border-color: rgba(255, 255, 255, .14); }
+.acx-card.sel { border-color: rgba(143, 216, 255, .55); }
+.acx-band { align-self: stretch; margin: 0 -16px; height: 54px; background: #1c1f25; border-bottom: 1px solid rgba(255, 255, 255, .05); position: relative; overflow: hidden; color: #8fd8ff; }
+.acx-card.active .acx-band { background: linear-gradient(180deg, rgba(143, 216, 255, .16), rgba(143, 216, 255, .04)); }
+.acx-band svg { position: absolute; right: -10px; top: -14px; width: 76px; height: 76px; opacity: .12; transform: rotate(-16deg); }
+.acx-card > .avatar-img { position: relative; z-index: 1; overflow: hidden; margin-top: -32px; border: 3px solid #16181d; border-radius: 50%; background: #1c1f25; }
+.acx-name { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; font: 600 15px "Outfit Variable", Outfit, sans-serif; }
+.acx-name .verified { color: #8fd8ff; }
+.acx-at { color: #7c838f; font-size: 12px; }
+.acx-tags { display: flex; gap: 6px; margin: 8px 0 12px; }
+.acx-tag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 5px; font-size: 11px; font-weight: 600; color: #9aa1ac; background: #1c1f25; border: 1px solid rgba(255, 255, 255, .06); }
+.acx-tag.ice { color: #0c0d10; background: #8fd8ff; border-color: #8fd8ff; }
+.acx-box { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid rgba(255, 255, 255, .22); display: grid; place-items: center; }
+.acx-tag.ok .acx-box { background: #8fd8ff; border-color: #8fd8ff; }
+.acx-box svg { width: 9px; height: 9px; fill: none; stroke: #0c0d10; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.acx-card .btn { width: 100%; justify-content: center; }
+.acx-add { justify-content: center; min-height: 210px; border-style: dashed; background: transparent; color: #9aa1ac; }
+.acx-add span { width: 44px; height: 44px; border-radius: 8px; display: grid; place-items: center; background: #1c1f25; color: #8fd8ff; margin-bottom: 8px; }
+.acx-add b { color: #f2f4f7; font-size: 14px; }
+.acx-add small { font-size: 12px; }
+.acx-add:hover { color: #f2f4f7; border-color: rgba(143, 216, 255, .45); }
+.acx-detail { margin-top: 22px; }
+.acx-detail > header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.acx-detail > header b { display: block; font: 600 16px "Outfit Variable", Outfit, sans-serif; }
+.acx-detail > header small { color: #7c838f; font-size: 12px; }
+.acx-detail > header .grow { flex: 1; }
+
+/* Sidebar account switcher: a flat panel with the current account on top */
+.frame.nf.fx.re .side-pop { background: #16181d !important; border: 1px solid rgba(255, 255, 255, .08) !important; border-radius: 8px !important; box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .7) !important; padding: 6px !important; backdrop-filter: none !important; }
+.frame.nf.fx.re .side-pop .popover-label { padding: 6px 8px 4px; font-size: 11px; font-weight: 600; color: #6b717c; text-transform: none; letter-spacing: 0; }
+.frame.nf.fx.re .side-pop .popover-item { border-radius: 6px !important; padding: 7px 8px !important; gap: 10px; color: #f2f4f7; }
+.frame.nf.fx.re .side-pop .popover-item:hover { background: #1c1f25 !important; }
+.frame.nf.fx.re .side-pop .popover-item.muted { color: #9aa1ac; }
+.frame.nf.fx.re .side-pop .popover-item small { color: #7c838f; }
+.frame.nf.fx.re .side-pop .popover-item .accent { color: #8fd8ff; }
+.frame.nf.fx.re .side-pop .popover-sep { height: 1px; background: rgba(255, 255, 255, .06); margin: 4px 2px; }
+.re-head { align-items: flex-start !important; text-align: left; }
+.acx-card > .avatar-img img { width: 100%; height: 100%; object-fit: cover; }
+.acx-card > .avatar-img .avatar-fallback { width: 100%; height: 100%; display: grid; place-items: center; font-weight: 700; color: #8fd8ff; }
+
+/* Settings row icons: flat dark tile, ice drawing, no glow */
+.frame.nf.fx.re .set-prev { --accent: #8fd8ff; --accent-2: #5fb8ec; background: #1c1f25 !important; border: 1px solid rgba(255, 255, 255, .07) !important; border-radius: 6px !important; box-shadow: none !important; filter: none !important; }
+.frame.nf.fx.re .set-prev * { box-shadow: none !important; filter: none !important; }
+
+/* Settings menu: same flat highlight as the sidebar, no blue border or ring */
+.frame.nf.fx.re .settings-nav button { border: 0 !important; box-shadow: none !important; border-radius: 6px !important; background: transparent !important; color: #9aa1ac !important; outline: none; }
+.frame.nf.fx.re .settings-nav button:hover { background: rgba(255, 255, 255, .04) !important; color: #f2f4f7 !important; }
+.frame.nf.fx.re .settings-nav button.on { background: rgba(143, 216, 255, .08) !important; color: #f2f4f7 !important; }
+.frame.nf.fx.re .settings-nav button.on svg { color: #8fd8ff !important; }
+.frame.nf.fx.re .settings-nav button::before, .frame.nf.fx.re .settings-nav button::after { display: none !important; }
+.frame.nf.fx.re .settings-nav button:focus-visible { outline: 1px solid rgba(143, 216, 255, .45) !important; }

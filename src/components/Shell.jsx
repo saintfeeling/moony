@@ -128,6 +128,7 @@ function AccountMenu({ collapsed }) {
           </button>
         ))}
         {accounts.length === 0 && <p className="popover-empty">No accounts linked yet.</p>}
+        <div className="popover-sep" />
         {activeAccount && <button className="popover-item muted" role="menuitem" onClick={() => go(() => openProfile(activeAccount))}><UsersRound size={15} /> View my profile</button>}
         <button className="popover-item muted" role="menuitem" onClick={() => go(() => setPage("accounts"))}><UserPlus size={15} /> Manage accounts</button>
       </div>

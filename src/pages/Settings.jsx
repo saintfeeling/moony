@@ -255,24 +255,6 @@ function Appearance() {
       <Section title="Background" desc="A picture, GIF or video behind the whole app.">
         <BackgroundCard s={s} u={u} />
       </Section>
-      <Section title="Look">
-        <div className="settings-group">
-          <Row title="Accent colour" desc="Buttons, highlights and the dock." preview={<i className="sp-accent" />}>
-            <div className="acc-swatches">
-              <button className={"acc-sw" + (!s.accent || s.accent === "theme" ? " on" : "")} style={{ background: "linear-gradient(135deg, #a6c8ff, #4a78ee)" }} aria-label="Moony blue" title="Moony blue" onClick={() => u({ accent: "theme" })} />
-              {Object.entries(ACCENTS).map(([k, [c]]) => <button key={k} className={"acc-sw" + (s.accent === k ? " on" : "")} style={{ background: c }} aria-label={k} title={k[0].toUpperCase() + k.slice(1)} onClick={() => u({ accent: k })} />)}
-            </div>
-          </Row>
-          <Row title="Background" desc="Shown when you haven't set your own picture above." preview={<i className={"sp-bg bg-" + (s.bgMode || "plain")} />}>
-            <div className="segmented">{[["plain", "Plain"], ["grid", "Grid"], ["stars", "Stars"], ["art", "Game art"]].map(([v, l]) => <button key={v} className={(s.bgMode || "plain") === v ? "on" : ""} onClick={() => u({ bgMode: v })}>{l}</button>)}</div>
-          </Row>
-          <Row title="Font" desc="The typeface across Moony." preview={<i className={"sp-font f-" + (s.font || "default")}>Aa</i>}>
-            <div className="segmented">{[["default", "Default"], ["rounded", "Rounded"], ["geometric", "Geometric"]].map(([v, l]) => <button key={v} className={(s.font || "default") === v ? "on" : ""} onClick={() => u({ font: v })}>{l}</button>)}</div>
-          </Row>
-          <Row title="Glass panels" desc="See-through panels over your background. Best with a picture or Game art." preview={<i className={"sp-glass" + (s.glass ? " on" : "")} />}><Toggle checked={!!s.glass} onChange={(v) => u({ glass: v })} /></Row>
-          <Row title="Compact mode" desc="Tighter spacing so more fits on screen." preview={<i className={"sp-compact" + (s.compact ? " on" : "")}><b /><b /><b /></i>}><Toggle checked={!!s.compact} onChange={(v) => u({ compact: v })} /></Row>
-        </div>
-      </Section>
       <Section title="Interface">
         <div className="settings-group">
           <Row title="Interface scale" desc="Makes everything larger or smaller." preview={<i className="sp-scale" style={{ "--s": (s.scale || 100) / 100 }}><b /><b /></i>}>
@@ -281,10 +263,6 @@ function Appearance() {
               <Slider value={s.scale} min={75} max={150} step={5} onChange={(v) => u({ scale: v })} format={(v) => v + "%"} />
             </div>
           </Row>
-          <Row title="Corner style" desc="How round buttons, cards and panels are." preview={<i className={"sp-corner " + (s.corners || "medium")} />}>
-            <div className="segmented">{[["sharp", "Sharp"], ["medium", "Medium"], ["round", "Round"]].map(([v, l]) => <button key={v} className={(s.corners || "medium") === v ? "on" : ""} onClick={() => u({ corners: v })}>{l}</button>)}</div>
-          </Row>
-          <Row title="Seasonal effects" desc="Snow on Home in December." preview={<i className="sp-snow"><b /><b /><b /></i>}><Toggle checked={s.seasonal !== false} onChange={(v) => u({ seasonal: v })} /></Row>
           <Row title="Reduce motion" desc="Turns off most animations. Also saves CPU." preview={<i className={"sp-motion" + (s.reduceMotion ? " still" : "")}><b /></i>}><Toggle checked={s.reduceMotion} onChange={(v) => u({ reduceMotion: v })} /></Row>
         </div>
       </Section>
