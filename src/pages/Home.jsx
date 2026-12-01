@@ -77,7 +77,7 @@ function DiscordFrame() {
 
 // Flat dashboard header: the game you'll most likely play next and one-click actions.
 function Hero({ game, isRecent }) {
-  const { play, openGame, settings, playtime, setPage } = useApp();
+  const { play, openGame, playtime } = useApp();
   const mineSecs = game ? playtime.games?.[game.universeId]?.seconds || 0 : 0;
   let week = 0;
   for (let i = 0; i < 7; i++) week += playtime.days?.[dayKey(new Date(Date.now() - i * 86400000))] || 0;
@@ -99,9 +99,6 @@ function Hero({ game, isRecent }) {
           <button className="btn secondary lg" disabled={!game} onClick={() => openGame({ ...game, tab: "servers" })}><Server size={15} /> Pick a server</button>
         </div>
       </div>
-      <button className={"re-boost" + (settings.boost ? " on" : "")} onClick={() => setPage("performance")}>
-        <Rocket size={16} /><span><b>Boost</b><small>{settings.boost ? "Active" : "Off"}</small></span>
-      </button>
     </header>
   );
 }

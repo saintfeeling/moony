@@ -62,7 +62,7 @@
 .frame.nf.fx.re :is(input[type="text"], input[type="search"], input:not([type]), textarea, .select-btn, .select) { border-radius: 6px !important; }
 
 /* Home: flat dashboard header */
-.re-hero { display: grid; grid-template-columns: 148px 1fr auto; gap: 22px; align-items: center; padding: 18px; margin-bottom: 26px; border-radius: 8px; background: #16181d; border: 1px solid rgba(255, 255, 255, .06); }
+.re-hero { display: grid; grid-template-columns: 148px 1fr; gap: 22px; align-items: center; padding: 18px; margin-bottom: 26px; border-radius: 8px; background: #16181d; border: 1px solid rgba(255, 255, 255, .06); }
 .re-hero-art { width: 148px; height: 148px; border-radius: 6px; overflow: hidden; background: #1c1f25; }
 .re-hero-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .re-hero-main small { font-size: 12px; font-weight: 600; color: var(--re-ac, #8fd8ff); }
@@ -119,3 +119,8 @@
 .frame.nf.fx.re .gcard-play:hover { background: #b4e6ff !important; }
 .frame.nf.fx.re .gcard-srv:hover { background: #23262d !important; }
 .frame.nf.fx.re .gcard-fav, .frame.nf.fx.re .gcard-live, .frame.nf.fx.re .gcard-hot { z-index: 3; }
+
+/* Website wordmark: the pixel M is the first letter, "oony" in Rubik with the ice gradient */
+.frame.nf.fx.re .sb-brand { gap: 2px !important; align-items: flex-end; }
+.frame.nf.fx.re .sb-brand svg { width: 27px; height: 28px; filter: drop-shadow(0 2px 0 #2e74b0); }
+.frame.nf.fx.re .sb-brand .sb-oony { font: 900 27px/0.9 Rubik, sans-serif !important; letter-spacing: -.035em; background: linear-gradient(180deg, #6cc4f5 18%, #a8e4ff 55%, #f2fbff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 #2e74b0); padding-bottom: 1px; }

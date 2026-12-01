@@ -187,7 +187,7 @@ export function Sidebar() {
     <aside className="sidebar sb" aria-label="Main">
       <button className="sb-brand" onClick={() => go("home")} aria-label="Moony home">
         <svg viewBox="0 0 10 10" shapeRendering="crispEdges" width="26" height="27" aria-hidden="true"><defs><linearGradient id="sbm" x1="0" y1="0" x2="0" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0.18" stopColor="#6cc4f5" /><stop offset="0.55" stopColor="#a8e4ff" /><stop offset="1" stopColor="#f2fbff" /></linearGradient></defs><path fill="url(#sbm)" d="M0 1 H1 V0 H3 V1 H4 V2 H6 V1 H7 V0 H9 V1 H10 V10 H7 V5 H6 V6 H4 V5 H3 V10 H0 Z" /></svg>
-        <span>Moony</span>
+        <span className="sb-oony" aria-hidden>oony</span>
       </button>
       <label className="sb-search">
         <Search size={14} />
