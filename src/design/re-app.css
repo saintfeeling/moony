@@ -314,3 +314,39 @@
 .twx-editor:focus-within { border-color: rgba(143, 216, 255, .55); }
 .twx-lines { margin: 0; padding: 12px 10px 12px 14px; color: #3f444d; text-align: right; user-select: none; overflow: hidden; font: inherit; min-width: 26px; }
 .twx-editor textarea { flex: 1; resize: none; border: 0; outline: 0; padding: 12px 14px 12px 4px; background: transparent; color: #cfe6f6; font: inherit; tab-size: 2; white-space: pre; }
+
+/* Versions */
+.vx2-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+.vx2-mode { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 8px; background: #16181d; border: 1px solid rgba(255, 255, 255, .06); color: #f2f4f7; text-align: left; font: inherit; cursor: pointer; }
+.vx2-mode.on { border-color: rgba(143, 216, 255, .55); }
+.vx2-mode b { display: block; font: 600 15px "Outfit Variable", Outfit, sans-serif; }
+.vx2-mode small { font-size: 12px; color: #7c838f; word-break: break-all; }
+.vx2-box { width: 20px; height: 20px; flex: none; border-radius: 5px; border: 1.5px solid rgba(255, 255, 255, .2); display: grid; place-items: center; color: #0c0d10; }
+.vx2-mode.on .vx2-box { background: #8fd8ff; border-color: #8fd8ff; }
+.vx2-sec { margin-bottom: 18px; padding: 16px; border-radius: 8px; background: #16181d; border: 1px solid rgba(255, 255, 255, .06); }
+.vx2-sec > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.vx2-sec h3 { display: flex; align-items: center; gap: 8px; margin: 0; font: 600 15px "Outfit Variable", Outfit, sans-serif !important; }
+.vx2-sec h3 svg { color: #8fd8ff; }
+.vx2-hash { display: flex; gap: 8px; flex-wrap: wrap; } .vx2-hash .input { flex: 1; min-width: 240px; }
+.vx2-prog { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; margin-top: 10px; font-size: 12px; color: #9aa1ac; }
+.vx2-bar { height: 4px; border-radius: 4px; background: #23262d; overflow: hidden; } .vx2-bar i { display: block; height: 100%; background: #8fd8ff; transition: width .3s; }
+.vx2-sites { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.vx2-site { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border-radius: 8px; background: #1c1f25; border: 1px solid rgba(255, 255, 255, .06); color: #f2f4f7; text-decoration: none; }
+.vx2-site:hover { border-color: rgba(143, 216, 255, .45); }
+.vx2-site b { display: block; font-size: 13px; } .vx2-site small { font-size: 12px; color: #7c838f; } .vx2-site svg { color: #8fd8ff; flex: none; }
+.vx2-foot { margin: 10px 0 0; font-size: 12px; color: #6b717c; }
+.vx2-search { display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 32px; border-radius: 6px; background: #0c0d10; border: 1px solid rgba(255, 255, 255, .08); color: #6b717c; }
+.vx2-search input { border: 0; outline: 0; background: none; color: #f2f4f7; font: 13px Inter, sans-serif; width: 220px; }
+.vx2-search:focus-within { border-color: rgba(143, 216, 255, .55); }
+.vx2-list { display: flex; flex-direction: column; max-height: 380px; overflow: auto; }
+.vx2-row { display: grid; grid-template-columns: 180px minmax(0, 1fr) 150px auto; gap: 12px; align-items: center; padding: 9px 4px; border-bottom: 1px solid rgba(255, 255, 255, .05); }
+.vx2-row:last-child { border-bottom: 0; }
+.vx2-row.on { background: rgba(143, 216, 255, .05); }
+.vx2-ver { display: flex; align-items: center; gap: 6px; } .vx2-ver b { font-size: 13px; font-weight: 600; }
+.vx2-ver em { font-style: normal; font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px; background: #8fd8ff; color: #0c0d10; }
+.vx2-ver em.pin { background: #23262d; color: #8fd8ff; }
+.vx2-row code { font-size: 12px; color: #9aa1ac; overflow: hidden; text-overflow: ellipsis; }
+.vx2-row small { font-size: 12px; color: #6b717c; }
+.vx2-have { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #8fd8ff; }
+.vx2-acts { display: flex; gap: 4px; justify-content: flex-end; }
+@media (max-width: 1000px) { .vx2-modes, .vx2-sites { grid-template-columns: 1fr; } .vx2-row { grid-template-columns: 1fr auto; } .vx2-row code, .vx2-row small { display: none; } }

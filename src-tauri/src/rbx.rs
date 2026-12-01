@@ -99,6 +99,58 @@ fn extract(buf: &[u8], dest: &Path, sub: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// Recent Windows player builds from Roblox's public deploy history (newest first).
+pub async fn history(limit: usize) -> Result<Vec<Value>, String> {
+    let text = reqwest::get(format!("{CDN}/DeployHistory.txt")).await.map_err(|e| e.to_string())?.text().await.map_err(|e| e.to_string())?;
+    let mut out = Vec::new();
+    for line in text.lines().rev() {
+        // "New WindowsPlayer version-0123456789abcdef at 11/26/2026 5:01:02 PM, file version: 0, 701, 0, 7010812...."
+        let Some(rest) = line.trim().strip_prefix("New WindowsPlayer ") else { continue };
+        let guid = rest.split_whitespace().next().unwrap_or_default().to_lowercase();
+        if !valid_guid(&guid) { continue; }
+        let at = rest.split(" at ").nth(1).and_then(|s| s.split(',').next()).unwrap_or_default().trim().to_string();
+        let ver = rest.split("file version: ").nth(1).map(|v| v.split(',').map(|x| x.trim().trim_end_matches('.')).collect::<Vec<_>>().join(".")).unwrap_or_default();
+        if out.iter().any(|v: &Value| v["guid"] == json!(guid)) { continue; }
+        out.push(json!({ "guid": guid, "at": at, "version": ver }));
+        if out.len() >= limit { break; }
+    }
+    Ok(out)
+}
+
+/// Install a Roblox build from a zip downloaded elsewhere (for example from Roblox Deployment Downloader).
+/// The zip's file name must contain the version hash; the files may sit at the top or inside one folder.
+pub fn import_zip(path: &Path) -> Result<String, String> {
+    let name = path.file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
+    let guid = name.find("version-").map(|i| name[i..].chars().take(24).collect::<String>()).filter(|g| valid_guid(g))
+        .ok_or("The file name needs the version hash in it, like WindowsPlayer-version-1a2b3c4d5e6f7a8b.zip")?;
+    let buf = std::fs::read(path).map_err(|e| format!("Couldn't read the zip: {e}"))?;
+    let mut z = zip::ZipArchive::new(std::io::Cursor::new(&buf)).map_err(|_| "That isn't a zip file".to_string())?;
+    let names: Vec<String> = (0..z.len()).filter_map(|i| z.by_index(i).ok().map(|f| f.name().replace('\\', "/"))).collect();
+    let exe = names.iter().find(|n| n.eq_ignore_ascii_case("RobloxPlayerBeta.exe") || n.to_lowercase().ends_with("/robloxplayerbeta.exe"))
+        .ok_or("This zip doesn't contain RobloxPlayerBeta.exe, so it isn't a Roblox player build")?;
+    let prefix = exe[..exe.len() - "RobloxPlayerBeta.exe".len()].to_string();
+    let dest = root().join(&guid);
+    let _ = std::fs::remove_dir_all(&dest);
+    std::fs::create_dir_all(&dest).map_err(|e| e.to_string())?;
+    for i in 0..z.len() {
+        let mut f = z.by_index(i).map_err(|e| e.to_string())?;
+        let n = f.name().replace('\\', "/");
+        if n.ends_with('/') || n.contains("..") || !n.starts_with(&prefix) { continue; }
+        let rel = &n[prefix.len()..];
+        if rel.is_empty() { continue; }
+        let target = dest.join(rel);
+        if let Some(p) = target.parent() { std::fs::create_dir_all(p).map_err(|e| e.to_string())?; }
+        let mut data = Vec::with_capacity(f.size() as usize);
+        f.read_to_end(&mut data).map_err(|e| e.to_string())?;
+        std::fs::write(&target, data).map_err(|e| e.to_string())?;
+    }
+    if !dest.join("RobloxPlayerBeta.exe").exists() { let _ = std::fs::remove_dir_all(&dest); return Err("The zip didn't unpack into a working Roblox folder".into()); }
+    std::fs::write(dest.join("AppSettings.xml"), APP_SETTINGS).map_err(|e| e.to_string())?;
+    let _ = std::fs::write(dest.join(".moony-keep"), "1");
+    std::fs::write(dest.join(".moony-complete"), &guid).map_err(|e| e.to_string())?;
+    Ok(guid)
+}
+
 pub async fn install<F: Fn(&str, u64, u64) + Send + Sync + 'static>(guid: &str, label: &str, keep: bool, progress: F) -> Result<PathBuf, String> {
     if !valid_guid(guid) { return Err("That isn't a Roblox version hash (version-xxxxxxxxxxxxxxxx)".into()); }
     if let Some(d) = installed(guid) { return Ok(d); }

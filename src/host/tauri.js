@@ -302,6 +302,12 @@ if (window.__TAURI_INTERNALS__ && !window.orbit) {
       channel: (c) => rust("versions:channel", c),
       remove: (g) => rust("versions:remove", g),
       open: (g) => rust("versions:open", g),
+      history: () => rust("versions:history"),
+      import: async () => {
+        const { open } = await import("@tauri-apps/plugin-dialog");
+        const file = await open({ multiple: false, filters: [{ name: "Roblox build (.zip)", extensions: ["zip"] }] });
+        return file ? rust("versions:import", file) : { cancelled: true };
+      },
       onProgress: on("versions:progress"),
     },
     fflags: {

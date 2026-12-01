@@ -148,6 +148,12 @@ async fn ipc(app: tauri::AppHandle, channel: String, args: Vec<Value>) -> Result
             store::set(&app, "versions", p.clone())?;
             Ok(json!({ "ok": true, "prefs": p }))
         }
+        "versions:history" => Ok(match rbx::history(60).await { Ok(v) => json!({ "ok": true, "list": v }), Err(e) => json!({ "ok": false, "error": e }) }),
+        "versions:import" => {
+            let p = std::path::PathBuf::from(a(0).as_str().unwrap_or_default());
+            let r = tokio::task::spawn_blocking(move || rbx::import_zip(&p)).await.map_err(|e| e.to_string())?;
+            Ok(match r { Ok(g) => json!({ "ok": true, "guid": g, "list": rbx::list() }), Err(e) => json!({ "ok": false, "error": e }) })
+        }
         "versions:open" => {
             let g = a(0).as_str().unwrap_or_default().to_string();
             if !rbx::valid_guid(&g) { return Ok(json!(false)); }
