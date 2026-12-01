@@ -114,3 +114,8 @@ dl.facts a, .two-col a { color: var(--ice); }
 .ph-scene .deco-m { z-index: 1; opacity: .26 !important; }
 .ph-scene .branch { z-index: 2; width: min(24vw, 300px); }
 @media (max-width: 560px) { .ph-scene .branch { width: 30vw; top: -14px; } }
+
+/* Long words in release notes (file names, links) wrap instead of widening the page */
+.release { grid-template-columns: minmax(0, 180px) minmax(0, 1fr); }
+.release .body { overflow-wrap: anywhere; min-width: 0; }
+@media (max-width: 900px) { .release { grid-template-columns: minmax(0, 1fr); } }
