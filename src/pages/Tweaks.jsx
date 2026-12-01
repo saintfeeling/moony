@@ -105,15 +105,30 @@ function OnlineCursors({ kind, current, onPick }) {
   );
 }
 
+// Roblox cursor images are 64px; draw them at normal mouse size so the preview matches what you see in game.
+const SMALL = 32;
+function useSmall(src) {
+  const [out, setOut] = useState(null);
+  useEffect(() => {
+    if (!src) return setOut(null);
+    const img = new Image();
+    img.onload = () => { const c = document.createElement("canvas"); c.width = c.height = SMALL; const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(img, 0, 0, SMALL, SMALL); setOut(c.toDataURL()); };
+    img.onerror = () => setOut(src);
+    img.src = src;
+  }, [src]);
+  return out;
+}
+
 function ModPreview({ kind, group, rev }) {
   const [p, setP] = useState(null);
   const [compare, setCompare] = useState(false);
   useEffect(() => { modsApi.preview(kind).then(setP).catch(() => setP({})); }, [kind, rev]);
+  const raw = p && (compare || !p.current ? p.original : p.current);
+  const shown = useSmall(group === "Cursors" ? raw : null);
   if (!p) return <div className="twx-stage" />;
-  const shown = compare || !p.current ? p.original : p.current;
   if (group === "Cursors") {
     return (
-      <div className="twx-stage cursor" style={{ cursor: shown ? `url(${shown}) 32 32, auto` : "auto" }}>
+      <div className="twx-stage cursor" style={{ cursor: shown ? `url(${shown}) ${SMALL / 2} ${SMALL / 2}, auto` : "auto" }}>
         {shown && <img src={shown} alt="" className="twx-cur-big" />}
         <span className="twx-hint">Move your mouse here to try {compare ? "the original" : "it"}</span>
         {p.current && <button className="btn sm secondary twx-compare" onMouseDown={() => setCompare(true)} onMouseUp={() => setCompare(false)} onMouseLeave={() => setCompare(false)}>Hold to compare</button>}

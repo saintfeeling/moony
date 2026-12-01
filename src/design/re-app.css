@@ -296,7 +296,7 @@
 .twx-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .twx-stage { position: relative; height: 230px; border-radius: 8px; background: #0c0d10; border: 1px solid rgba(255, 255, 255, .05); overflow: hidden; display: grid; place-items: center; }
 .twx-stage.cursor { background: radial-gradient(ellipse at 50% 40%, #1d2330, #0c0d10 70%); }
-.twx-cur-big { width: 64px; height: 64px; image-rendering: pixelated; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .6)); }
+.twx-cur-big { width: 32px; height: 32px; image-rendering: pixelated; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .6)); }
 .twx-hint { position: absolute; left: 12px; bottom: 10px; font-size: 12px; color: #6b717c; }
 .twx-compare { position: absolute; right: 10px; bottom: 8px; }
 .twx-stage.font { gap: 10px; align-content: center; color: #f2f4f7; }
@@ -305,7 +305,7 @@
 .twx-font-chat { font-size: 14px; color: #b4bac4; text-align: center; }
 .twx-cursors { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 6px; margin-top: 12px; }
 .twx-cur { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px 8px; border-radius: 8px; background: #1c1f25; border: 1px solid transparent; color: #b4bac4; cursor: pointer; }
-.twx-cur span { width: 40px; height: 40px; display: grid; place-items: center; } .twx-cur img { max-width: 36px; max-height: 36px; image-rendering: pixelated; }
+.twx-cur span { width: 34px; height: 34px; display: grid; place-items: center; } .twx-cur img { width: 32px; height: 32px; object-fit: contain; }
 .twx-cur small { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .twx-cur:hover { border-color: rgba(255, 255, 255, .12); } .twx-cur.on { border-color: #8fd8ff; color: #f2f4f7; }
 .twx-foot { margin: 10px 0 0; font-size: 12px; color: #6b717c; } .twx-foot.bad { color: #ff8a96; }
