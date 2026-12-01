@@ -46,7 +46,7 @@ export default function Home() {
 const M_PATH = "M0 1 H1 V0 H3 V1 H4 V2 H6 V1 H7 V0 H9 V1 H10 V10 H7 V5 H6 V6 H4 V5 H3 V10 H0 Z";
 
 // Icons falling slowly behind a frame, mixed small and big. Positions are fixed per index so they don't jump on re-render.
-function Rain({ kind, n = 14 }) {
+function Rain({ kind, n = 10 }) {
   const { settings } = useApp();
   if (settings.reduceMotion) return null;
   return (
@@ -65,7 +65,7 @@ function Rain({ kind, n = 14 }) {
 function DiscordFrame() {
   return (
     <a className="re-discord" href={DISCORD_URL} target="_blank" rel="noreferrer">
-      <Rain kind="discord" n={12} />
+      <Rain kind="discord" n={7} />
       <span className="re-discord-ic"><DiscordIcon size={30} /></span>
       <b>Join the Moony Discord</b>
       <small>Updates first, help from the team and other players.</small>

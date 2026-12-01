@@ -1,5 +1,13 @@
 export const CHANGELOG = [
   {
+    version: "4.3.2",
+    title: "Smoother Home",
+    items: [
+      "The falling Ms on Home are much smoother and stop while Moony is in the background.",
+      "The Visuals page is gone.",
+    ],
+  },
+  {
     version: "4.3.1",
     title: "A whole new look",
     items: [
