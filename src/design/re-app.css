@@ -247,3 +247,7 @@
 @keyframes re-fall3d { from { transform: translate3d(0, 0, 0) rotate(var(--r)); } to { transform: translate3d(0, 340px, 0) rotate(calc(var(--r) + 40deg)); } }
 .frame.idle .re-drop { animation-play-state: paused; }
 .re-corner-m { will-change: auto; }
+
+/* Performance: the flat look has no use for background blur, which made every scroll repaint the window;
+   sections below the fold skip rendering until they come near the screen. */
+.frame.nf.fx.re *, .frame.nf.fx.re *::before, .frame.nf.fx.re *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }

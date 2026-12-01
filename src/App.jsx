@@ -109,7 +109,7 @@ function Frame() {
       if (raf) return;
       raf = requestAnimationFrame(() => {
         raf = 0;
-        const el = document.querySelector(".frame");
+        const el = document.querySelector(".custom-bg"); // only the background parallax reads these; setting them on .frame restyled the whole app
         if (!el) return;
         el.style.setProperty("--mx", ((e.clientX / window.innerWidth) * 2 - 1).toFixed(3));
         el.style.setProperty("--my", ((e.clientY / window.innerHeight) * 2 - 1).toFixed(3));
