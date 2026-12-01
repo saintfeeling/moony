@@ -79,7 +79,8 @@ body:not(.loading) .loader-m { animation: ldpop .5s cubic-bezier(.3, 1.6, .5, 1)
 .app-bar .ice { color: var(--ice); }
 .app-bar em { font-style: normal; padding: 2px 8px; border-radius: 6px; font-size: 12px; color: var(--ice); background: rgba(168, 228, 255, .14); border: 1px solid rgba(168, 228, 255, .4); }
 .grow { flex: 1; }
-.app-tabs { display: flex; gap: 6px; padding: 10px 12px; font-weight: 600; font-size: 13px; color: #b3bcc4; overflow-x: auto; }
+.app-tabs { display: flex; gap: 6px; padding: 10px 12px; font-weight: 600; font-size: 13px; color: #b3bcc4; overflow-x: auto; scrollbar-width: none; }
+.app-tabs::-webkit-scrollbar { display: none; }
 .app-tabs span { padding: 6px 12px; border-radius: 8px; white-space: nowrap; }
 .app-tabs .on { color: #fff; background: rgba(255, 255, 255, .08); }
 .app-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 0 12px 70px; }
