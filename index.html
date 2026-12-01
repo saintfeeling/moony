@@ -111,12 +111,31 @@
   </defs>
 </svg>
 
-<!-- Loading screen: the M fills with ice -->
+<!-- Loading screen: the M fills with liquid ice, then pops and wipes away -->
 <div class="loader" aria-hidden="true">
-  <div class="loader-m">
-    <svg viewBox="0 0 10 10" shape-rendering="crispEdges" class="loader-empty"><path d="M0 1 H1 V0 H3 V1 H4 V2 H6 V1 H7 V0 H9 V1 H10 V10 H7 V5 H6 V6 H4 V5 H3 V10 H0 Z"></path></svg>
-    <svg viewBox="0 0 10 10" shape-rendering="crispEdges" class="loader-fill"><use href="#m"></use></svg>
+  <div class="loader-glow"></div>
+  <div class="loader-flakes"><i style="left:3%;animation-delay:-0s;animation-duration:4s;--s:0.5"></i><i style="left:10.3%;animation-delay:-0.73s;animation-duration:5s;--s:0.85"></i><i style="left:17.6%;animation-delay:-1.46s;animation-duration:6s;--s:1.2"></i><i style="left:24.9%;animation-delay:-2.19s;animation-duration:7s;--s:0.5"></i><i style="left:32.2%;animation-delay:-2.92s;animation-duration:4s;--s:0.85"></i><i style="left:39.5%;animation-delay:-3.65s;animation-duration:5s;--s:1.2"></i><i style="left:46.8%;animation-delay:-4.38s;animation-duration:6s;--s:0.5"></i><i style="left:54.1%;animation-delay:-0.10999999999999943s;animation-duration:7s;--s:0.85"></i><i style="left:61.4%;animation-delay:-0.8399999999999999s;animation-duration:4s;--s:1.2"></i><i style="left:68.7%;animation-delay:-1.5700000000000003s;animation-duration:5s;--s:0.5"></i><i style="left:76%;animation-delay:-2.3s;animation-duration:6s;--s:0.85"></i><i style="left:83.3%;animation-delay:-3.0299999999999994s;animation-duration:7s;--s:1.2"></i><i style="left:90.6%;animation-delay:-3.76s;animation-duration:4s;--s:0.5"></i><i style="left:97.89999999999999%;animation-delay:-4.49s;animation-duration:5s;--s:0.85"></i></div>
+  <div class="loader-stage">
+    <svg class="loader-ring" viewBox="0 0 100 100"><g fill="#a8e4ff"><circle cx="96.0" cy="50.0" r="2.2" opacity="0.9"></circle><circle cx="82.5" cy="82.5" r="1.4" opacity="0.5"></circle><circle cx="50.0" cy="96.0" r="2.2" opacity="0.9"></circle><circle cx="17.5" cy="82.5" r="1.4" opacity="0.5"></circle><circle cx="4.0" cy="50.0" r="2.2" opacity="0.9"></circle><circle cx="17.5" cy="17.5" r="1.4" opacity="0.5"></circle><circle cx="50.0" cy="4.0" r="2.2" opacity="0.9"></circle><circle cx="82.5" cy="17.5" r="1.4" opacity="0.5"></circle></g></svg>
+    <svg class="loader-m" viewBox="-0.3 -0.3 10.6 10.6">
+      <defs>
+        <clipPath id="ldclip"><path d="M0 1 H1 V0 H3 V1 H4 V2 H6 V1 H7 V0 H9 V1 H10 V10 H7 V5 H6 V6 H4 V5 H3 V10 H0 Z" shape-rendering="crispEdges"></path></clipPath>
+        <linearGradient id="ldliq" x1="0" y1="0" x2="0" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f2fbff"></stop><stop offset="0.45" stop-color="#a8e4ff"></stop><stop offset="1" stop-color="#4f9fdc"></stop></linearGradient>
+      </defs>
+      <path d="M0 1 H1 V0 H3 V1 H4 V2 H6 V1 H7 V0 H9 V1 H10 V10 H7 V5 H6 V6 H4 V5 H3 V10 H0 Z" fill="rgba(255,255,255,0.07)" stroke="rgba(168,228,255,0.45)" stroke-width="0.16" shape-rendering="crispEdges"></path>
+      <g clip-path="url(#ldclip)">
+        <g class="ld-liquid">
+          <path class="ld-wave back" d="M0 0.4 Q2.5 -0.15000000000000002 5 0.4 T10 0.4 T15 0.4 T20 0.4 V12 H0 Z" fill="#6cc4f5" opacity="0.55"></path>
+          <path class="ld-wave front" d="M0 0.7 Q2.5 0.1499999999999999 5 0.7 T10 0.7 T15 0.7 T20 0.7 V12 H0 Z" fill="url(#ldliq)"></path>
+          <g class="ld-bubbles" fill="#ffffff">
+            <circle cx="1.8" cy="9.4" r="0.28"></circle><circle cx="8.1" cy="9.6" r="0.22"></circle><circle cx="5" cy="9.8" r="0.18"></circle><circle cx="2.4" cy="9.9" r="0.16"></circle><circle cx="7.6" cy="9.9" r="0.26"></circle>
+          </g>
+        </g>
+        <path class="ld-shine" d="M-2 0 L0 0 L-6 12 L-8 12 Z" fill="#ffffff" opacity="0.35"></path>
+      </g>
+    </svg>
   </div>
+  <span class="loader-text">Warming up<b>.</b><b>.</b><b>.</b></span>
 </div>
 
 <a class="skip" href="#main">Skip to content</a>

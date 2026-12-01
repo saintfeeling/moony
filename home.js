@@ -3,7 +3,7 @@
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Loader: hide once the page and fonts are ready (and the M has had time to fill).
-  const ready = Promise.all([new Promise((r) => (document.readyState === "complete" ? r() : addEventListener("load", r, { once: true }))), document.fonts?.ready, new Promise((r) => setTimeout(r, still ? 0 : 1300))]);
+  const ready = Promise.all([new Promise((r) => (document.readyState === "complete" ? r() : addEventListener("load", r, { once: true }))), document.fonts?.ready, new Promise((r) => setTimeout(r, still ? 0 : 1650))]);
   Promise.race([ready, new Promise((r) => setTimeout(r, 4000))]).then(() => {
     document.body.classList.remove("loading");
     document.querySelectorAll(".hero .reveal").forEach((el) => el.classList.add("in"));
