@@ -110,3 +110,7 @@ dl.facts a, .two-col a { color: var(--ice); }
   .prose { padding: 24px 20px; }
   .dl-card { padding: 24px; }
 }
+
+.ph-scene .deco-m { z-index: 1; opacity: .26 !important; }
+.ph-scene .branch { z-index: 2; width: min(24vw, 300px); }
+@media (max-width: 560px) { .ph-scene .branch { width: 30vw; top: -14px; } }

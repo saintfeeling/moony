@@ -80,7 +80,8 @@ body:not(.loading) .loader { opacity: 0; visibility: hidden; }
 .hero-copy .reveal:nth-child(4) { transition-delay: .24s; }
 
 /* ---------- Facts strip ---------- */
-.facts { position: relative; padding: 46px 0 36px; background: var(--navy); }
+.facts { position: relative; padding: 50px 0 40px; background: var(--navy); overflow: hidden; }
+.facts-in, .marquee { position: relative; z-index: 1; }
 .facts-in { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; width: min(1080px, calc(100% - 32px)); margin: 0 auto; }
 .fact { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 18px 10px; border-radius: 18px; background: var(--navy-2); border: 1px solid rgba(255, 255, 255, .06); }
 .fact b { font-family: Rubik, sans-serif; font-weight: 900; font-size: 34px; letter-spacing: -.02em; color: var(--ice); }
@@ -100,8 +101,7 @@ body:not(.loading) .loader { opacity: 0; visibility: hidden; }
 .sec-head p { max-width: 560px; margin: 0; font-size: 17px; color: var(--text-2); }
 
 /* ---------- Features ---------- */
-.feats { position: relative; padding: 110px 0 100px; background: linear-gradient(180deg, var(--navy-3), var(--navy-2)); }
-.edge.top { position: absolute; left: 0; right: 0; top: -1px; height: 40px; background: var(--navy); -webkit-mask: radial-gradient(28px 22px at 28px 0, #000 98%, transparent) 0 0 / 56px 40px repeat-x; mask: radial-gradient(28px 22px at 28px 0, #000 98%, transparent) 0 0 / 56px 40px repeat-x; }
+.feats { position: relative; overflow: hidden; padding: 130px 0 140px; background: linear-gradient(180deg, var(--navy-3), var(--navy-2)); }
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
 .card { display: flex; flex-direction: column; gap: 10px; padding: 18px 18px 24px; border-radius: 24px; background: var(--card); border: 1px solid rgba(255, 255, 255, .07); box-shadow: 0 20px 40px -24px rgba(5, 15, 35, .7); transition: transform .3s var(--spring), border-color .3s; }
 .card:hover { transform: translateY(-4px); border-color: rgba(168, 228, 255, .35); }
@@ -170,7 +170,8 @@ body:not(.loading) .loader { opacity: 0; visibility: hidden; }
 @keyframes bob { 50% { transform: translateY(-6px); } }
 
 /* ---------- Skies ---------- */
-.skies { padding: 100px 0; background: var(--navy-2); overflow: hidden; }
+.skies { position: relative; padding: 120px 0 100px; background: var(--navy-2); overflow: hidden; }
+.skies > *:not(.drift-layer):not(.deco-m):not(.drift-edge) { position: relative; z-index: 1; }
 .sky-reel { display: flex; gap: 16px; width: max-content; animation: marquee 50s linear infinite; padding: 10px 0; }
 .sky-reel:hover { animation-play-state: paused; }
 .sky { position: relative; width: 300px; height: 190px; flex: none; border-radius: 20px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .1); box-shadow: 0 18px 40px -20px rgba(0, 0, 0, .7); transition: transform .35s var(--spring); }
@@ -179,7 +180,8 @@ body:not(.loading) .loader { opacity: 0; visibility: hidden; }
 .sky figcaption { position: absolute; left: 12px; bottom: 12px; padding: 5px 11px; border-radius: 999px; font-size: 13px; font-weight: 700; background: rgba(10, 25, 45, .6); backdrop-filter: blur(6px); }
 
 /* ---------- Open source ---------- */
-.safe { padding: 100px 0; background: var(--navy); }
+.safe { position: relative; padding: 120px 0 100px; background: var(--navy); overflow: hidden; }
+.safe-in { position: relative; z-index: 1; }
 .safe-in { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center; width: min(1080px, calc(100% - 32px)); margin: 0 auto; }
 .safe-in > div > * + * { margin-top: 14px; }
 .safe p { color: var(--text-2); font-size: 17px; max-width: 520px; }
@@ -225,3 +227,9 @@ body:not(.loading) .loader { opacity: 0; visibility: hidden; }
   .snow { display: none; }
   .gauge { stroke-dashoffset: 18; } .needle { transform: rotate(62deg); }
 }
+
+.feats .sec-head, .feats .cards { position: relative; z-index: 1; }
+.feats .cards { overflow: visible; }
+.last-in { z-index: 2; }
+.hero .deco-m { z-index: 3; opacity: .3 !important; }
+.hero .branch { z-index: 7; }

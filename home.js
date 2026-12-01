@@ -56,6 +56,8 @@
     };
     addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
     addEventListener("resize", update);
+    // The nav shrinks with an animation when you scroll, which moves the links: measure again once it settles.
+    document.querySelector(".nav")?.addEventListener("transitionend", (e) => { if (e.propertyName === "width") update(); });
     update();
   }
   document.querySelectorAll(".nav-links a").forEach((a) => a.addEventListener("click", () => document.querySelector(".nav")?.classList.remove("open")));

@@ -83,3 +83,29 @@ h1, h2, h3 { font-family: Rubik, "Arial Black", sans-serif; margin: 0; }
 }
 .foot-legal { width: min(1080px, calc(100% - 32px)); margin: 28px auto 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--text-3); }
 .foot-legal a { display: inline; padding: 0; font-size: inherit; color: var(--text-2); }
+
+/* ---------- Matcha-style charm, Frost edition ---------- */
+/* Tilted Ms floating in section backgrounds */
+.deco-m { position: absolute; z-index: 0; pointer-events: none; transform: rotate(var(--r, -10deg)); animation: mfloat 7s ease-in-out infinite alternate; filter: drop-shadow(0 2px 0 rgba(46, 116, 176, .6)); }
+@keyframes mfloat { from { transform: translateY(0) rotate(var(--r, -10deg)); } to { transform: translateY(-14px) rotate(calc(var(--r, -10deg) + 6deg)); } }
+/* A tilted M peeking over the top edge of a card */
+.peek-m { position: absolute; z-index: 3; top: -34px; width: 44px; height: 46px; transform: rotate(var(--r, 10deg)); transform-origin: 50% 100%; filter: drop-shadow(0 2px 0 var(--ice-deep)) drop-shadow(0 1px 0 var(--ice-deeper)) drop-shadow(0 6px 10px rgba(0, 0, 0, .35)); animation: peek 4.5s ease-in-out infinite; pointer-events: none; }
+.peek-m.right { right: 26px; } .peek-m.left { left: 26px; }
+@keyframes peek { 0%, 100% { transform: translateY(0) rotate(var(--r)); } 45% { transform: translateY(-6px) rotate(calc(var(--r) * -0.5)); } 55% { transform: translateY(-6px) rotate(calc(var(--r) * -0.5)); } }
+.card, .safe-list, .fact { position: relative; }
+/* Snowy branch hanging into a corner */
+.branch { position: absolute; z-index: 5; top: -24px; width: min(30vw, 380px); height: auto; aspect-ratio: 420 / 300; pointer-events: none; transform-origin: 0 0; animation: branch 6s ease-in-out infinite alternate; filter: drop-shadow(0 10px 14px rgba(5, 20, 45, .35)); }
+.branch.left { left: -30px; }
+.branch.right { right: -30px; transform-origin: 100% 0; animation-name: branch; animation-direction: alternate-reverse; }
+@keyframes branch { from { rotate: -1.5deg; } to { rotate: 1.5deg; } }
+/* Snow-drift edge where one section meets the next */
+.drift-edge { position: absolute; left: 0; right: 0; height: 70px; width: 100%; pointer-events: none; z-index: 1; }
+.drift-edge.top { top: -1px; transform: scaleY(-1); }
+/* Misty pines along the bottom of a section */
+.sec-pines { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 200px; pointer-events: none; z-index: 0; }
+/* Drifting snowflakes */
+.drift-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.drift-flake { position: absolute; top: -30px; animation-name: dfall, dspin; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-direction: normal, alternate; }
+@keyframes dfall { to { top: calc(100% + 30px); margin-left: var(--sx, 40px); } }
+@keyframes dspin { from { rotate: -40deg; } to { rotate: 40deg; } }
+@media (max-width: 700px) { .branch { width: 46vw; top: -10px; } .deco-m { opacity: .1 !important; } }
