@@ -64,7 +64,7 @@ export function useMaximized() {
 }
 
 export function TitleBar() {
-  const { settings, setPage, back, canGoBack, robux, toast, nowPlaying, prevRoute } = useApp();
+  const { settings, setPage, back, canGoBack, toast, nowPlaying, prevRoute } = useApp();
   const prevLabel = prevRoute ? (NAV.find((n) => n.id === prevRoute.page)?.label || (prevRoute.page === "game" ? prevRoute.param?.name : prevRoute.page === "profile" ? "Profile" : null)) : null;
   const max = useMaximized();
   return (
@@ -76,7 +76,6 @@ export function TitleBar() {
       <span className="tb-fill" data-tauri-drag-region />
       <div className="tb-right">
         {nowPlaying ? <button className="tb-status live" onClick={() => setPage("performance")} title="Roblox is running"><i />Playing{nowPlaying.name ? <b>{nowPlaying.name}</b> : null}</button> : null}
-        {robux != null && <button className="robux-pill" title="Your Robux" onClick={() => setPage("market")}><Robux size={13} /> <Odo value={robux} /></button>}
         <div className="tb-group">
         <button className="tb-icon" title="Send feedback" aria-label="Send feedback" onClick={() => window.dispatchEvent(new Event("moony:feedback"))}><MessageSquareHeart size={16} /></button>
         {DISCORD_URL ? <a className="tb-icon discord" href={DISCORD_URL} target="_blank" rel="noreferrer" title="Join the Moony Discord" aria-label="Moony Discord"><DiscordIcon size={16} /></a>
@@ -187,12 +186,7 @@ export function Sidebar() {
     <aside className="sidebar sb" aria-label="Main">
       <button className="sb-brand" onClick={() => go("home")} aria-label="Moony home">
         <svg viewBox="0 0 10 10" shapeRendering="crispEdges" width="26" height="27" aria-hidden="true"><defs><linearGradient id="sbm" x1="0" y1="0" x2="0" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0.18" stopColor="#6cc4f5" /><stop offset="0.55" stopColor="#a8e4ff" /><stop offset="1" stopColor="#f2fbff" /></linearGradient></defs><path fill="url(#sbm)" d="M0 1 H1 V0 H3 V1 H4 V2 H6 V1 H7 V0 H9 V1 H10 V10 H7 V5 H6 V6 H4 V5 H3 V10 H0 Z" /></svg>
-        <span className="sb-oony" aria-hidden>oony</span>
       </button>
-      <label className="sb-search">
-        <Search size={14} />
-        <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && found?.[0]) go(found[0].id); if (e.key === "Escape") setQ(""); }} placeholder="Find a page" aria-label="Find a page" />
-      </label>
       <nav className="sb-nav">
         {found ? (found.length ? found.map(item) : <p className="sb-none">No page called “{q}”.</p>)
           : NAV_GROUPS.map((g, gi) => (
