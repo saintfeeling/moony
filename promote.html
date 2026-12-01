@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stream overlay · Moony</title>
+<meta name="description" content="Put a Moony sponsor card on your TikTok Live or OBS stream. It slides in now and then, then gets out of the way.">
+<link rel="canonical" href="https://moonylauncher.xyz/promote.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Moony">
+<meta property="og:url" content="https://moonylauncher.xyz/promote.html">
+<meta property="og:title" content="Stream overlay · Moony">
+<meta property="og:description" content="Put a Moony sponsor card on your TikTok Live or OBS stream. It slides in now and then, then gets out of the way.">
+<meta property="og:image" content="https://moonylauncher.xyz/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1c4579">
+<link rel="icon" href="img/mark.svg" type="image/svg+xml"><link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="frost.css">
+<link rel="stylesheet" href="page.css">
+<style>
+.promo .po-preview { position: relative; margin: 8px 0 28px; border-radius: 18px; overflow: hidden; border: 1px solid rgba(255,255,255,.1);
+  background: linear-gradient(135deg, #2b3a55, #1a2336 60%, #121826); aspect-ratio: 16 / 9; }
+.promo .po-preview::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(45deg, rgba(255,255,255,.025) 0 14px, transparent 14px 28px); }
+.promo .po-preview iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; }
+.promo .po-note { position: absolute; right: 12px; top: 10px; font-size: 12px; color: #cfe2f3; background: rgba(10,20,40,.55); padding: 4px 10px; border-radius: 999px; }
+.promo .po-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 10px 0 14px; }
+.promo .po-form label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 14px; }
+.promo .po-form small { font-weight: 500; font-size: 12px; opacity: .75; }
+.promo .po-form input, .promo .po-form select { font: inherit; font-weight: 500; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.18); background: rgba(10,30,60,.45); color: #fff; }
+.promo .po-link { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px; border-radius: 14px; background: rgba(10,30,60,.45); border: 1px solid rgba(255,255,255,.14); }
+.promo .po-link code { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 13px; color: #a8e4ff; }
+.promo .po-link .btn { padding: 10px 18px; border-radius: 999px; background: #fbfdff; color: #0f2238; font-weight: 800; border: 0; cursor: pointer; }
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" width="0" height="0">
+  <defs>
+    <linearGradient id="mgrad" x1="0" y1="0" x2="0" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0.18" stop-color="#6cc4f5"></stop><stop offset="0.55" stop-color="#a8e4ff"></stop><stop offset="1" stop-color="#f2fbff"></stop></linearGradient>
+    <symbol id="m" viewBox="0 0 10 10"><path fill="url(#mgrad)" d="M0 1 H1 V0 H3 V1 H4 V2 H6 V1 H7 V0 H9 V1 H10 V10 H7 V5 H6 V6 H4 V5 H3 V10 H0 Z"></path></symbol>
+    <symbol id="tier" viewBox="-110 -150 220 160" overflow="visible">
+      <path d="M0 -140 C10 -120 60 -50 100 -12 C70 4 -70 4 -100 -12 C-60 -50 -10 -120 0 -140 Z" fill="currentColor"></path>
+      <path d="M0 -140 C10 -120 60 -50 100 -12 C80 -4 50 -1 18 0 C26 -40 12 -100 0 -140 Z" fill="#fff" opacity="0.12"></path>
+      <path d="M0 -140 C6 -128 30 -96 46 -76 C38 -70 30 -76 24 -70 C16 -62 8 -72 0 -66 C-8 -72 -16 -62 -24 -70 C-30 -76 -38 -70 -46 -76 C-30 -96 -6 -128 0 -140 Z" fill="#f4fbff"></path>
+    </symbol>
+    <symbol id="pine" viewBox="-110 -330 220 350" overflow="visible">
+      <rect x="-13" y="-30" width="26" height="50" rx="4" fill="#3c3552"></rect>
+      <use href="#tier" x="-110" y="-150" width="220" height="160"></use>
+      <use href="#tier" x="-110" y="-150" width="220" height="160" transform="translate(0 -78) scale(0.82)"></use>
+      <use href="#tier" x="-110" y="-150" width="220" height="160" transform="translate(0 -148) scale(0.64)"></use>
+      <use href="#tier" x="-110" y="-150" width="220" height="160" transform="translate(0 -206) scale(0.46)"></use>
+    </symbol>
+
+    <symbol id="flake" viewBox="-12 -12 24 24" overflow="visible"><g stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" fill="none"><path d="M0 -11 V11 M-9.5 -5.5 L9.5 5.5 M-9.5 5.5 L9.5 -5.5"></path><path d="M0 -11 L-3 -8 M0 -11 L3 -8 M0 11 L-3 8 M0 11 L3 8 M-9.5 -5.5 L-9.2 -1.6 M-9.5 -5.5 L-5.8 -6.8 M9.5 5.5 L9.2 1.6 M9.5 5.5 L5.8 6.8 M-9.5 5.5 L-5.8 6.8 M-9.5 5.5 L-9.2 1.6 M9.5 -5.5 L5.8 -6.8 M9.5 -5.5 L9.2 -1.6"></path></g></symbol>
+    <symbol id="branch" viewBox="0 0 420 300" overflow="visible">
+      <path d="M-20 18 C80 30 170 60 250 110 C300 140 350 170 410 190" stroke="#3c3552" stroke-width="14" stroke-linecap="round" fill="none"></path>
+      <path d="M120 44 C150 80 160 120 150 170 M230 98 C250 140 250 190 230 240 M320 150 C340 180 345 210 335 250" stroke="#3c3552" stroke-width="8" stroke-linecap="round" fill="none"></path>
+      <g fill="#1d4d7e">
+        <ellipse cx="40" cy="40" rx="52" ry="26" transform="rotate(14 40 40)"></ellipse><ellipse cx="120" cy="70" rx="58" ry="28" transform="rotate(20 120 70)"></ellipse>
+        <ellipse cx="150" cy="150" rx="34" ry="44"></ellipse><ellipse cx="210" cy="110" rx="56" ry="28" transform="rotate(28 210 110)"></ellipse>
+        <ellipse cx="236" cy="210" rx="36" ry="46"></ellipse><ellipse cx="300" cy="160" rx="52" ry="26" transform="rotate(30 300 160)"></ellipse>
+        <ellipse cx="338" cy="232" rx="30" ry="38"></ellipse><ellipse cx="380" cy="190" rx="40" ry="22" transform="rotate(28 380 190)"></ellipse>
+      </g>
+      <g fill="#286097">
+        <ellipse cx="44" cy="30" rx="40" ry="16" transform="rotate(14 44 30)"></ellipse><ellipse cx="124" cy="58" rx="44" ry="17" transform="rotate(20 124 58)"></ellipse>
+        <ellipse cx="212" cy="98" rx="42" ry="16" transform="rotate(28 212 98)"></ellipse><ellipse cx="302" cy="148" rx="38" ry="15" transform="rotate(30 302 148)"></ellipse>
+        <ellipse cx="146" cy="140" rx="22" ry="28"></ellipse><ellipse cx="232" cy="198" rx="24" ry="30"></ellipse><ellipse cx="336" cy="222" rx="20" ry="24"></ellipse>
+      </g>
+      <g fill="#f4fbff">
+        <path d="M0 22 C20 6 60 8 84 22 C70 26 56 20 44 26 C30 30 16 24 0 22 Z"></path>
+        <path d="M82 50 C104 34 146 36 168 52 C152 56 138 50 126 56 C112 60 96 54 82 50 Z"></path>
+        <path d="M172 90 C194 74 236 78 256 96 C240 98 226 92 214 98 C200 102 186 96 172 90 Z"></path>
+        <path d="M264 140 C284 126 322 130 340 146 C326 148 312 142 302 148 C290 152 276 146 264 140 Z"></path>
+        <path d="M128 122 C138 112 160 112 168 124 C158 126 150 120 144 126 C138 130 132 126 128 122 Z"></path>
+        <path d="M214 182 C224 172 246 172 254 184 C244 186 236 180 230 186 C224 190 218 186 214 182 Z"></path>
+        <path d="M350 176 C366 166 396 170 410 184 C396 186 386 180 378 186 C368 190 358 184 350 176 Z"></path>
+      </g>
+      <g fill="#e23a48"><circle cx="160" cy="176" r="6"></circle><circle cx="170" cy="170" r="6"></circle><circle cx="166" cy="182" r="5"></circle></g>
+      <g fill="#fff" opacity="0.6"><circle cx="158" cy="174" r="1.8"></circle><circle cx="168" cy="168" r="1.8"></circle></g>
+    </symbol>
+  </defs>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <a class="nav-logo" href="index.html" aria-label="Moony home"><svg viewBox="0 0 10 10" shape-rendering="crispEdges" width="30" height="31"><use href="#m"></use></svg></a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="features.html">Features</a>
+    <a href="download.html">Download</a>
+    <a href="changelog.html">Changelog</a>
+    <a href="faq.html">FAQ</a>
+    <a href="#" data-discord>Discord</a>
+  </nav>
+  <a class="btn btn-light btn-sm" href="download.html" data-download>Get Moony</a>
+  <button class="menu-btn" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+</header>
+<main id="main">
+
+<div class="wrap">
+  <header class="page-head"><div class="ph-scene" aria-hidden="true" data-drift="10"><svg class="deco-m" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true" style="left:8%;top:24%;width:46px;height:47.84px;--r:-14deg;animation-delay:-0s;opacity:0.2"><use href="#m"></use></svg><svg class="deco-m" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true" style="left:86%;top:20%;width:54px;height:56.160000000000004px;--r:14deg;animation-delay:-2s;opacity:0.2"><use href="#m"></use></svg><svg class="deco-m" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true" style="left:24%;top:62%;width:28px;height:29.12px;--r:8deg;animation-delay:-3s;opacity:0.16"><use href="#m"></use></svg><svg class="deco-m" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true" style="left:70%;top:58%;width:32px;height:33.28px;--r:-10deg;animation-delay:-1s;opacity:0.16"><use href="#m"></use></svg><svg class="branch left" viewBox="0 0 420 300"><use href="#branch"></use></svg><svg class="branch right" viewBox="0 0 420 300" aria-hidden="true"><use href="#branch" transform="translate(420 0) scale(-1 1)"></use></svg><svg viewBox="0 0 1280 420" preserveAspectRatio="xMidYMax slice">
+  <use href="#pine" x="-110" y="-330" width="220" height="350" transform="translate(340 400) scale(0.38)" color="#8dbbe0"></use><use href="#pine" x="-110" y="-330" width="220" height="350" transform="translate(420 404) scale(0.3)" color="#8dbbe0"></use><use href="#pine" x="-110" y="-330" width="220" height="350" transform="translate(860 404) scale(0.32)" color="#8dbbe0"></use><use href="#pine" x="-110" y="-330" width="220" height="350" transform="translate(940 400) scale(0.4)" color="#8dbbe0"></use>
+  <use href="#pine" x="-110" y="-330" width="220" height="350" transform="translate(180 410) scale(0.62)" color="#4a84ba"></use><use href="#pine" x="-110" y="-330" width="220" height="350" transform="translate(1100 410) scale(0.64)" color="#4a84ba"></use>
+  <use href="#pine" x="-110" y="-330" width="220" height="350" transform="translate(40 440) scale(1.25)" color="#1d4d7e"></use><use href="#pine" x="-110" y="-330" width="220" height="350" transform="translate(1240 440) scale(1.3)" color="#1d4d7e"></use>
+  <path d="M0 380 C220 366 420 376 640 372 C860 368 1060 360 1280 376 L1280 420 L0 420 Z" fill="#0f2747"></path>
+</svg></div><h1>Stream overlay</h1><p class="lede">A sponsor card for your TikTok Live or OBS stream. It pops in every couple of minutes, then leaves.</p></header>
+  <div class="prose promo">
+    <div class="po-preview" aria-label="Preview">
+      <iframe id="po-frame" title="Overlay preview" src="live/?first=0.5&amp;every=20&amp;show=10"></iframe>
+      <span class="po-note">Preview loops every 20 seconds. Your link uses the timing you pick below.</span>
+    </div>
+
+    <h2>Make your link</h2>
+    <form class="po-form" id="po-form" onsubmit="return false">
+      <label>Your name <small>Shown on the card. Leave empty for “sponsored by Moony”.</small><input id="po-name" maxlength="24" placeholder="e.g. fadedsaint" autocomplete="off"></label>
+      <label>Shows up every <small>Seconds between appearances.</small><select id="po-every"><option value="60">1 minute</option><option value="120" selected>2 minutes</option><option value="180">3 minutes</option><option value="300">5 minutes</option><option value="600">10 minutes</option></select></label>
+      <label>Stays on screen <small>Seconds each time.</small><select id="po-show"><option value="10">10 seconds</option><option value="14" selected>14 seconds</option><option value="20">20 seconds</option></select></label>
+      <label>Corner <small>Where it slides in.</small><select id="po-pos"><option value="bl" selected>Bottom left</option><option value="br">Bottom right</option><option value="bc">Bottom middle</option><option value="tl">Top left</option><option value="tr">Top right</option></select></label>
+      <label>Size <small>Bigger for phone-shaped streams.</small><select id="po-scale"><option value="1" selected>Normal</option><option value="1.3">Large</option><option value="1.6">Extra large</option></select></label>
+    </form>
+    <div class="po-link"><code id="po-url"></code><button type="button" class="btn" id="po-copy">Copy link</button></div>
+
+    <h2>Add it to TikTok Live Studio</h2>
+    <ol>
+      <li>Copy your link above.</li>
+      <li>In TikTok Live Studio, click <b>Add source</b>, then <b>Link</b> (it may be called Web or Browser).</li>
+      <li>Paste the link and set the size to your canvas, like 1080 × 1920 for portrait.</li>
+      <li>Put the source on top of your other layers. The background is see-through, so only the card shows.</li>
+    </ol>
+    <h2>Add it to OBS or Streamlabs</h2>
+    <ol>
+      <li>Add a <b>Browser</b> source and paste your link.</li>
+      <li>Set width and height to your canvas size and leave custom CSS empty.</li>
+      <li>To line it up, add <code>&amp;always=1</code> to the end of the link so the card stays on screen, then remove it again.</li>
+    </ol>
+  </div>
+</div>
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-brand"><svg viewBox="0 0 10 10" shape-rendering="crispEdges" width="26" height="27" aria-hidden="true"><use href="#m"></use></svg><b>Moony</b><p>A free Roblox launcher for Windows. Made by players, open source on GitHub.</p></div>
+    <div><h4>Product</h4><a href="features.html">Features</a><a href="download.html">Download</a><a href="changelog.html">Changelog</a></div>
+    <div><h4>Help</h4><a href="faq.html">FAQ</a><a href="promote.html">Privacy</a><a href="https://github.com/saintfeeling/moony/issues/new">Report a bug</a></div>
+    <div><h4>Guides</h4><a href="roblox-launcher.html">Roblox launcher</a><a href="roblox-server-picker.html">Server picker</a><a href="roblox-fps-unlocker.html">FPS unlocker</a></div>
+    <div><h4>Follow</h4><a href="#" data-discord>Discord</a><a href="https://github.com/saintfeeling/moony">GitHub</a><a href="https://github.com/saintfeeling/moony/releases">All releases</a></div>
+  </div>
+  <div class="foot-legal"><span>© <span data-year>2026</span> Moony. Not affiliated with or endorsed by Roblox Corporation.</span><span>Free code signing provided by <a href="https://about.signpath.io" rel="noopener">SignPath.io</a>, certificate by <a href="https://signpath.org" rel="noopener">SignPath Foundation</a>.</span></div>
+</footer>
+<script src="site.js" defer></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const make = () => {
+    const p = new URLSearchParams();
+    const n = $("po-name").value.trim(); if (n) p.set("name", n);
+    p.set("every", $("po-every").value); p.set("show", $("po-show").value);
+    if ($("po-pos").value !== "bl") p.set("pos", $("po-pos").value);
+    if ($("po-scale").value !== "1") p.set("scale", $("po-scale").value);
+    return "https://moonylauncher.xyz/live/?" + p.toString();
+  };
+  let t;
+  const update = () => {
+    const url = make(); $("po-url").textContent = url;
+    clearTimeout(t); t = setTimeout(() => {
+      const prev = new URL(url); prev.searchParams.set("first", "0.5"); prev.searchParams.set("every", "20"); prev.searchParams.set("show", "10");
+      $("po-frame").src = "live/" + prev.search;
+    }, 400);
+  };
+  $("po-form").addEventListener("input", update);
+  $("po-copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(make()); $("po-copy").textContent = "Copied"; } catch { $("po-copy").textContent = "Select and copy the link"; }
+    setTimeout(() => ($("po-copy").textContent = "Copy link"), 1800);
+  });
+  update();
+})();
+</script>
+<script src="deco.js" defer></script>
+</body>
+</html>

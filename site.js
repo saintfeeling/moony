@@ -1,5 +1,5 @@
 const REPO = "saintfeeling/moony";
-const DISCORD = "https://discord.gg/moonylauncher";
+const DISCORD = "https://discord.gg/launchy";
 
 document.querySelectorAll("[data-discord]").forEach((a) => { a.href = DISCORD; a.target = "_blank"; a.rel = "noopener"; });
 document.querySelectorAll("[data-download]").forEach((a) => (a.href = `https://github.com/${REPO}/releases/latest`));
