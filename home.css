@@ -255,3 +255,9 @@ body:not(.loading) .loader-m { animation: ldpop .5s cubic-bezier(.3, 1.6, .5, 1)
 .last-in { z-index: 2; }
 .hero .deco-m { z-index: 3; opacity: .3 !important; }
 .hero .branch { z-index: 7; }
+
+/* Momo, the mascot */
+.hero-momo { position: absolute; z-index: 7; left: max(6vw, 24px); bottom: 210px; width: clamp(110px, 10vw, 160px); }
+.last-momo { width: 120px; margin-bottom: 6px; }
+.foot-momo { width: 54px; margin-bottom: 8px; }
+@media (max-width: 900px) { .hero-momo { left: auto; right: 16px; bottom: 120px; width: 96px; } }
