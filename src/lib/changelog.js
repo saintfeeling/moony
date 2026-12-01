@@ -1,5 +1,12 @@
 export const CHANGELOG = [
   {
+    version: "4.3.5",
+    title: "Setup fix",
+    items: [
+      "Moony Setup starts on every PC again. It no longer stops with a WebView2Loader.dll error.",
+    ],
+  },
+  {
     version: "4.3.4",
     title: "Smaller cursors",
     items: [

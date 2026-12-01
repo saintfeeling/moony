@@ -9,15 +9,17 @@ npx tauri build
 if ($LASTEXITCODE) { throw "Moony build failed" }
 Pop-Location
 
+# Build the setup with the MSVC toolchain so the WebView2 loader is linked in statically.
+# The GNU build imports WebView2Loader.dll, which most PCs do not have, and the setup then fails to start.
 Push-Location $PSScriptRoot
-cargo build --release
+cargo +stable-x86_64-pc-windows-msvc build --release --target x86_64-pc-windows-msvc
 if ($LASTEXITCODE) { throw "Setup build failed" }
 Pop-Location
 
 $out = "$root\release2\v$ver"
 New-Item -ItemType Directory -Force $out | Out-Null
 $setup = "$out\Moony-Setup-$ver.exe"
-Copy-Item "$PSScriptRoot\target\release\moony-setup.exe" $setup -Force
+Copy-Item "$PSScriptRoot\target\x86_64-pc-windows-msvc\release\moony-setup.exe" $setup -Force
 $sha = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
 $size = (Get-Item $setup).Length
 [ordered]@{
