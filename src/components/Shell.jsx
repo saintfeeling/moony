@@ -428,7 +428,7 @@ function PromoFrame() {
     <section className="rp-section">
       <div className="rp-head"><h3>Community</h3></div>
       <a className="rp-community" href={DISCORD_URL} target="_blank" rel="noreferrer">
-        <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden><g fill="var(--accent)" transform="translate(4.5 -1) skewX(-14)"><rect x="3" y="6" width="6" height="22" rx="3" /><rect x="13" y="6" width="6" height="22" rx="3" /><rect x="23" y="6" width="6" height="22" rx="3" /></g></svg>
+        <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden><path fill="#a8e4ff" transform="translate(3 3) scale(2.6)" d="M0 1H1V0H3V1H4V2H6V1H7V0H9V1H10V10H7V5H6V6H4V5H3V10H0Z" /></svg>
         <b>Join the Moony Discord</b>
         <small>Get help, share ideas and hear about updates first.</small>
         <span className="btn primary sm"><DiscordIcon size={14} /> Join</span>

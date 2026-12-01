@@ -147,6 +147,7 @@ function Frame() {
       {!bgUrl && settings.bgMode && settings.bgMode !== "plain" && <BgMode mode={settings.bgMode} />}
       <TitleBar onSearch={openSearch} />
       <OfflineBar />
+      <SiteDeco />
       {seasonal && page === "home" && <Suspense fallback={null}><Snow density={0.5} /></Suspense>}
       <main className={"content slide-" + dir.current + (page === "game" ? " flush" : "")} key={key}>
         <ErrorBoundary resetKey={key}>
@@ -196,12 +197,25 @@ function Frame() {
 // Optional backdrops behind the app when no custom background is set.
 // Frost palette: deep navy, ice-blue surfaces, white text.
 const FROST = {
-  // Charcoal surfaces like the redENGINE menu, with ice as the accent.
-  "--bg-0": "#101215", "--bg-1": "#14161a", "--surface": "#1a1d21", "--surface-2": "#202328", "--surface-3": "#272b31",
-  "--line": "rgba(255, 255, 255, 0.07)", "--line-2": "rgba(255, 255, 255, 0.12)",
-  "--text": "#f3f5f7", "--text-2": "#b9c0c8", "--text-3": "#7f8893",
-  "--o-surface": "#1a1d21", "--o-surface-2": "#202328", "--o-surface-3": "#272b31", "--o-line": "rgba(255, 255, 255, 0.08)", "--o-line-hi": "rgba(255, 255, 255, 0.16)", "--o-ink": "#0b0d10", "--o-light": "#f3f5f7",
+  // The website's colours: deep navy, ice-blue cards, white text.
+  "--bg-0": "#0b1d36", "--bg-1": "#0f2747", "--surface": "#13325a", "--surface-2": "#163a63", "--surface-3": "#1a3f6e",
+  "--line": "rgba(255, 255, 255, 0.07)", "--line-2": "rgba(168, 228, 255, 0.22)",
+  "--text": "#ffffff", "--text-2": "#cfe2f3", "--text-3": "#93b3d1",
+  "--o-surface": "#13325a", "--o-surface-2": "#163a63", "--o-surface-3": "#1a3f6e", "--o-line": "rgba(255, 255, 255, 0.08)", "--o-line-hi": "rgba(168, 228, 255, 0.3)", "--o-ink": "#071628", "--o-light": "#f2fbff",
 };
+
+// Snowflakes drifting and tilted Ms floating behind the pages, like the website.
+const DECO_MS = [["6%", "22%", 54, -14], ["88%", "16%", 46, 14], ["78%", "70%", 60, -10], ["14%", "78%", 38, 12], ["48%", "48%", 30, 6]];
+function SiteDeco() {
+  const { settings } = useApp();
+  if (settings.reduceMotion) return null;
+  return (
+    <div className="fx-deco" aria-hidden>
+      {DECO_MS.map(([x, y, s, r], i) => <svg key={i} className="fx-deco-m" viewBox="0 0 10 10" shapeRendering="crispEdges" style={{ left: x, top: y, width: s, height: s * 1.04, "--r": r + "deg", animationDelay: -i * 1.4 + "s" }}><path fill="#a8e4ff" d="M0 1H1V0H3V1H4V2H6V1H7V0H9V1H10V10H7V5H6V6H4V5H3V10H0Z" /></svg>)}
+      {Array.from({ length: 22 }, (_, i) => <i key={i} className="fx-deco-flake" style={{ left: (i * 37.3) % 100 + "%", width: 2 + (i % 3), height: 2 + (i % 3), animationDuration: 14 + (i % 6) * 2.2 + "s", animationDelay: -((i * 2.7) % 18) + "s", opacity: 0.25 + (i % 4) * 0.1 }} />)}
+    </div>
+  );
+}
 
 function BgMode({ mode }) {
   const { favorites, recent } = useApp();

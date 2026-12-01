@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moony Frost kit</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@800;900&family=Inter:wght@600;700&display=swap" rel="stylesheet">
+<style>
+html, body { margin: 0; background: transparent; }
+.stage { position: relative; overflow: hidden; font-family: Inter, sans-serif; color: #fff; }
+svg.bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* App / bot icon */
+.icon { width: 1024px; height: 1024px; }
+.icon .tile { position: absolute; inset: 40px; border-radius: 230px; overflow: hidden; background: radial-gradient(circle at 50% 38%, #3f82c4 0%, #1f4e86 50%, #0f2747 100%); box-shadow: inset 0 6px 0 rgba(255,255,255,.18), inset 0 -10px 0 rgba(0,0,0,.25); }
+.icon .tile.round { border-radius: 50%; }
+.icon .m { position: absolute; left: 50%; top: 50%; width: 560px; height: 582px; margin: -300px 0 0 -280px; filter: drop-shadow(0 18px 0 #2e74b0) drop-shadow(0 8px 0 #1a4a7a) drop-shadow(0 40px 50px rgba(0,0,0,.45)); }
+.icon .snowbank { position: absolute; left: 0; right: 0; bottom: 0; height: 170px; }
+.icon .star { position: absolute; left: 190px; top: 165px; width: 120px; height: 108px; }
+/* Banner */
+.banner { width: 1200px; height: 400px; }
+.title { position: absolute; left: 0; right: 0; top: 108px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.word { display: flex; align-items: flex-end; gap: 18px; }
+.word .m { width: 92px; height: 96px; filter: drop-shadow(0 4px 0 #2e74b0) drop-shadow(0 2px 0 #1a4a7a) drop-shadow(0 14px 20px rgba(0,0,0,.4)); }
+.word b { font: 900 104px/1 Rubik, sans-serif; letter-spacing: -.035em; background: linear-gradient(180deg, #6cc4f5 18%, #a8e4ff 55%, #f2fbff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 #2e74b0) drop-shadow(0 1px 0 #1a4a7a) drop-shadow(0 14px 20px rgba(0,0,0,.4)); padding-bottom: 8px; }
+.sub { display: inline-flex; align-items: center; gap: 10px; padding: 7px 18px 7px 7px; border-radius: 999px; font-size: 20px; font-weight: 700; background: rgba(10, 30, 60, .5); border: 1px solid rgba(255,255,255,.28); }
+.sub i { font-style: normal; padding: 5px 14px; border-radius: 999px; color: #0a2240; background: #a8e4ff; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="mg" x1="0" y1="0" x2="0" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0.18" stop-color="#6cc4f5"></stop><stop offset="0.55" stop-color="#a8e4ff"></stop><stop offset="1" stop-color="#f2fbff"></stop></linearGradient>
+    <symbol id="m" viewBox="0 0 10 10"><path fill="url(#mg)" d="M0 1 H1 V0 H3 V1 H4 V2 H6 V1 H7 V0 H9 V1 H10 V10 H7 V5 H6 V6 H4 V5 H3 V10 H0 Z" shape-rendering="crispEdges"></path></symbol>
+    <symbol id="tier" viewBox="-110 -150 220 160" overflow="visible">
+      <path d="M0 -140 C10 -120 60 -50 100 -12 C70 4 -70 4 -100 -12 C-60 -50 -10 -120 0 -140 Z" fill="currentColor"></path>
+      <path d="M0 -140 C10 -120 60 -50 100 -12 C80 -4 50 -1 18 0 C26 -40 12 -100 0 -140 Z" fill="#fff" opacity="0.12"></path>
+      <path d="M0 -140 C6 -128 30 -96 46 -76 C38 -70 30 -76 24 -70 C16 -62 8 -72 0 -66 C-8 -72 -16 -62 -24 -70 C-30 -76 -38 -70 -46 -76 C-30 -96 -6 -128 0 -140 Z" fill="#f4fbff"></path>
+      <path d="M-96 -10 C-70 -18 -50 -8 -30 -14 C-10 -20 10 -8 30 -14 C50 -20 70 -10 96 -10 C70 4 -70 4 -96 -10 Z" fill="#e6f4ff" opacity="0.9"></path>
+    </symbol>
+    <symbol id="pine" viewBox="-110 -330 220 350" overflow="visible">
+      <rect x="-13" y="-30" width="26" height="50" rx="4" fill="#3c3552"></rect>
+      <use href="#tier" x="-110" y="-150" width="220" height="160"></use>
+      <use href="#tier" x="-110" y="-150" width="220" height="160" transform="translate(0 -78) scale(0.82)"></use>
+      <use href="#tier" x="-110" y="-150" width="220" height="160" transform="translate(0 -148) scale(0.64)"></use>
+      <use href="#tier" x="-110" y="-150" width="220" height="160" transform="translate(0 -206) scale(0.46)"></use>
+    </symbol>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c4579"></stop><stop offset="0.6" stop-color="#3a74ad"></stop><stop offset="1" stop-color="#9ccbeb"></stop></linearGradient>
+    <linearGradient id="ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.2"></stop><stop offset="1" stop-color="#fff" stop-opacity="0"></stop></linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fffbe8" stop-opacity="0.85"></stop><stop offset="0.4" stop-color="#fff3c9" stop-opacity="0.25"></stop><stop offset="1" stop-color="#fff3c9" stop-opacity="0"></stop></radialGradient>
+    <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6f4ff" stop-opacity="0"></stop><stop offset="0.5" stop-color="#e6f4ff" stop-opacity="0.45"></stop><stop offset="1" stop-color="#e6f4ff" stop-opacity="0"></stop></linearGradient>
+  </defs>
+</svg>
+<div id="root"></div>
+<script>
+const P = (x, y, s, c) => `<use href="#pine" x="-110" y="-330" width="220" height="350" transform="translate(${x} ${y}) scale(${s})" color="${c}"></use>`;
+let seed = 3; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const flakes = (w, h, n) => Array.from({ length: n }, () => `<circle cx="${(rnd() * w).toFixed(0)}" cy="${(rnd() * h).toFixed(0)}" r="${(rnd() * 2.6 + 1.2).toFixed(1)}" fill="#fff" opacity="${(rnd() * 0.5 + 0.4).toFixed(2)}"></circle>`).join("");
+const q = new URLSearchParams(location.search);
+const root = document.getElementById("root");
+if (q.get("icon") !== null) {
+  const round = q.get("icon") === "round";
+  root.innerHTML = `<div class="stage icon"><div class="tile${round ? " round" : ""}">
+    <svg class="bg" viewBox="0 0 944 944"><path d="M0 120 L120 -10 L180 -10 L520 944 L380 944 Z" fill="url(#ray)" transform="translate(180 0)"></path>${flakes(944, 760, 26)}</svg>
+    <svg class="snowbank" viewBox="0 0 944 170" preserveAspectRatio="none"><path d="M0 70 C160 30 320 60 472 48 C640 36 790 20 944 58 L944 170 L0 170 Z" fill="#e4f2fc"></path><path d="M0 120 C200 98 380 118 520 110 C680 102 820 96 944 112 L944 170 L0 170 Z" fill="#cfe6f6"></path></svg>
+    <svg class="m" viewBox="0 0 10 10"><use href="#m"></use></svg>
+    <svg class="star" viewBox="-30 -30 60 60"><path d="M0 -28 L7 -7 L28 0 L7 7 L0 28 L-7 7 L-28 0 L-7 -7 Z" fill="#f2fbff"></path><path d="M0 -14 L3 -3 L14 0 L3 3 L0 14 L-3 3 L-14 0 L-3 -3 Z" fill="#fff"></path></svg>
+  </div></div>`;
+} else {
+  const title = q.get("t") || "Moony", sub = q.get("s") || "", tag = q.get("tag") || "";
+  root.innerHTML = `<div class="stage banner">
+    <svg class="bg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice">
+      <rect width="1200" height="400" fill="url(#sky)"></rect>
+      <circle cx="380" cy="0" r="260" fill="url(#sun)"></circle>
+      <path d="M320 -20 L380 -20 L620 400 L500 400 Z" fill="url(#ray)"></path><path d="M440 -20 L480 -20 L800 400 L720 400 Z" fill="url(#ray)" opacity="0.7"></path>
+      <g opacity="0.9">${P(520, 350, 0.3, "#8dbbe0")}${P(580, 356, 0.24, "#8dbbe0")}${P(640, 356, 0.26, "#8dbbe0")}${P(700, 350, 0.32, "#8dbbe0")}</g>
+      <rect y="270" width="1200" height="110" fill="url(#mist)"></rect>
+      ${P(330, 384, 0.52, "#4a84ba")}${P(880, 384, 0.54, "#4a84ba")}
+      <path d="M0 360 C200 344 420 356 600 352 C800 348 1000 340 1200 356 L1200 400 L0 400 Z" fill="#e4f2fc"></path>
+      <path d="M0 386 C240 376 460 386 640 382 C840 378 1020 372 1200 384 L1200 400 L0 400 Z" fill="#cfe6f6"></path>
+      ${P(80, 460, 1.4, "#1d4d7e")}${P(210, 440, 0.8, "#286097")}${P(1120, 460, 1.45, "#1d4d7e")}${P(990, 445, 0.78, "#286097")}
+      ${flakes(1200, 380, 60)}
+    </svg>
+    <div class="title"><div class="word"><svg class="m" viewBox="0 0 10 10"><use href="#m"></use></svg><b>${title}</b></div>${sub ? `<span class="sub">${tag ? `<i>${tag}</i>` : ""}${sub}</span>` : ""}</div>
+  </div>`;
+}
+</script>
+</body>
+</html>

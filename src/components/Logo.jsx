@@ -3,17 +3,14 @@ export function Logo({ size = 26, variant = null, festive = false }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden style={{ overflow: "visible" }}>
       <defs>
-        <linearGradient id="moony-g" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#f2f6ff" />
-          <stop offset="0.45" stopColor={v ? "#d9dcf2" : "var(--accent)"} />
-          <stop offset="1" stopColor={v ? "#9aa0c4" : "var(--accent-2)"} />
+        <linearGradient id="moony-g" x1="0" y1="3" x2="0" y2="29" gradientUnits="userSpaceOnUse">
+          <stop offset="0.18" stopColor="#6cc4f5" />
+          <stop offset="0.55" stopColor="#a8e4ff" />
+          <stop offset="1" stopColor="#f2fbff" />
         </linearGradient>
       </defs>
-      <g fill="url(#moony-g)" transform="translate(4.5 -1) skewX(-14)">
-        <rect x="3" y="6" width="6" height="22" rx="3" />
-        <rect x="13" y="6" width="6" height="22" rx="3" />
-        <rect x="23" y="6" width="6" height="22" rx="3" />
-      </g>
+      {/* The blocky Moony M */}
+      <path fill="url(#moony-g)" transform="translate(3 3) scale(2.6)" shapeRendering="crispEdges" d="M0 1H1V0H3V1H4V2H6V1H7V0H9V1H10V10H7V5H6V6H4V5H3V10H0Z" />
       {v === "hat" && (
         <g transform="rotate(-28 9 7)">
           <path d="M2.5 9.5 C4 3 9 0.5 15 3.5 L12.5 6 C10 5 7 6.5 6 9.5 Z" fill="#e5384a" />

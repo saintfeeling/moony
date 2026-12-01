@@ -33,7 +33,7 @@ export function WhatsNew() {
   return (
     <Modal onClose={close} className="eng-new">
       <header className="rn-head">
-        <svg className="rn-mark" viewBox="0 0 32 32" aria-hidden="true"><g transform="translate(4.5 -1) skewX(-14)"><rect x="3" y="6" width="6" height="22" rx="3"/><rect x="13" y="6" width="6" height="22" rx="3"/><rect x="23" y="6" width="6" height="22" rx="3"/></g></svg>
+        <svg className="rn-mark" viewBox="0 0 32 32" aria-hidden="true"><path fill="#a8e4ff" transform="translate(3 3) scale(2.6)" d="M0 1H1V0H3V1H4V2H6V1H7V0H9V1H10V10H7V5H6V6H4V5H3V10H0Z" /></svg>
         <p>You're on</p>
         <h2>Moony {VERSION}</h2>
       </header>
