@@ -463,7 +463,7 @@ function Privacy() {
   );
 }
 
-const SHORTCUTS = [["Ctrl 1 – 7", "Switch page"], ["Ctrl ,", "Settings"], ["Ctrl K", "Search games"], ["Ctrl B", "Toggle side panel"], ["Esc", "Close dialog"]];
+const SHORTCUTS = [["Ctrl 1 – 7", "Switch page"], ["Ctrl ,", "Settings"], ["Esc", "Close dialog"]];
 
 function Advanced() {
   const { updateSettings, toast } = useApp();

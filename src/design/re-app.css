@@ -128,3 +128,37 @@
 /* Matcha's type: Inter for text; their headings use Gilroy SemiBold, which is a paid font, so Outfit (installed, same geometric shapes) stands in */
 .frame.nf.fx.re { font-family: "Inter Variable", Inter, system-ui, sans-serif !important; }
 .frame.nf.fx.re :is(h1, h2, h3, .section-head h2, .settings-title, .page-head h1, .re-hero-main h1, .re-discord b, .gcard-title) { font-family: "Outfit Variable", Outfit, sans-serif !important; font-weight: 600 !important; letter-spacing: -.01em !important; }
+
+/* Scrollbars: none in the sidebar, a thin dark thumb everywhere else */
+.frame.nf.fx.re .sb-nav { scrollbar-width: none; }
+.frame.nf.fx.re .sb-nav::-webkit-scrollbar { display: none; }
+.frame.nf.fx.re *::-webkit-scrollbar { width: 8px; height: 8px; background: transparent; }
+.frame.nf.fx.re *::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .08); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+.frame.nf.fx.re *::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 255, 255, .16); }
+.frame.nf.fx.re *::-webkit-scrollbar-track, .frame.nf.fx.re *::-webkit-scrollbar-corner { background: transparent; }
+.frame.nf.fx.re *::-webkit-scrollbar-button { display: none; height: 0; width: 0; }
+
+/* Discover search: flat panel, plain field, solid chips */
+.frame.nf.fx.re .dx-search { background: #16181d !important; border: 1px solid rgba(255, 255, 255, .06) !important; border-radius: 8px !important; box-shadow: none !important; backdrop-filter: none !important; }
+.frame.nf.fx.re .dx-search::before, .frame.nf.fx.re .dx-search::after { display: none !important; }
+.frame.nf.fx.re .dx-field { background: #0c0d10 !important; border: 1px solid rgba(255, 255, 255, .08) !important; border-radius: 6px !important; box-shadow: none !important; }
+.frame.nf.fx.re .dx-field:focus-within { border-color: rgba(143, 216, 255, .55) !important; }
+.frame.nf.fx.re .dx-field input { font: 500 15px Inter, sans-serif !important; }
+.frame.nf.fx.re .dx-try :is(button, .chip, a) { border: 1px solid rgba(255, 255, 255, .08) !important; border-style: solid !important; background: #1c1f25 !important; border-radius: 6px !important; color: #b4bac4 !important; }
+.frame.nf.fx.re .dx-try :is(button, .chip, a):hover { color: #f2f4f7 !important; background: #23262d !important; }
+.frame.nf.fx.re .dx-sorts { border-color: rgba(255, 255, 255, .06) !important; }
+.frame.nf.fx.re .dx-sorts button { border-radius: 6px !important; background: transparent !important; color: #9aa1ac !important; box-shadow: none !important; border: 1px solid transparent !important; }
+.frame.nf.fx.re .dx-sorts button.on, .frame.nf.fx.re .dx-sorts button[aria-pressed="true"], .frame.nf.fx.re .dx-sorts button[aria-selected="true"] { background: #23262d !important; color: #f2f4f7 !important; border-color: rgba(255, 255, 255, .08) !important; }
+.frame.nf.fx.re .chip { background: #1c1f25 !important; border: 1px solid rgba(255, 255, 255, .08) !important; color: #b4bac4 !important; box-shadow: none !important; }
+.frame.nf.fx.re .chip.on { background: var(--re-ac) !important; color: #0c0d10 !important; border-color: var(--re-ac) !important; }
+.frame.nf.fx.re .dx-drop { background: #16181d !important; border: 1px solid rgba(255, 255, 255, .08) !important; border-radius: 8px !important; backdrop-filter: none !important; }
+
+/* Empty states: a plain icon, no glowing tile or tilted M */
+.frame.nf.fx.re .empty-scene { background: none !important; box-shadow: none !important; border: 0 !important; }
+.frame.nf.fx.re .empty-scene::before, .frame.nf.fx.re .empty-scene::after { display: none !important; }
+.frame.nf.fx.re .empty-scene { width: auto !important; height: auto !important; display: flex !important; justify-content: center; margin: 0 0 14px !important; }
+.frame.nf.fx.re .empty-scene > svg { display: none !important; }
+.frame.nf.fx.re .empty-scene .empty-icon { position: static !important; inset: auto !important; transform: none !important; width: 52px !important; height: 52px !important; display: grid !important; place-items: center; background: #1c1f25 !important; border: 1px solid rgba(255, 255, 255, .08) !important; box-shadow: none !important; border-radius: 8px !important; filter: none !important; animation: none !important; color: var(--re-ac) !important; }
+.frame.nf.fx.re .empty-state { background: #16181d !important; border: 1px solid rgba(255, 255, 255, .06) !important; border-radius: 8px !important; box-shadow: none !important; }
+.frame.nf.fx.re .empty-state::before, .frame.nf.fx.re .empty-state::after { display: none !important; }
+.frame.nf.fx.re .empty-scene .empty-icon svg { width: 22px !important; height: 22px !important; }

@@ -121,7 +121,7 @@ export default function Discover({ focusKey }) {
         <label className={"dx-field" + (query ? " has" : "")}>
           <Search size={20} />
           <input ref={input} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search every game on Roblox" aria-label="Search games" />
-          {query ? <button className="clear" onClick={() => setQuery("")} aria-label="Clear search"><X size={16} /></button> : <kbd>Ctrl K</kbd>}
+          {query ? <button className="clear" onClick={() => setQuery("")} aria-label="Clear search"><X size={16} /></button> : null}
         </label>
         {focused && query.trim() && pageHits(query).length > 0 && (
           <div className="dx-drop">
