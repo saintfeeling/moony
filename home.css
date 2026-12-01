@@ -383,3 +383,46 @@ body:not(.loading) .loader-m { animation: ldpop .5s cubic-bezier(.3, 1.6, .5, 1)
 .n2-stop.now:hover .n2-momo { opacity: 0; }
 .n2-wait { color: #93b3d1; margin: 0 auto; }
 @media (max-width: 760px) { .n2-stats { grid-template-columns: 1fr; gap: 26px; } }
+
+/* ===== Section scenery (scenes.js) ===== */
+.sc { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.sc .sc-svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; }
+.games-strip > :not(.sc), .feats > :not(.sc), .safe > :not(.sc) { position: relative; z-index: 1; }
+
+/* Games: dark snowy forest at night */
+.games-strip { background: linear-gradient(180deg, #0b1d36 0%, #102a4c 55%, #163a63 100%) !important; padding: 120px 0 230px !important; overflow: hidden; }
+.games-strip .gs-wave { display: none; }
+.games-strip .gs-momo { position: absolute !important; z-index: 2 !important; bottom: 58px; right: 22%; width: 92px; }
+.games-strip .gs-icon { box-shadow: 0 0 0 4px rgba(255, 255, 255, .06), 0 18px 30px -12px rgba(0, 0, 0, .8); }
+
+/* Features: icy section that starts with a snowdrift and Momo peeking over it */
+.feats { --sc-below: #2f6fae; margin: 0 !important; border-radius: 0 !important; padding-top: 190px !important; background: linear-gradient(180deg, #2f6fae 0%, #2a64a0 40%, #1f4f84 100%) !important; overflow: visible !important; }
+.feats > .drift-edge { display: none; }
+.sc.sc-drift { inset: 0 0 auto 0; height: 160px; }
+.sc.sc-drift .sc-svg { position: absolute; inset: 0; height: 100%; }
+.feats-momo { position: absolute !important; z-index: 3 !important; top: 18px; left: 58%; width: 104px; }
+.feats .sec-head p, .feats .card p { color: #e4f2fc; }
+.feats .card { background: #1c4b80 !important; border: 1px solid rgba(255, 255, 255, .16) !important; box-shadow: 0 26px 46px -28px rgba(5, 20, 45, .9) !important; }
+.feats .sec-pines { opacity: .35; }
+
+/* Easy to check: dim snowy forest behind */
+.safe { overflow: hidden; background: linear-gradient(180deg, #0b1d36, #0f2747) !important; }
+.sc.dim { opacity: .9; }
+
+/* Intro and stats: calmer pills, softer stat tiles */
+.intro-line { background: #0b1d36 !important; }
+.ip { background: rgba(168, 228, 255, .08) !important; border-color: rgba(168, 228, 255, .28) !important; border-radius: 999px !important; padding: .02em .6em !important; }
+.ip.ok, .ip.price { background: #8fd8ff !important; border-color: #8fd8ff !important; color: #0a2240 !important; }
+@media (max-width: 700px) { .games-strip { padding-bottom: 170px !important; } .feats-momo { width: 76px; left: 62%; top: 30px; } .feats { padding-top: 150px !important; } }
+.games-strip { padding-bottom: 300px !important; margin-bottom: 0 !important; }
+.games-strip .gs-momo { bottom: 96px !important; right: 18% !important; }
+.feats { margin-top: -1px !important; padding-top: 200px !important; background: linear-gradient(180deg, #163a63 0px, #163a63 96px, #2f6fae 120px, #2a64a0 40%, #1f4f84 100%) !important; }
+.sc.sc-drift { top: 0; height: 170px; }
+.feats-momo { top: 34px !important; }
+.safe { padding-bottom: 180px !important; margin-top: 0 !important; }
+.safe .safe-in { position: relative; z-index: 2; }
+.safe .safe-in > div:first-child { padding: 22px 24px; border-radius: 20px; background: rgba(11, 29, 54, .72); border: 1px solid rgba(255, 255, 255, .06); }
+.nums, .feats { margin-left: 0 !important; margin-right: 0 !important; }
+.games-strip { padding-bottom: 260px !important; }
+.feats { background: linear-gradient(180deg, #102a4c 0px, #102a4c 100px, #2f6fae 118px, #2a64a0 40%, #1f4f84 100%) !important; }
+.safe > .drift-edge { display: none; }
