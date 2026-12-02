@@ -324,14 +324,46 @@ body:not(.loading) .loader-m { animation: ldpop .5s cubic-bezier(.3, 1.6, .5, 1)
 .nums .uf > .uf-typing { justify-content: flex-start !important; align-self: stretch; }
 .nums-grid { align-items: start; }
 
-/* ===== Intro sentence with inline pills ===== */
-.intro-line { padding: 110px 20px 70px; background: var(--navy); }
-.intro-line p { width: min(980px, 100%); margin: 0 auto; font: 500 clamp(24px, 3vw, 38px)/1.6 Inter, sans-serif; letter-spacing: -.01em; color: #eaf4fc; }
-.ip { display: inline-flex; align-items: center; gap: .35em; padding: .05em .5em; margin: 0 .08em; border-radius: .45em; background: #13325a; border: 1px solid rgba(168, 228, 255, .22); font-size: .82em; font-weight: 600; line-height: 1.5; vertical-align: .08em; white-space: nowrap; }
-.ip svg { width: .9em; height: .9em; color: #8fd8ff; }
-.ip.ok { color: #0a2240; background: #8fd8ff; border-color: #8fd8ff; }
-.ip.ok i { width: .5em; height: .5em; border-radius: 50%; background: #0a2240; }
-.ip.price { color: #0a2240; background: #a8e4ff; border-color: #a8e4ff; font-weight: 800; }
+/* ===== The short version: statement + live spec card ===== */
+.intro-line { position: relative; padding: 112px 20px 92px; background: #0b1d36; overflow: hidden; isolation: isolate; }
+.intro-line::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 52% 64% at 10% 16%, rgba(64, 138, 205, .28), transparent 68%), radial-gradient(ellipse 44% 56% at 92% 86%, rgba(168, 228, 255, .1), transparent 70%); pointer-events: none; }
+.intro-line::after { content: ""; position: absolute; inset: 0; z-index: -1; background-image: radial-gradient(rgba(168, 228, 255, .16) 1px, transparent 1px); background-size: 26px 26px; -webkit-mask-image: radial-gradient(ellipse 62% 70% at 50% 40%, #000, transparent 76%); mask-image: radial-gradient(ellipse 62% 70% at 50% 40%, #000, transparent 76%); opacity: .4; pointer-events: none; }
+.intro-in { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(300px, .72fr); align-items: center; gap: clamp(36px, 6vw, 84px); width: min(1080px, 100%); margin: 0 auto; }
+.intro-copy .eyebrow { margin-bottom: 20px; }
+.intro-h { font-family: Inter, system-ui, sans-serif; font-weight: 600; font-size: clamp(27px, 3.3vw, 44px); line-height: 1.16; letter-spacing: -.035em; color: #eaf4fc; text-wrap: balance; }
+.intro-h .hl { color: var(--ice); white-space: nowrap; background: linear-gradient(180deg, transparent 72%, rgba(108, 196, 245, .24) 72%, rgba(108, 196, 245, .24) 94%, transparent 94%); }
+.intro-sub { max-width: 44ch; margin: 22px 0 0; font-size: 16.5px; line-height: 1.65; color: #b9d2e8; }
+.intro-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 26px; padding-bottom: 4px; font-size: 15px; font-weight: 700; color: #fff; border-bottom: 1px solid rgba(168, 228, 255, .35); transition: color .2s, gap .25s var(--ease), border-color .2s; }
+.intro-link:hover { color: var(--ice); gap: 13px; border-color: var(--ice); }
+.intro-link svg { width: 16px; height: 16px; }
+
+.intro-card { position: relative; padding: 24px 24px 18px; border-radius: 22px; background: linear-gradient(180deg, rgba(31, 76, 128, .92), rgba(19, 50, 90, .96)); border: 1px solid rgba(168, 228, 255, .18); box-shadow: 10px 12px 0 rgba(168, 228, 255, .06), 0 34px 64px -32px rgba(0, 0, 0, .85), inset 0 1px 0 rgba(255, 255, 255, .1); }
+.intro-momo { position: absolute; top: -42px; right: 22px; width: 74px; }
+.intro-card-head { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #8fb2d4; }
+.intro-card-head i { width: 7px; height: 7px; border-radius: 50%; background: #8fd8ff; box-shadow: 0 0 0 3px rgba(143, 216, 255, .14); animation: introPulse 2.6s ease-in-out infinite; }
+@keyframes introPulse { 0%, 100% { box-shadow: 0 0 0 3px rgba(143, 216, 255, .14); } 50% { box-shadow: 0 0 0 6px rgba(143, 216, 255, .04); } }
+.intro-card dl { margin: 16px 0 0; }
+.intro-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px dashed rgba(168, 228, 255, .16); }
+.intro-row:first-child { border-top: 0; }
+.intro-row dt { font-size: 13px; color: #93b3d1; }
+.intro-row dd { margin: 0; text-align: right; font-size: 15px; font-weight: 700; color: #f2fbff; }
+.intro-row dd a { color: var(--ice); text-decoration: underline; text-decoration-color: rgba(168, 228, 255, .4); text-underline-offset: 3px; }
+.intro-row dd a:hover { text-decoration-color: var(--ice); }
+.intro-row dd.intro-free { font-family: Rubik, sans-serif; font-weight: 800; color: var(--ice); }
+.intro-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; padding-top: 14px; border-top: 1px solid rgba(168, 228, 255, .14); font-size: 11.5px; font-weight: 600; color: #8fb2d4; }
+.intro-chip { padding: 4px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #0a2240; background: var(--ice); }
+@media (max-width: 900px) {
+  .intro-line { padding: 92px 20px 80px; }
+  .intro-in { grid-template-columns: 1fr; gap: 52px; }
+  .intro-card { max-width: 520px; }
+  .intro-momo { top: -38px; }
+}
+@media (max-width: 520px) {
+  .intro-card { padding: 22px 20px 16px; }
+  .intro-card-foot { flex-wrap: wrap; }
+}
+@media (max-width: 640px) { .intro-h .hl { white-space: normal; } }
+@media (prefers-reduced-motion: reduce) { .intro-card-head i { animation: none; } }
 
 /* ===== Works with every game ===== */
 .games-strip { position: relative; padding: 110px 0 170px; background: radial-gradient(ellipse 70% 60% at 50% 0%, #1f4b7e, transparent 70%), var(--navy-2); overflow: visible; }
@@ -409,10 +441,8 @@ body:not(.loading) .loader-m { animation: ldpop .5s cubic-bezier(.3, 1.6, .5, 1)
 .safe { overflow: hidden; background: linear-gradient(180deg, #0b1d36, #0f2747) !important; }
 .sc.dim { opacity: .9; }
 
-/* Intro and stats: calmer pills, softer stat tiles */
+/* Intro and stats: calm backdrop, softer stat tiles */
 .intro-line { background: #0b1d36 !important; }
-.ip { background: rgba(168, 228, 255, .08) !important; border-color: rgba(168, 228, 255, .28) !important; border-radius: 999px !important; padding: .02em .6em !important; }
-.ip.ok, .ip.price { background: #8fd8ff !important; border-color: #8fd8ff !important; color: #0a2240 !important; }
 @media (max-width: 700px) { .games-strip { padding-bottom: 170px !important; } .feats-momo { width: 76px; left: 62%; top: 30px; } .feats { padding-top: 150px !important; } }
 .games-strip { padding-bottom: 300px !important; margin-bottom: 0 !important; }
 .games-strip .gs-momo { bottom: 96px !important; right: 18% !important; }
