@@ -456,3 +456,30 @@ body:not(.loading) .loader-m { animation: ldpop .5s cubic-bezier(.3, 1.6, .5, 1)
 .games-strip { padding-bottom: 260px !important; }
 .feats { background: linear-gradient(180deg, #102a4c 0px, #102a4c 100px, #2f6fae 118px, #2a64a0 40%, #1f4f84 100%) !important; }
 .safe > .drift-edge { display: none; }
+
+/* ===== Fixes: release trail line, Friends card, matching trust + download sections ===== */
+.n2-track::before { display: none; }
+.n2-stop::before { content: ""; position: absolute; left: 0; right: 0; bottom: 59px; height: 4px; background: repeating-linear-gradient(90deg, #a8e4ff 0 14px, transparent 14px 24px); opacity: .55; }
+.n2-stop:first-child::before { left: 50%; }
+.n2-stop:last-child::before { right: 50%; }
+.n2-momo { bottom: 84px; width: 64px; }
+.n2-track { padding-top: 136px; scrollbar-width: none; }
+.n2-track::-webkit-scrollbar { display: none; }
+
+.demo-friends { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.demo-friends .fd { display: grid; justify-items: center; gap: 4px; width: 74px; }
+.demo-friends i { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #24507f; font: 800 15px Rubik, sans-serif; font-style: normal; color: #e4f2fc; }
+.demo-friends i::after { content: ""; position: absolute; right: -1px; bottom: -1px; width: 12px; height: 12px; border-radius: 50%; border: 3px solid #0f2238; background: #5b6b80; }
+.demo-friends .p2 i::after { background: #4ade80; }
+.demo-friends .p1 i::after { background: #60a5fa; }
+.demo-friends .p0 { opacity: .5; }
+.demo-friends b { font-size: 10.5px; font-weight: 600; color: #cfe2f3; max-width: 74px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.demo-friends .p2 b { color: #4ade80; }
+.demo-friends em { font-style: normal; font: 700 10px Rubik, sans-serif; padding: 2px 10px; border-radius: 999px; background: #4ade80; color: #06260f; }
+
+/* Trust and download read as one night scene: same base colour where they meet, same card style. */
+.safe { background: linear-gradient(180deg, #0b1d36, #0f2747) !important; }
+.last { background: radial-gradient(ellipse 60% 55% at 50% 42%, #1f4f84 0%, #13345c 55%, #0f2747 100%) !important; }
+.safe-list > div { background: rgba(11, 29, 54, .72) !important; border: 1px solid rgba(255, 255, 255, .06) !important; border-radius: 20px !important; }
+.safe::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 150px; z-index: 1; background: linear-gradient(180deg, transparent, #13345c); pointer-events: none; }
+.last { background: radial-gradient(ellipse 50% 42% at 50% 46%, rgba(38, 92, 150, .85), transparent 75%), #13345c !important; }
