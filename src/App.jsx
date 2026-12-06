@@ -36,6 +36,19 @@ const Party = lazy(PAGES.party);
 const Wrapped = lazy(PAGES.wrapped);
 const PageLoading = () => <div className="page"><Skeleton w={180} h={26} /><Skeleton w="45%" h={12} style={{ marginTop: 12 }} /></div>;
 
+// Beta test builds (installer/build.ps1 -Beta) are marked loudly so nobody mistakes them for a release.
+const BETA = import.meta.env.VITE_MOONY_BETA === "1";
+if (BETA) document.title = "Moony BETA — test build";
+function BetaMarks() {
+  return (
+    <div className="beta-marks" aria-hidden>
+      <div className="beta-strip"><span>BETA BUILD · TEST VERSION · NOT A RELEASE · BETA BUILD · TEST VERSION · NOT A RELEASE · BETA BUILD · TEST VERSION · NOT A RELEASE</span></div>
+      <div className="beta-ribbon">BETA</div>
+      <div className="beta-water">{Array.from({ length: 24 }, (_, i) => <b key={i}>TEST BUILD</b>)}</div>
+    </div>
+  );
+}
+
 export default function App() {
   return <AppProvider><Frame /></AppProvider>;
 }
@@ -168,6 +181,7 @@ function Frame() {
       <div className="eng-stack"><FoundUs /><FeedbackNudge onOpen={() => setFb(true)} /></div>
       {fb && <FeedbackModal onClose={() => setFb(false)} />}
       <UpdateBanner />
+      {BETA && <BetaMarks />}
       <Toasts />
       <KeyHelp />
       <ResizeHandles />
