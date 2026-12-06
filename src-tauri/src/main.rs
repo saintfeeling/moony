@@ -103,6 +103,18 @@ async fn ipc(app: tauri::AppHandle, channel: String, args: Vec<Value>) -> Result
             }
             open_detached("cmd", &["/C", "start", "", &url]).map(|_| json!(true))
         }
+        // Opens the newest installed Roblox Studio; false when Studio isn't installed.
+        "studio:open" => {
+            let root = std::path::PathBuf::from(std::env::var("LOCALAPPDATA").unwrap_or_default()).join("Roblox").join("Versions");
+            let newest = std::fs::read_dir(&root).ok().into_iter().flatten().flatten()
+                .map(|e| e.path().join("RobloxStudioBeta.exe"))
+                .filter(|p| p.is_file())
+                .max_by_key(|p| p.metadata().and_then(|m| m.modified()).ok());
+            match newest {
+                Some(exe) => open_detached(&exe.to_string_lossy(), &[]).map(|_| json!(true)),
+                None => Ok(json!(false)),
+            }
+        }
         "open:path" => {
             let p = a(0).as_str().unwrap_or_default().to_string();
             open_detached("explorer", &[&p]).map(|_| json!(true))

@@ -1,6 +1,6 @@
 [package]
 name = "moony"
-version = "4.3.9"
+version = "4.4.0"
 edition = "2021"
 description = "Moony, a free Roblox launcher"
 

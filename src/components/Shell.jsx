@@ -5,7 +5,7 @@ import { DISCORD_URL } from "../lib/links";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SlidersHorizontal, CloudMoon, MessageSquareHeart, LayoutDashboard, MessageSquare, Newspaper, Shirt, Wand2, ArrowLeft, LibraryBig, ShoppingBag, ChartNoAxesColumn, Server, CheckCircle2, ChevronDown, Compass, Heart, Home, Info, Minus, PanelRight, Play, Search, Settings, Square, Copy, UserPlus, Users, UsersRound, X, AlertCircle, Layers, Gauge, PartyPopper, Sparkles, PanelLeft, WifiOff } from "lucide-react";
 import { useApp } from "../lib/store";
-import { win } from "../lib/bridge";
+import { win, openStudio } from "../lib/bridge";
 import { cleanName } from "../lib/format";
 import { prefetch } from "../lib/pages";
 import { Avatar, Img, Odo } from "./ui";
@@ -90,6 +90,27 @@ export function TitleBar() {
         )}
       </div>
     </header>
+  );
+}
+
+// Roblox Studio's mark: a blue tile with a tilted square outline.
+const StudioIcon = () => (
+  <svg className="studio-ic" viewBox="0 0 24 24" aria-hidden><rect x="1" y="1" width="22" height="22" rx="6" fill="#00a2ff" /><rect x="6.3" y="6.3" width="11.4" height="11.4" rx="1.2" transform="rotate(15 12 12)" fill="none" stroke="#fff" strokeWidth="2.6" /></svg>
+);
+
+function StudioButton() {
+  const { toast } = useApp();
+  const [busy, setBusy] = useState(false);
+  const open = async () => {
+    setBusy(true);
+    const ok = await openStudio();
+    toast(ok ? "Opening Roblox Studio" : "Roblox Studio isn't installed, so its download page opened", ok ? "success" : "info");
+    setTimeout(() => setBusy(false), 1500);
+  };
+  return (
+    <button className={"sb-studio" + (busy ? " busy" : "")} onClick={open} disabled={busy} title="Open Roblox Studio">
+      <StudioIcon /><span>Roblox Studio</span>
+    </button>
   );
 }
 
@@ -195,6 +216,7 @@ export function Sidebar() {
       </nav>
       {!found && <div className="sb-foot">{NAV.filter((n) => n.group === 4).map(item)}</div>}
       <SideNowPlaying />
+      <StudioButton />
       <AccountMenu />
     </aside>
   );

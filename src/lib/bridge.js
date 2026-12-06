@@ -38,6 +38,13 @@ export async function launchGame(placeId, opts = {}) {
 export const robloxInstall = () => (isDesktop ? desktop.install() : Promise.resolve(null));
 export const setFpsCap = (fps) => (isDesktop ? desktop.setFps(fps) : Promise.resolve({ ok: false, error: "Only available in the desktop app" }));
 export const win = desktop?.win ?? null;
+
+/** Open Roblox Studio; if it isn't installed, open Roblox's Studio download page instead. */
+export async function openStudio() {
+  const opened = desktop?.openStudio ? await desktop.openStudio().catch(() => false) : false;
+  if (!opened) window.open("https://create.roblox.com/download/studio");
+  return opened;
+}
 export const startupApi = desktop?.startup ?? null;
 export const avatarApi = desktop?.avatar ?? null;
 export const gameViewApi = desktop?.gameView ?? null;

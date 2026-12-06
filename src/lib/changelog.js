@@ -1,5 +1,12 @@
 export const CHANGELOG = [
   {
+    version: "4.4.0",
+    title: "Roblox Studio button",
+    items: [
+      "A Roblox Studio button above your profile opens Studio in one click, or its download page if you don't have it yet.",
+    ],
+  },
+  {
     version: "4.3.9",
     title: "Friends and For you",
     items: [

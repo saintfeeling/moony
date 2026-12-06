@@ -274,6 +274,7 @@ if (window.__TAURI_INTERNALS__ && !window.orbit) {
       wearOutfit: async (acc, id) => { await withSession(acc, (c) => roblox.wearOutfit(c, id)); await withSession(acc, (c) => roblox.redraw(c)); return true; },
     },
     openRobloxPage: (_acc, url) => rust("open:url", url),
+    openStudio: () => rust("studio:open"),
     setPrefs: (p) => { prefs = p || {}; rust("hud:enabled", !!(prefs.hud?.enabled || prefs.hud?.crosshair?.on)).catch(() => {}); return rust("store:set", "prefs", p).catch(() => {}); },
     setZoom: () => Promise.resolve(true),
     setRadius: (r) => rust("ui:radius", Number(r) || 0),

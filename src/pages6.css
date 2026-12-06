@@ -326,3 +326,12 @@ html[style*="--ui-font"] body, html[style*="--ui-font"] button, html[style*="--u
 .beta-ribbon { position: absolute; top: 34px; right: -54px; width: 210px; padding: 7px 0; transform: rotate(40deg); background: #ff2d55; color: #fff; text-align: center; font: 900 22px/1 Rubik, sans-serif; letter-spacing: .22em; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
 .beta-water { position: absolute; inset: -20%; display: flex; flex-wrap: wrap; gap: 90px 120px; align-content: center; justify-content: center; transform: rotate(-24deg); opacity: .05; }
 .beta-water b { font: 900 64px/1 Rubik, sans-serif; color: #fff; white-space: nowrap; }
+/* Roblox Studio button, above the profile in the sidebar */
+.sb-studio { display: flex; align-items: center; gap: 10px; width: calc(100% - 16px); margin: 6px 8px 4px; padding: 8px 10px; border: 1px solid rgba(0, 162, 255, .28); border-radius: 12px; background: linear-gradient(180deg, rgba(0, 162, 255, .14), rgba(0, 162, 255, .06)); color: var(--text, #eef3fb); font: 600 13px/1 inherit; cursor: pointer; text-align: left; transition: background .15s, border-color .15s, transform .1s; }
+.sb-studio:hover { background: linear-gradient(180deg, rgba(0, 162, 255, .24), rgba(0, 162, 255, .1)); border-color: rgba(0, 162, 255, .5); }
+.sb-studio:active { transform: scale(.97); }
+.sb-studio:focus-visible { outline: 2px solid #00a2ff; outline-offset: 2px; }
+.sb-studio .studio-ic { width: 22px; height: 22px; flex: none; }
+.sb-studio.busy { opacity: .6; cursor: default; }
+.nav-collapsed .sb-studio { justify-content: center; padding: 8px; }
+.nav-collapsed .sb-studio span { display: none; }
