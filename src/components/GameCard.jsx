@@ -5,13 +5,14 @@ import { isHot } from "../lib/hot";
 import { prefetch } from "../lib/pages";
 import { useApp } from "../lib/store";
 import { ago, cleanName, compact } from "../lib/format";
-import { Img, Skeleton, Odo } from "./ui";
+import { Avatar, Img, Skeleton, Odo } from "./ui";
 
 /** The one game card used across Moony: a rounded cover leaned back toward the viewer, like the Moony Tweaks library. */
 export function GameCard({ game }) {
-  const { openGame, play, isFavorite, toggleFavorite } = useApp();
+  const { openGame, play, isFavorite, toggleFavorite, friends } = useApp();
   const fav = isFavorite(game.universeId);
   const name = cleanName(game.name);
+  const here = friends.data.filter((f) => inGame(f.presence, game, name));
   const [menu, setMenu] = useState(null);
   return (
     <>
@@ -20,6 +21,7 @@ export function GameCard({ game }) {
       <div className="gcard-art">
         <Img src={game.icon} alt="" />
         {game.playing != null && <span className="gcard-live"><i /><Odo value={compact(game.playing)} /></span>}
+        {here.length > 0 && <span className="gcard-friends" title={here.map((f) => f.displayName).join(", ") + " playing now"}>{here.slice(0, 3).map((f) => <Avatar key={f.id} src={f.avatar} size={22} alt={f.name} />)}{here.length > 3 && <b>+{here.length - 3}</b>}</span>}
         {isHot(game) && <span className="gcard-hot" title="Player count is way up today"><Flame size={11} fill="currentColor" />Hot</span>}
         <button className={"gcard-fav" + (fav ? " on" : "")} aria-label={fav ? "Remove from favorites" : "Add to favorites"} aria-pressed={fav}
           onClick={(e) => { e.stopPropagation(); toggleFavorite(game); }}><Heart size={14} fill={fav ? "currentColor" : "none"} /></button>
@@ -36,6 +38,9 @@ export function GameCard({ game }) {
     </>
   );
 }
+
+/** A friend is in this game right now (Roblox may hide the ids, so the game name is the last resort). */
+const inGame = (p, g, name) => p?.type === 2 && ((g.placeId && (Number(p.placeId) === Number(g.placeId) || Number(p.rootPlaceId) === Number(g.placeId))) || (p.universeId && Number(p.universeId) === Number(g.universeId)) || (!!p.lastLocation && cleanName(p.lastLocation) === name));
 
 // Cards lean slightly toward the cursor.
 function tilt(e) {

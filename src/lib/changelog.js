@@ -1,5 +1,16 @@
 export const CHANGELOG = [
   {
+    version: "4.3.9",
+    title: "Friends and For you",
+    items: [
+      "Home shows your friends, in a game first, then online, then offline, with a Join button for friends in a game.",
+      "A For you row on Home and Discover finds games like the ones you play most.",
+      "Playing now shows the game your friend is in, and game cards show which friends are playing.",
+      "Hidden gems scrolls again, and Home is shorter and easier to read.",
+      "Closing Moony quits it properly, so the shortcut always opens it again.",
+    ],
+  },
+  {
     version: "4.3.8",
     title: "Setup opens again",
     items: [

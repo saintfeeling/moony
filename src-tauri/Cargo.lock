@@ -2414,7 +2414,7 @@ dependencies = [
 
 [[package]]
 name = "moony"
-version = "4.3.8"
+version = "4.3.9"
 dependencies = [
  "aes-gcm",
  "base64 0.22.1",

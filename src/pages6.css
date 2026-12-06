@@ -265,9 +265,9 @@ kbd { padding: 1px 7px; border-radius: 6px; background: var(--surface-3); border
 .wrapped-facts small { display: block; color: var(--text-2); }
 @media (max-width: 860px) { .wrapped-layout { grid-template-columns: 1fr; } }
 
-.for-you { display: grid; gap: 6px; margin-bottom: 14px; }
+.for-you { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin-bottom: 14px; }
 .for-you-row { display: flex; gap: 12px; padding-bottom: 6px; }
-.for-you-item { flex: 0 0 300px; }
+.for-you-item { flex: 0 0 300px; min-width: 0; }
 
 html[style*="--ui-font"] body, html[style*="--ui-font"] button, html[style*="--ui-font"] input, html[style*="--ui-font"] select, html[style*="--ui-font"] textarea { font-family: var(--ui-font) !important; }
 
@@ -292,3 +292,30 @@ html[style*="--ui-font"] body, html[style*="--ui-font"] button, html[style*="--u
 .rn-link { border: 0; background: none; padding: 0; font: inherit; font-size: 13px; color: var(--text-3); cursor: pointer; }
 .rn-link:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .rn-foot .btn.primary { min-width: 92px; }
+/* Home friends row */
+.home-friends .section-head { display: flex; align-items: center; justify-content: space-between; }
+.home-friends h2 small { color: var(--muted); font-weight: 500; font-size: 12px; margin-left: 6px; }
+.hf-row { gap: 4px !important; padding: 4px 0 8px !important; }
+.hf { flex: 0 0 92px; display: grid; justify-items: center; gap: 3px; padding: 8px 4px; border: 0; border-radius: 12px; background: none; color: inherit; cursor: pointer; text-align: center; transition: background .15s; }
+.hf:hover { background: rgba(255,255,255,.05); }
+.hf:active { transform: scale(.96); }
+.hf:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.hf b { font-size: 12.5px; max-width: 84px; margin-top: 4px; }
+.hf small { font-size: 11px; max-width: 84px; color: var(--muted); }
+.hf small.st2 { color: #4ade80; }
+.hf small.st1 { color: #60a5fa; }
+.hf.off .avatar-img { opacity: .5; filter: grayscale(.6); }
+/* Playing now: real game art with a fade so the name stays readable on any picture */
+.frame.nf .fr-now .fr-now-art { position: relative; height: 112px; overflow: hidden; }
+.frame.nf .fr-now .fr-now-art .img { height: 100%; }
+.frame.nf .fr-now .fr-now-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, color-mix(in srgb, var(--surface) 70%, transparent) 70%, var(--surface)); pointer-events: none; }
+.frame.nf .fr-now .fr-now-body { margin-top: -40px; }
+.frame.nf .fr-now .fr-now-body b { text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+.hf-join { margin-top: 3px; padding: 3px 12px; border: 0; border-radius: 999px; background: #4ade80; color: #06260f; font: 600 11px/1.4 inherit; cursor: pointer; }
+.hf-join:hover { filter: brightness(1.1); }
+.hf-join:active { transform: scale(.94); }
+/* Friends playing this game, on any game card */
+.gcard-friends { position: absolute; left: 8px; bottom: 8px; display: flex; align-items: center; padding: 2px 6px 2px 2px; border-radius: 999px; background: rgba(8,14,28,.78); z-index: 2; }
+.gcard-friends .avatar-img { box-shadow: 0 0 0 2px #4ade80; border-radius: 50%; }
+.gcard-friends .avatar-img + .avatar-img { margin-left: -7px; }
+.gcard-friends b { font-size: 11px; color: #fff; margin-left: 4px; }

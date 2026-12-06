@@ -24,22 +24,30 @@ const SEARCHES = "moony:searches";
 const loadSearches = () => { try { return JSON.parse(localStorage.getItem(SEARCHES)) || []; } catch { return []; } };
 const SUGGEST = ["tycoon", "obby", "horror", "simulator", "anime", "racing"];
 
-function ForYou({ allGames }) {
+/** A feed like a "for you" page: games in the genres you play most (weighted by your playtime), minus ones you've played. */
+export function ForYou({ allGames }) {
   const { playtime } = useApp();
   const played = useMemo(() => new Set(Object.keys(playtime.games || {}).map(Number)), [playtime.games]);
-  const topU = useMemo(() => Object.entries(playtime.games || {}).sort((a, b) => b[1].seconds - a[1].seconds)[0]?.[0], [playtime.games]);
-  const top = useAsync(() => (topU ? api("gameDetails", Number(topU)) : null), [topU]);
-  const genre = top.data?.genre && GENRES.includes(top.data.genre) ? top.data.genre : null;
-  const similar = useAsync(() => (genre ? api("genreGames", genre) : null), [genre]);
+  const top = useMemo(() => Object.entries(playtime.games || {}).sort((a, b) => b[1].seconds - a[1].seconds).slice(0, 3), [playtime.games]);
+  const key = top.map(([u]) => u).join(",");
+  const feed = useAsync(async () => {
+    if (!top.length) return null;
+    const weight = {};
+    const details = await Promise.all(top.map(([u]) => api("gameDetails", Number(u)).catch(() => null)));
+    details.forEach((d, i) => { if (d?.genre && GENRES.includes(d.genre)) weight[d.genre] = (weight[d.genre] || 0) + top[i][1].seconds; });
+    const lists = await Promise.all(Object.keys(weight).map((g) => api("genreGames", g).catch(() => [])));
+    const total = Object.values(weight).reduce((a, b) => a + b, 0) || 1, seen = new Set();
+    return { names: details.filter(Boolean).map((d) => d.name), games: lists.flat().filter((g) => !seen.has(g.universeId) && seen.add(g.universeId)).map((g) => ({ g, w: 0.4 + (weight[g.genre] || 0) / total })) };
+  }, [key]);
   const score = (g) => (g.rating ?? 70) * Math.log10((g.playing || 0) + 10);
-  const because = useMemo(() => (similar.data || []).filter((g) => !played.has(Number(g.universeId)) && (g.rating ?? 0) >= 75).sort((a, b) => score(b) - score(a)).slice(0, 12), [similar.data, played]);
+  const forYou = useMemo(() => (feed.data?.games || []).filter(({ g }) => !played.has(Number(g.universeId)) && (g.rating ?? 0) >= 72).sort((a, b) => score(b.g) * b.w - score(a.g) * a.w).slice(0, 18).map(({ g }) => g), [feed.data, played]);
   const gems = useMemo(() => allGames.filter((g) => !played.has(Number(g.universeId)) && (g.rating ?? 0) >= 88 && g.playing >= 150 && g.playing <= 8000).sort((a, b) => b.rating - a.rating).slice(0, 12), [allGames, played]);
-  if (!because.length && !gems.length) return null;
+  if (!forYou.length && !gems.length) return null;
   return (
     <div className="for-you">
-      {because.length > 0 && <>
-        <div className="results-head"><span>Because you played <b>{top.data?.name}</b></span><small>{genre}</small></div>
-        <Scroller className="for-you-row">{because.map((g) => <div className="for-you-item" key={g.universeId}><GameCard game={g} /></div>)}</Scroller>
+      {forYou.length > 0 && <>
+        <div className="results-head"><span>For you</span><small>Because you play {feed.data.names.map(cleanName).join(", ")}</small></div>
+        <Scroller className="for-you-row">{forYou.map((g) => <div className="for-you-item" key={g.universeId}><GameCard game={g} /></div>)}</Scroller>
       </>}
       {gems.length > 0 && <>
         <div className="results-head"><span>Hidden gems</span><small>Loved by players, not crowded yet</small></div>

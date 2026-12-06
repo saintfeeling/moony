@@ -178,13 +178,24 @@ function PlayingNow({ people, onJoin }) {
   );
 }
 
+/** The game a friend is in. Roblox often leaves out universeId, so fall back to the place, then to a search by the game's name. */
+export function useFriendGame(presence) {
+  const { universeId, placeId, rootPlaceId, lastLocation } = presence || {};
+  return useAsync(async () => {
+    let uid = universeId;
+    if (!uid && (rootPlaceId || placeId)) uid = await api("placeUniverse", rootPlaceId || placeId).catch(() => null);
+    if (!uid && lastLocation) uid = (await api("search", lastLocation).catch(() => []))[0]?.universeId;
+    return uid ? api("gameDetails", uid) : null;
+  }, [universeId, placeId, rootPlaceId, lastLocation]);
+}
+
 function NowCard({ p, onJoin }) {
   const { openProfile } = useApp();
-  const uid = p.presence?.universeId;
-  const game = useAsync(() => (uid ? api("gameDetails", uid) : null), [uid]);
+  const game = useFriendGame(p.presence);
+  const art = game.data?.banner || game.data?.icon;
   return (
     <div className="fr-now-card" onClick={() => openProfile(p)}>
-      <div className="fr-now-art">{game.data?.icon && <Img src={game.data.icon} />}</div>
+      <div className="fr-now-art">{art && <Img src={art} />}</div>
       <div className="fr-now-body">
         <Avatar src={p.avatar} size={36} alt={p.name} status={2} />
         <div className="grow"><b className="ellipsis">{p.displayName}</b><small className="ellipsis">{p.presence?.lastLocation || game.data?.name || "In a game"}</small></div>

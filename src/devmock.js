@@ -23,6 +23,13 @@ if (import.meta.env.DEV && typeof window !== "undefined" && !window.orbit && loc
       skyOnline: () => ok(status()), skyImport: () => Promise.resolve({ cancelled: true }),
     },
     fflags: { get: () => Promise.resolve({ flags, installed: true, version: "version-2c6fd5e09aaf4cfa", upToDate: true }), set: (f) => { flags = f; return Promise.resolve({ flags, installed: true, upToDate: true }); }, presets: () => Promise.resolve({ ...presets, online: false }) },
+    // A signed-in account with friends in every state, and some playtime, for the Home friends row and For you feed.
+    auth: (() => {
+      const f = (id, displayName, type, lastLocation, rootPlaceId) => ({ id, name: displayName.toLowerCase(), displayName, avatar: null, presence: { type, label: ["Offline", "Online", "In game"][type], lastLocation, rootPlaceId } });
+      const friends = [f(11, "Offline_Ollie", 0), f(12, "kukurin_4g", 2, "Murder Mystery 2", 142823291), f(13, "Bea", 1), f(14, "Zed", 2, "Brookhaven 🏡RP"), f(15, "Nora", 0), f(16, "Pip", 1)];
+      return { restore: () => Promise.resolve([{ id: 1, name: "you", displayName: "You" }]), sessions: () => Promise.resolve([1]), friends: () => Promise.resolve(friends), robux: () => Promise.resolve(0), presence: () => Promise.resolve({}) };
+    })(),
+    playtime: { get: () => Promise.resolve({ games: { 66654135: { seconds: 40000 }, 1686885941: { seconds: 22000 }, 383310974: { seconds: 9000 } }, days: {}, history: [], sessions: [], now: null }), onUpdate: () => () => {}, onNow: () => () => {} },
     hud: { status: () => Promise.resolve({ showing: false, roblox: false, size: { width: 1920, height: 1080 } }), onStatus: () => () => {} },
     media: { get: () => Promise.resolve(null), onChange: () => () => {} },
     versions: (() => {

@@ -5,7 +5,6 @@ use std::process::Command;
 use std::os::windows::process::CommandExt;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::Manager;
 
 const RUN_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
 
@@ -31,7 +30,7 @@ pub fn startup_set(on: bool) -> Value {
 }
 
 pub fn show(app: &tauri::AppHandle) {
-    if let Some(w) = app.get_webview_window("main") { let _ = w.show(); let _ = w.unminimize(); let _ = w.set_focus(); }
+    crate::show_main(app);
 }
 
 pub fn start(app: &tauri::AppHandle) -> tauri::Result<()> {
@@ -39,7 +38,7 @@ pub fn start(app: &tauri::AppHandle) -> tauri::Result<()> {
     let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&open, &quit])?;
     let mut b = TrayIconBuilder::with_id("moony").tooltip("Moony").menu(&menu).show_menu_on_left_click(false)
-        .on_menu_event(|app, e| match e.id().as_ref() { "open" => show(app), "quit" => app.exit(0), _ => {} })
+        .on_menu_event(|app, e| match e.id().as_ref() { "open" => show(app), "quit" => crate::quit(app), _ => {} })
         .on_tray_icon_event(|t, e| if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = e { show(t.app_handle()); });
     if let Some(icon) = app.default_window_icon() { b = b.icon(icon.clone()); }
     b.build(app)?;

@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import { History, Play, Rocket, Server, Sparkles, TrendingUp, Users } from "lucide-react";
+import { History, Play, Server, TrendingUp, Users } from "lucide-react";
 import { useApp } from "../lib/store";
 import { cleanName, compact } from "../lib/format";
 import { Carousel } from "../components/Carousel";
 import { GameCard, GameCardSkeleton } from "../components/GameCard";
-import { NowPlaying, PlaytimeSection } from "../components/Playtime";
-import { ErrorState, Img, Odo, Skeleton } from "../components/ui";
+import { NowPlaying } from "../components/Playtime";
+import { Avatar, ErrorState, Img, Odo, Skeleton } from "../components/ui";
+import { Scroller } from "../components/Scroller";
+import { ForYou } from "./Discover";
 import { DiscordIcon } from "../components/DiscordIcon";
 import { DISCORD_URL } from "../lib/links";
 
@@ -24,6 +26,7 @@ export default function Home() {
         <DiscordFrame />
       </div>
       <NowPlaying />
+      <FriendsStrip />
       {sorts.status === "error" && !recent.length ? <ErrorState message={sorts.error} onRetry={loadSorts} /> : (
         <section className="covers-sec">
           <header className="section-head"><h2>{recent.length ? <><History size={16} />Jump back in</> : <><Users size={16} />Popular right now</>}</h2></header>
@@ -33,15 +36,39 @@ export default function Home() {
           </div>
         </section>
       )}
-      <PlaytimeSection />
+      <ForYou allGames={[...new Map(sorts.data.flatMap((s) => s.games).map((g) => [g.universeId, g])).values()]} />
       <Ranked games={popular.slice(0, 10)} loading={loading} />
       <Carousel title="Trending" icon={TrendingUp} games={pick(sorts.data, "top-trending")} loading={loading} />
-      <Carousel title="Recommended for you" icon={Sparkles} games={pick(sorts.data, "top-revisited")} loading={loading} />
-      <Carousel title="Up and coming" icon={Rocket} games={pick(sorts.data, "up-and-coming")} loading={loading} />
     </div>
   );
 }
 
+
+// Friends like Roblox home: in a game first, then online, then offline.
+function FriendsStrip() {
+  const { launchAs, friends, openProfile, setPage, joinFriend } = useApp();
+  const list = useMemo(() => [...friends.data].sort((a, b) => (b.presence?.type ?? 0) - (a.presence?.type ?? 0) || a.displayName.localeCompare(b.displayName)), [friends.data]);
+  if (!launchAs || !list.length) return null;
+  const on = list.filter((f) => f.presence?.type > 0).length;
+  return (
+    <section className="home-friends">
+      <header className="section-head"><h2><Users size={16} />Friends <small>{on} online</small></h2><button className="btn ghost sm" onClick={() => setPage("friends")}>See all</button></header>
+      <Scroller className="hf-row">
+        {list.map((f) => {
+          const st = f.presence?.type ?? 0;
+          return (
+            <div role="button" tabIndex={0} className={"hf" + (st ? "" : " off")} key={f.id} onClick={() => openProfile(f)} onKeyDown={(e) => e.key === "Enter" && openProfile(f)} title={f.displayName}>
+              <Avatar src={f.avatar} size={62} alt={f.name} status={st} />
+              <b className="ellipsis">{f.displayName}</b>
+              <small className={"ellipsis st" + st}>{st === 2 ? f.presence.lastLocation || "In game" : st ? "Online" : "Offline"}</small>
+              {st === 2 && <button className="hf-join" onClick={(e) => { e.stopPropagation(); joinFriend(f); }}>Join</button>}
+            </div>
+          );
+        })}
+      </Scroller>
+    </section>
+  );
+}
 
 const M_PATH = "M0 1 H1 V0 H3 V1 H4 V2 H6 V1 H7 V0 H9 V1 H10 V10 H7 V5 H6 V6 H4 V5 H3 V10 H0 Z";
 

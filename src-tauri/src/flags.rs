@@ -41,14 +41,31 @@ fn write(s: &mut Value) -> Result<(), String> {
     Ok(())
 }
 
+fn valid_flag_name(k: &str) -> bool {
+    k.len() >= 3 && k.len() <= 101 && k.chars().next().map(|c| c.is_ascii_alphabetic()).unwrap_or(false) && k.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+}
+
+// Internet data can be malformed or tampered with, so keep only presets and flags the app can actually save.
+fn clean_presets(v: &mut Value) {
+    let Some(list) = v["presets"].as_array_mut() else { return; };
+    list.retain_mut(|p| {
+        if p["name"].as_str().is_none() { return false; }
+        let Some(flags) = p["flags"].as_object_mut() else { return false; };
+        flags.retain(|k, val| valid_flag_name(k) && (val.is_string() || val.is_number() || val.is_boolean()));
+        !flags.is_empty()
+    });
+}
+
 pub async fn presets() -> Value {
     let online = async {
         let r = reqwest::Client::new().get("https://moonylauncher.xyz/fflags.json").timeout(std::time::Duration::from_secs(6)).send().await.ok()?;
         let v: Value = r.json().await.ok()?;
         v["presets"].is_array().then_some(v)
     }.await;
-    match online {
+    let mut v = match online {
         Some(mut v) => { v["online"] = json!(true); v }
         None => { let mut v: Value = serde_json::from_str(include_str!("fflag-presets.json")).unwrap_or(json!({ "presets": [] })); v["online"] = json!(false); v }
-    }
+    };
+    clean_presets(&mut v);
+    v
 }

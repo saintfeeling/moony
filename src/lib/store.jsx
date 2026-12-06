@@ -28,6 +28,7 @@ export const DEFAULT_SETTINGS = {
   defaultAccount: null,
   confirmLaunch: false,
   autoCloseRoblox: true,
+  closeToTray: false,
   autoRejoin: false,
   boost: false,
   liveBg: "off",
@@ -354,8 +355,8 @@ export function AppProvider({ children }) {
   const friendsOnline = friends.data.filter((f) => f.presence?.type > 0).length;
   useEffect(() => {
     const accent = themeById("moonlight").accent[0];
-    window.orbit?.setPrefs?.({ loading: s.loading, boost: !!s.boost, autoCloseRoblox: s.autoCloseRoblox, hud: { ...s.hud, friendsOnline, theme: "moonlight", accent }, activeAccountId: launchAs?.id ?? null, accent });
-  }, [s.loading, s.boost, s.autoCloseRoblox, s.hud, friendsOnline, launchAs?.id]);
+    window.orbit?.setPrefs?.({ loading: s.loading, boost: !!s.boost, autoCloseRoblox: s.autoCloseRoblox, closeToTray: !!s.closeToTray, hud: { ...s.hud, friendsOnline, theme: "moonlight", accent }, activeAccountId: launchAs?.id ?? null, accent });
+  }, [s.loading, s.boost, s.autoCloseRoblox, s.closeToTray, s.hud, friendsOnline, launchAs?.id]);
 
   useEffect(() => {
     window.orbit?.game?.watchUpdates(favorites.map((f) => f.universeId), s.alertsUpdates);

@@ -260,6 +260,43 @@ fn open_detached(cmd: &str, args: &[&str]) -> Result<(), String> {
     c.spawn().map(|_| ()).map_err(|e| e.to_string())
 }
 
+// Closing the window used to destroy only "main" while the hidden HUD (or a splash) kept the
+// process alive. The single-instance lock was still held, so clicking the shortcut launched a
+// second process that saw "main" was gone, did nothing and exited. Users had to kill moony.exe.
+static EXITING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+fn close_to_tray(app: &tauri::AppHandle) -> bool {
+    store::get(app, "prefs").map(|p| p["closeToTray"].as_bool().unwrap_or(false)).unwrap_or(false)
+}
+
+/// Quit for real, including any hidden HUD/splash windows, which on their own would keep the
+/// process (and the single-instance lock) alive with no visible window.
+pub(crate) fn quit(app: &tauri::AppHandle) {
+    EXITING.store(true, std::sync::atomic::Ordering::SeqCst);
+    app.exit(0);
+}
+
+/// The main window can be rebuilt if it was destroyed while the app kept running (e.g. by an
+/// older build, or after a close-to-tray sequence). Recreating it makes the shortcut always open Moony.
+pub(crate) fn show_main(app: &tauri::AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.unminimize();
+        let _ = w.show();
+        let _ = w.set_focus();
+        return;
+    }
+    let config = app.config().app.windows.iter().find(|c| c.label == "main").cloned();
+    if let Some(config) = config {
+        if let Ok(builder) = tauri::WebviewWindowBuilder::from_config(app, &config) {
+            if let Ok(w) = builder.build() {
+                round(&w);
+                let _ = w.show();
+                let _ = w.set_focus();
+            }
+        }
+    }
+}
+
 fn main() {
     // Without the WebView2 runtime Tauri can only show a bare error, so install it first if it is missing.
     let wv = webview2::ensure(true);
@@ -273,7 +310,7 @@ fn main() {
     }
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
-            if let Some(w) = app.get_webview_window("main") { let _ = w.unminimize(); let _ = w.show(); let _ = w.set_focus(); }
+            show_main(app);
             let _ = tauri::Emitter::emit(app, "app:argv", argv);
         }))
         .plugin(tauri_plugin_notification::init())
@@ -285,11 +322,7 @@ fn main() {
             if let Err(e) = tray::start(app.handle()) { eprintln!("tray: {e}"); }
             // Started with Windows: stay in the tray until opened.
             if std::env::args().any(|a| a == "--hidden") { if let Some(w) = app.get_webview_window("main") { let _ = w.hide(); } }
-            if let Some(w) = app.get_webview_window("main") {
-                round(&w);
-                let w2 = w.clone();
-                w.on_window_event(move |e| if matches!(e, tauri::WindowEvent::Resized(_) | tauri::WindowEvent::ScaleFactorChanged { .. }) { round(&w2); });
-            }
+            if let Some(w) = app.get_webview_window("main") { round(&w); }
             updater::start(app.handle().clone());
             #[cfg(debug_assertions)]
             if std::env::var("MOONY_DEVTOOLS").is_ok() { if let Some(w) = app.get_webview_window("main") { w.open_devtools(); } }
@@ -298,5 +331,25 @@ fn main() {
         .invoke_handler(tauri::generate_handler![ipc])
         .build(tauri::generate_context!())
         .expect("Moony failed to start")
-        .run(|_, e| if let tauri::RunEvent::Exit = e { boost::off(); });
+        .run(|app, e| match e {
+            tauri::RunEvent::WindowEvent { label, event, .. } if label == "main" => match event {
+                tauri::WindowEvent::Resized(_) | tauri::WindowEvent::ScaleFactorChanged { .. } => {
+                    if let Some(w) = app.get_webview_window("main") { round(&w); }
+                }
+                tauri::WindowEvent::CloseRequested { api, .. } => {
+                    if close_to_tray(app) {
+                        api.prevent_close();
+                        if let Some(w) = app.get_webview_window("main") { let _ = w.hide(); }
+                    } else {
+                        quit(app);
+                    }
+                }
+                tauri::WindowEvent::Destroyed => {
+                    if !EXITING.load(std::sync::atomic::Ordering::SeqCst) && !close_to_tray(app) { quit(app); }
+                }
+                _ => {}
+            },
+            tauri::RunEvent::Exit => { boost::off(); }
+            _ => {}
+        });
 }

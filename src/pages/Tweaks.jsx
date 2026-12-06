@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Brush, Check, Code2, FileUp, RotateCcw, Save, Sliders, Wand2, Braces, Eraser } from "lucide-react";
+import { Brush, Check, Code2, FileUp, Globe, Plus, RefreshCw, RotateCcw, Save, Sliders, Wand2, Braces, Eraser, WifiOff } from "lucide-react";
 import { MousePointer2, Type } from "lucide-react";
 import { useApp } from "../lib/store";
 import { fflagsApi, modsApi } from "../lib/bridge";
@@ -154,7 +154,9 @@ function FontPreview({ src }) {
   );
 }
 
-// FFlags: one JSON editor. What you save here is exactly what Roblox gets.
+// FFlags: online presets plus one JSON editor. What you save here is exactly what Roblox gets.
+const sameFlag = (a, b) => String(a) === String(b);
+
 function FFlags() {
   const { toast } = useApp();
   const [st, setSt] = useState(null);
@@ -175,7 +177,22 @@ function FFlags() {
     try { const s = await fflagsApi.set(parsed); setSt(s); setRaw(JSON.stringify(s.flags, null, 2)); toast("Flags saved. Restart Roblox to apply them.", "success"); }
     catch (e) { toast(e.message.replace(/^.*Error: /, ""), "error"); }
   };
+  const applyPreset = (p) => {
+    if (!valid) return toast("Fix the JSON first", "error");
+    const next = { ...parsed };
+    const on = Object.entries(p.flags).every(([k, v]) => Object.prototype.hasOwnProperty.call(next, k) && sameFlag(next[k], v));
+    if (on) for (const k of Object.keys(p.flags)) delete next[k];
+    else {
+      // Renderers conflict, so only one can be on at a time.
+      if (Object.keys(p.flags).some((k) => /^FFlagDebugGraphicsPrefer/.test(k))) for (const k of Object.keys(next)) if (/^FFlagDebugGraphicsPrefer/.test(k)) delete next[k];
+      Object.assign(next, p.flags);
+    }
+    edit(JSON.stringify(next, null, 2));
+    toast(on ? `${p.name} removed from your flags` : `${p.name} added. Save to apply.`, on ? "info" : "success");
+  };
   return (
+    <>
+    <PresetLibrary draft={valid ? parsed : null} onToggle={applyPreset} />
     <section className="twx-json">
       <header>
         <div><b>Engine flags</b><small>{valid ? `${count} flag${count === 1 ? "" : "s"}` : "Not valid JSON yet"}{dirty ? " · not saved" : ""}</small></div>
@@ -193,5 +210,56 @@ function FFlags() {
       </div>
       <p className={"twx-foot" + (err ? " bad" : "")}>{err || "Paste a JSON object of flags. Saving replaces all your flags. Roblox ignores flags that aren't on its allowlist. Ctrl+S saves."}</p>
     </section>
+    </>
+  );
+}
+
+// Preset library: fetched from moonylauncher.xyz by the desktop host, with a bundled offline copy.
+function PresetLibrary({ draft, onToggle }) {
+  const [lib, setLib] = useState(null);
+  const [tag, setTag] = useState("All");
+  useEffect(() => {
+    let alive = true;
+    Promise.resolve(fflagsApi?.presets?.()).then((v) => {
+      if (alive) setLib(v && Array.isArray(v.presets) ? v : { presets: [], online: false });
+    }).catch(() => alive && setLib({ presets: [], online: false }));
+    return () => { alive = false; };
+  }, []);
+  if (!lib) return <div className="twx-presets loading"><RefreshCw size={14} className="spin" /> Loading presets…</div>;
+  const presets = lib.presets.filter((p) => p && typeof p.name === "string" && p.flags && typeof p.flags === "object");
+  if (!presets.length) return null;
+  const tags = ["All", ...new Set(presets.map((p) => p.tag).filter(Boolean))];
+  const list = presets.filter((p) => tag === "All" || p.tag === tag);
+  const updated = lib.updated ? new Date(`${lib.updated}T12:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : null;
+  const applied = (p) => !!draft && Object.entries(p.flags).every(([k, v]) => Object.prototype.hasOwnProperty.call(draft, k) && sameFlag(draft[k], v));
+  return (
+    <div className="twx-presets">
+      <header>
+        <div className="twx-presets-title">
+          <b>Preset library</b>
+          <small>{lib.online ? "Fetched from moonylauncher.xyz" : "Offline copy bundled with Moony"}{updated ? ` · updated ${updated}` : ""}</small>
+        </div>
+        <span className={"twx-preset-src" + (lib.online ? " on" : "")}>{lib.online ? <Globe size={12} /> : <WifiOff size={12} />}{lib.online ? "Online" : "Offline"}</span>
+        <div className="twx-preset-tags" role="group" aria-label="Preset categories">
+          {tags.map((t) => <button key={t} type="button" className={"twx-ptag" + (tag === t ? " on" : "")} onClick={() => setTag(t)} aria-pressed={tag === t}>{t}</button>)}
+        </div>
+      </header>
+      <div className="twx-preset-grid">
+        {list.map((p) => {
+          const on = applied(p);
+          const n = Object.keys(p.flags).length;
+          return (
+            <button key={p.id || p.name} type="button" className={"twx-preset" + (on ? " on" : "")} onClick={() => onToggle(p)} disabled={!draft} aria-pressed={on}
+              title={Object.entries(p.flags).map(([k, v]) => `${k} = ${v}`).join("\n")}>
+              <span className="twx-preset-top"><span>{p.tag || "Preset"}</span><span>{n} flag{n === 1 ? "" : "s"}</span></span>
+              <b>{p.name}</b>
+              <small>{p.desc || "Adds this preset's engine flags."}</small>
+              <span className="twx-preset-act">{on ? <><Check size={13} /> Added · click to remove</> : <><Plus size={13} /> Add to flags</>}</span>
+            </button>
+          );
+        })}
+      </div>
+      <p className="twx-preset-foot">Click a preset to add its flags to the editor. Review them, then save to apply.</p>
+    </div>
   );
 }
