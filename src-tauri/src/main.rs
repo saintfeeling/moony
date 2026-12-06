@@ -103,17 +103,13 @@ async fn ipc(app: tauri::AppHandle, channel: String, args: Vec<Value>) -> Result
             }
             open_detached("cmd", &["/C", "start", "", &url]).map(|_| json!(true))
         }
-        // Opens the newest installed Roblox Studio; false when Studio isn't installed.
+        // Is Roblox Studio on this PC (installed by Roblox or by Bloxstrap / Fishstrap / Voidstrap)?
+        "studio:find" => Ok(json!(studio_exe().is_some() || studio_protocol())),
+        // Opens the newest installed Roblox Studio; false when there is none to open.
         "studio:open" => {
-            let root = std::path::PathBuf::from(std::env::var("LOCALAPPDATA").unwrap_or_default()).join("Roblox").join("Versions");
-            let newest = std::fs::read_dir(&root).ok().into_iter().flatten().flatten()
-                .map(|e| e.path().join("RobloxStudioBeta.exe"))
-                .filter(|p| p.is_file())
-                .max_by_key(|p| p.metadata().and_then(|m| m.modified()).ok());
-            match newest {
-                Some(exe) => open_detached(&exe.to_string_lossy(), &[]).map(|_| json!(true)),
-                None => Ok(json!(false)),
-            }
+            if let Some(exe) = studio_exe() { return open_detached(&exe.to_string_lossy(), &[]).map(|_| json!(true)); }
+            if studio_protocol() { return open_detached("cmd", &["/C", "start", "", "roblox-studio:"]).map(|_| json!(true)); }
+            Ok(json!(false))
         }
         "open:path" => {
             let p = a(0).as_str().unwrap_or_default().to_string();
@@ -259,6 +255,29 @@ fn process_running(name: &str) -> bool {
     #[cfg(windows)]
     c.creation_flags(0x0800_0000);
     c.output().map(|o| String::from_utf8_lossy(&o.stdout).to_lowercase().contains(&name.to_lowercase())).unwrap_or(false)
+}
+
+/// The newest RobloxStudioBeta.exe in Roblox's own folder or a bootstrapper's (Bloxstrap, Fishstrap, Voidstrap).
+fn studio_exe() -> Option<std::path::PathBuf> {
+    let local = std::path::PathBuf::from(std::env::var("LOCALAPPDATA").ok()?);
+    ["Roblox", "Bloxstrap", "Fishstrap", "Voidstrap"].iter()
+        .filter_map(|d| std::fs::read_dir(local.join(d).join("Versions")).ok())
+        .flatten().flatten()
+        .map(|e| e.path().join("RobloxStudioBeta.exe"))
+        .filter(|p| p.is_file())
+        .max_by_key(|p| p.metadata().and_then(|m| m.modified()).ok())
+}
+
+/// Something (Roblox or a bootstrapper) is registered to open roblox-studio: links.
+fn studio_protocol() -> bool {
+    use std::process::Command;
+    #[cfg(windows)]
+    use std::os::windows::process::CommandExt;
+    let mut c = Command::new("reg");
+    c.args(["query", r"HKCU\Software\Classes\roblox-studio\shell\open\command"]);
+    #[cfg(windows)]
+    c.creation_flags(0x0800_0000);
+    c.output().map(|o| o.status.success()).unwrap_or(false)
 }
 
 fn open_detached(cmd: &str, args: &[&str]) -> Result<(), String> {

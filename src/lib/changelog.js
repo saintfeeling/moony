@@ -1,5 +1,13 @@
 export const CHANGELOG = [
   {
+    version: "4.4.1",
+    title: "Studio button, done right",
+    items: [
+      "The Roblox Studio button now finds Studio installed by Roblox, Bloxstrap, Fishstrap or Voidstrap.",
+      "It has the real Studio logo and a new look.",
+    ],
+  },
+  {
     version: "4.4.0",
     title: "Roblox Studio button",
     items: [

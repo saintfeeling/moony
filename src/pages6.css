@@ -327,11 +327,23 @@ html[style*="--ui-font"] body, html[style*="--ui-font"] button, html[style*="--u
 .beta-water { position: absolute; inset: -20%; display: flex; flex-wrap: wrap; gap: 90px 120px; align-content: center; justify-content: center; transform: rotate(-24deg); opacity: .05; }
 .beta-water b { font: 900 64px/1 Rubik, sans-serif; color: #fff; white-space: nowrap; }
 /* Roblox Studio button, above the profile in the sidebar */
-.sb-studio { display: flex; align-items: center; gap: 10px; width: calc(100% - 16px); margin: 6px 8px 4px; padding: 8px 10px; border: 1px solid rgba(0, 162, 255, .28); border-radius: 12px; background: linear-gradient(180deg, rgba(0, 162, 255, .14), rgba(0, 162, 255, .06)); color: var(--text, #eef3fb); font: 600 13px/1 inherit; cursor: pointer; text-align: left; transition: background .15s, border-color .15s, transform .1s; }
-.sb-studio:hover { background: linear-gradient(180deg, rgba(0, 162, 255, .24), rgba(0, 162, 255, .1)); border-color: rgba(0, 162, 255, .5); }
+.sb-studio { position: relative; display: flex; align-items: center; gap: 11px; width: calc(100% - 16px); margin: 8px 8px 6px; padding: 9px 12px 9px 9px; border: 1px solid rgba(0, 162, 255, .22); border-radius: 14px; background: linear-gradient(135deg, rgba(0, 162, 255, .13), rgba(0, 162, 255, .03) 60%), rgba(255, 255, 255, .025); color: var(--text, #eef3fb); cursor: pointer; text-align: left; overflow: hidden; transition: border-color .2s, box-shadow .2s, transform .12s cubic-bezier(.3, 1.4, .5, 1); }
+.sb-studio::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .09) 50%, transparent 65%); transform: translateX(-100%); transition: transform .6s ease; pointer-events: none; }
+.sb-studio:hover { border-color: rgba(0, 162, 255, .55); box-shadow: 0 8px 24px -10px rgba(0, 162, 255, .55); }
+.sb-studio:hover::after { transform: translateX(100%); }
 .sb-studio:active { transform: scale(.97); }
 .sb-studio:focus-visible { outline: 2px solid #00a2ff; outline-offset: 2px; }
-.sb-studio .studio-ic { width: 22px; height: 22px; flex: none; }
-.sb-studio.busy { opacity: .6; cursor: default; }
+.sbs-tile { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(160deg, #35b9ff, #0089e6 55%, #0068c2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 4px 12px -4px rgba(0, 140, 255, .8); transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+.sbs-tile svg { width: 26px; height: 26px; filter: drop-shadow(0 1px 0 rgba(0, 40, 90, .35)); }
+.sb-studio:hover .sbs-tile { transform: rotate(-8deg) scale(1.06); }
+.sbs-text { display: grid; gap: 3px; min-width: 0; flex: 1; }
+.sbs-text b { font: 700 13.5px/1.1 inherit; letter-spacing: -.01em; white-space: nowrap; }
+.sbs-text small { font-size: 11.5px; line-height: 1; color: #6fc6ff; }
+.sbs-go { flex: none; width: 16px; height: 16px; color: #6fc6ff; opacity: .7; transition: transform .2s, opacity .2s; }
+.sb-studio:hover .sbs-go { transform: translate(2px, -2px); opacity: 1; }
+.sb-studio.busy { cursor: progress; }
+.sb-studio.busy .sbs-tile { animation: sbs-pulse 1s ease-in-out infinite; }
+@keyframes sbs-pulse { 50% { transform: scale(.92); } }
 .nav-collapsed .sb-studio { justify-content: center; padding: 8px; }
-.nav-collapsed .sb-studio span { display: none; }
+.nav-collapsed .sb-studio .sbs-text, .nav-collapsed .sb-studio .sbs-go { display: none; }
+@media (prefers-reduced-motion: reduce) { .sb-studio::after, .sb-studio.busy .sbs-tile { animation: none; transition: none; } }

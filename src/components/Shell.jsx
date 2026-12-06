@@ -5,7 +5,7 @@ import { DISCORD_URL } from "../lib/links";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SlidersHorizontal, CloudMoon, MessageSquareHeart, LayoutDashboard, MessageSquare, Newspaper, Shirt, Wand2, ArrowLeft, LibraryBig, ShoppingBag, ChartNoAxesColumn, Server, CheckCircle2, ChevronDown, Compass, Heart, Home, Info, Minus, PanelRight, Play, Search, Settings, Square, Copy, UserPlus, Users, UsersRound, X, AlertCircle, Layers, Gauge, PartyPopper, Sparkles, PanelLeft, WifiOff } from "lucide-react";
 import { useApp } from "../lib/store";
-import { win, openStudio } from "../lib/bridge";
+import { win, openStudio, hasStudio } from "../lib/bridge";
 import { cleanName } from "../lib/format";
 import { prefetch } from "../lib/pages";
 import { Avatar, Img, Odo } from "./ui";
@@ -93,23 +93,27 @@ export function TitleBar() {
   );
 }
 
-// Roblox Studio's mark: a blue tile with a tilted square outline.
-const StudioIcon = () => (
-  <svg className="studio-ic" viewBox="0 0 24 24" aria-hidden><rect x="1" y="1" width="22" height="22" rx="6" fill="#00a2ff" /><rect x="6.3" y="6.3" width="11.4" height="11.4" rx="1.2" transform="rotate(15 12 12)" fill="none" stroke="#fff" strokeWidth="2.6" /></svg>
-);
+// The Roblox Studio mark (from Simple Icons), white on Studio blue.
+const STUDIO_MARK = "M13.936 15.356L1.826 12.112L0 18.93L18.928 24L21.608 14.01L14.79 12.18L13.936 15.356ZM5.072 0L2.394 9.992L9.21 11.822L10.064 8.644L22.174 11.89L24 5.072L5.072 0Z";
 
 function StudioButton() {
   const { toast } = useApp();
   const [busy, setBusy] = useState(false);
+  const [installed, setInstalled] = useState(null);
+  useEffect(() => { hasStudio().then(setInstalled); }, []);
   const open = async () => {
     setBusy(true);
     const ok = await openStudio();
-    toast(ok ? "Opening Roblox Studio" : "Roblox Studio isn't installed, so its download page opened", ok ? "success" : "info");
-    setTimeout(() => setBusy(false), 1500);
+    setInstalled(ok);
+    toast(ok ? "Opening Roblox Studio" : "Roblox Studio isn't installed yet, so its download page opened", ok ? "success" : "info");
+    setTimeout(() => setBusy(false), 2500);
   };
+  const sub = busy ? "Opening…" : installed === false ? "Get Studio" : "Open Studio";
   return (
-    <button className={"sb-studio" + (busy ? " busy" : "")} onClick={open} disabled={busy} title="Open Roblox Studio">
-      <StudioIcon /><span>Roblox Studio</span>
+    <button className={"sb-studio" + (busy ? " busy" : "")} onClick={open} disabled={busy} aria-label={"Roblox Studio: " + sub}>
+      <span className="sbs-tile" aria-hidden><svg viewBox="-3 -3 30 30"><path d={STUDIO_MARK} fill="#fff" /></svg></span>
+      <span className="sbs-text"><b>Roblox Studio</b><small>{sub}</small></span>
+      <svg className="sbs-go" viewBox="0 0 24 24" aria-hidden><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </button>
   );
 }

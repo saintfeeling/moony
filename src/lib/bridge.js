@@ -45,6 +45,9 @@ export async function openStudio() {
   if (!opened) window.open("https://create.roblox.com/download/studio");
   return opened;
 }
+
+/** Whether Roblox Studio is on this PC; null outside the desktop app. */
+export const hasStudio = () => (desktop?.findStudio ? desktop.findStudio().catch(() => null) : Promise.resolve(null));
 export const startupApi = desktop?.startup ?? null;
 export const avatarApi = desktop?.avatar ?? null;
 export const gameViewApi = desktop?.gameView ?? null;
