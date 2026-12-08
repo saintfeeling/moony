@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Moony for Roblox",
   "short_name": "Moony",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Restyles roblox.com in Moony's look, makes it faster by blocking tracking, and adds a server picker with ping, Fast join and Server hop.",
   "icons": {
     "16": "icons/icon16.png",
@@ -26,7 +26,8 @@
     "https://www.roblox.com/*",
     "https://games.roblox.com/*",
     "https://thumbnails.roblox.com/*",
-    "https://users.roblox.com/*"
+    "https://users.roblox.com/*",
+    "https://apis.roblox.com/*"
   ],
   "web_accessible_resources": [
     {

@@ -79,13 +79,87 @@
     }
   }
 
-  let side = null;
+  // ---------- Moony search: live game results, Fast join, Ctrl+K ----------
+  // Uses Roblox's own search and thumbnail services; joining uses Roblox's roblox:// launch link.
+  const fmt = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K" : String(n || 0));
+  const session = crypto.randomUUID();
+  async function searchGames(q) {
+    const r = await fetch(`https://apis.roblox.com/search-api/omni-search?searchQuery=${encodeURIComponent(q)}&sessionId=${session}&pageType=all`, { credentials: "include" });
+    if (!r.ok) return [];
+    const j = await r.json();
+    const games = (j.searchResults || []).filter((x) => x.contentGroupType === "Game").flatMap((x) => x.contents || []).slice(0, 6);
+    if (!games.length) return [];
+    const icons = await fetch(`https://thumbnails.roblox.com/v1/games/icons?universeIds=${games.map((g) => g.universeId).join(",")}&size=150x150&format=Webp`, { credentials: "include" }).then((x) => x.json()).catch(() => ({}));
+    const icon = Object.fromEntries((icons.data || []).map((d) => [d.targetId, d.imageUrl]));
+    return games.map((g) => ({ name: g.name, place: g.rootPlaceId, playing: g.playerCount, likes: g.totalUpVotes + g.totalDownVotes ? Math.round((g.totalUpVotes / (g.totalUpVotes + g.totalDownVotes)) * 100) : null, icon: icon[g.universeId] }));
+  }
+  async function fastJoin(place, btn) {
+    btn.textContent = "Finding…";
+    try {
+      const j = await fetch(`https://games.roblox.com/v1/games/${place}/servers/Public?sortOrder=Desc&excludeFullGames=true&limit=100`, { credentials: "include" }).then((r) => r.json());
+      const best = (j.data || []).filter((s) => s.playing < s.maxPlayers).sort((a, b) => (a.ping ?? 999) - (b.ping ?? 999))[0];
+      location.href = `roblox://experiences/start?placeId=${place}${best ? `&gameInstanceId=${best.id}` : ""}`;
+      btn.textContent = best?.ping != null ? `${best.ping} ms` : "Joining";
+    } catch { btn.textContent = "Try again"; }
+  }
+  function searchBox() {
+    const input = h("input", { type: "search", placeholder: "Search games, people and items", "aria-label": "Search Roblox", autocomplete: "off", spellcheck: "false" });
+    const list = h("div", { class: "msq-list", role: "listbox", hidden: "" });
+    const box = h("form", { class: "moony-search", role: "search" },
+      h("svg", { viewBox: "0 0 24 24", width: "17", height: "17", class: "msq-ic", "aria-hidden": "true" }, h("circle", { cx: 11, cy: 11, r: 7, fill: "none", stroke: "currentColor", "stroke-width": "2.2" }), h("path", { d: "m16.5 16.5 4 4", stroke: "currentColor", "stroke-width": "2.2", "stroke-linecap": "round" })),
+      input, h("kbd", { class: "msq-kbd" }, "Ctrl K"), list);
+    let timer = 0, ticket = 0, rows = [], active = -1;
+    const go = (url) => { location.href = url; };
+    const paint = (q, games) => {
+      const k = encodeURIComponent(q);
+      rows = [
+        ...games.map((g) => ({ url: `/games/${g.place}`, el: h("div", { class: "msq-row" },
+          g.icon ? h("img", { src: g.icon, alt: "" }) : h("span", { class: "msq-ph" }),
+          h("span", { class: "msq-t" }, h("b", {}, g.name), h("small", {}, `${fmt(g.playing)} playing${g.likes != null ? ` · ${g.likes}% liked` : ""}`)),
+          h("button", { type: "button", class: "msq-fast", "data-place": g.place, title: "Join the lowest-ping server" }, "⚡ Fast join")) })),
+        { url: `/discover/?Keyword=${k}`, el: h("div", { class: "msq-row msq-act" }, h("span", { class: "msq-badge" }, "Games"), h("span", { class: "msq-t" }, h("b", {}, `All games for “${q}”`))) },
+        { url: `/search/users?keyword=${k}`, el: h("div", { class: "msq-row msq-act" }, h("span", { class: "msq-badge" }, "People"), h("span", { class: "msq-t" }, h("b", {}, `People named “${q}”`))) },
+        { url: `/catalog?Keyword=${k}`, el: h("div", { class: "msq-row msq-act" }, h("span", { class: "msq-badge" }, "Items"), h("span", { class: "msq-t" }, h("b", {}, `“${q}” in the Marketplace`))) },
+      ];
+      rows.forEach((r, i) => { r.el.setAttribute("role", "option"); r.el.dataset.i = i; });
+      list.replaceChildren(...(games.length ? [h("span", { class: "msq-h" }, "Games")] : []), ...rows.map((r) => r.el));
+      list.hidden = false; active = -1;
+    };
+    const mark = () => rows.forEach((r, i) => r.el.classList.toggle("on", i === active));
+    input.addEventListener("input", () => {
+      const q = input.value.trim(); clearTimeout(timer);
+      if (q.length < 2) { list.hidden = true; return; }
+      const my = ++ticket;
+      timer = setTimeout(async () => { const games = await searchGames(q).catch(() => []); if (my === ticket && input.value.trim() === q) paint(q, games); }, 220);
+    });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!rows.length) return; active = (active + (e.key === "ArrowDown" ? 1 : -1) + rows.length) % rows.length; mark(); }
+      if (e.key === "Escape") { list.hidden = true; input.blur(); }
+    });
+    box.addEventListener("submit", (e) => { e.preventDefault(); const q = input.value.trim(); if (active >= 0) go(rows[active].url); else if (q) go(`/discover/?Keyword=${encodeURIComponent(q)}`); });
+    list.addEventListener("mousedown", (e) => e.preventDefault());
+    list.addEventListener("click", (e) => {
+      const fast = e.target.closest(".msq-fast"); if (fast) return fastJoin(fast.dataset.place, fast);
+      const row = e.target.closest(".msq-row"); if (row) go(rows[+row.dataset.i].url);
+    });
+    input.addEventListener("blur", () => setTimeout(() => (list.hidden = true), 120));
+    input.addEventListener("focus", () => { if (rows.length && input.value.trim().length > 1) list.hidden = false; });
+    document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && document.documentElement.classList.contains("moony")) { e.preventDefault(); input.focus(); input.select(); } });
+    return box;
+  }
+
+  let side = null, search = null;
   const sync = () => {
     const on = document.documentElement.classList.contains("moony");
     if (on && !side && document.body) { side = sidebar(); document.body.appendChild(side); }
     if (side) side.hidden = !on;
+    const header = document.querySelector(".rbx-header");
+    if (on && header && !header.contains(search)) { search = search || searchBox(); header.appendChild(search); }
+    if (search) search.hidden = !on;
     document.documentElement.classList.toggle("moony-shell", on);
   };
+  // Roblox renders its header after load, so keep watching until the search is in place.
+  new MutationObserver(() => { if (!document.querySelector(".rbx-header .moony-search")) sync(); }).observe(document, { childList: true, subtree: true });
   new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   document.addEventListener("DOMContentLoaded", sync);
 })();

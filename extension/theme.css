@@ -67,7 +67,7 @@ html.moony [class*="btn-"]:active { transform: scale(.97); }
 html.moony [class*="btn-"]:focus-visible { outline: 2px solid #8fd8ff !important; outline-offset: 2px; }
 /* the big Play button on game pages */
 html.moony .btn-common-play-game-lg, html.moony [data-testid="play-button"], html.moony .game-details-play-button-container button {
-  background: linear-gradient(135deg, #8fd8ff, #3f8fd6) !important; border: 0 !important; color: #0c0d10 !important; border-radius: 16px !important; box-shadow: 0 14px 30px -14px rgba(63, 143, 214, .9) !important;
+  background: #8fd8ff !important; border: 0 !important; color: #0c0d10 !important; border-radius: 16px !important; box-shadow: 0 0 0 1px rgba(255,255,255,.25) inset, 0 16px 34px -14px rgba(143, 216, 255, .7) !important; transition: transform .12s, box-shadow .2s, background .15s !important;
 }
 
 /* Cards: game tiles, catalog items, profile items */
@@ -85,7 +85,7 @@ html.moony .item-card-price, html.moony .text-robux-tile { color: #8fd8ff !impor
 html.moony .game-card-text-pill { background: rgba(12, 13, 16, .82) !important; border-radius: 999px !important; }
 
 /* Frames: sections, headers, panels, tabs */
-html.moony .section-content, html.moony .container-list, html.moony .profile-platform-container, html.moony .group-details-container, html.moony .user-profile-header {
+html.moony .section-content, html.moony .container-list, html.moony .profile-platform-container, html.moony .user-profile-header {
   background: #16181d !important; border: 1px solid rgba(143, 216, 255, .08) !important; border-radius: 18px !important; box-shadow: 0 18px 40px -30px rgba(0, 0, 0, .9) !important;
 }
 html.moony .container-header h2, html.moony .container-header h3, html.moony .games-list-header h2, html.moony .sort-header h2, html.moony .text-header { color: #f2f7ff !important; letter-spacing: -.01em; }
@@ -226,3 +226,70 @@ html.moony-shell .rbx-header .navbar-search { margin-left: 18px; }
   .moony-side .ms-login { padding: 8px 0; font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .moony-side * { transition: none !important; } }
+
+/* ---------- Moony search (shell.js) replaces Roblox's search bar ---------- */
+html.moony-shell .rbx-header .navbar-search, html.moony-shell .rbx-header .search-container, html.moony-shell .rbx-header [class*="navbar-search"] { display: none !important; }
+.moony-search { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); width: min(560px, 44vw); z-index: 5; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border-radius: 12px; background: #16181d; border: 1px solid rgba(255, 255, 255, .08); transition: border-color .15s, box-shadow .15s, background .15s; font-family: "Moony Inter", system-ui, sans-serif; }
+.moony-search[hidden] { display: none; }
+.moony-search:focus-within { border-color: rgba(143, 216, 255, .6); box-shadow: 0 0 0 4px rgba(143, 216, 255, .14); background: #1a1c22; }
+.moony-search .msq-ic { color: #7c838f; flex: none; }
+.moony-search:focus-within .msq-ic { color: #8fd8ff; }
+.moony-search input { flex: 1; min-width: 0; height: 100%; border: 0 !important; outline: 0; background: none !important; color: #f2f4f7; font: 500 14px "Moony Inter", system-ui, sans-serif !important; box-shadow: none !important; padding: 0 !important; }
+.moony-search input::placeholder { color: #7c838f; }
+.moony-search input::-webkit-search-cancel-button { display: none; }
+.moony-search .msq-kbd { flex: none; padding: 3px 7px; border-radius: 6px; background: rgba(255, 255, 255, .06); color: #7c838f; font: 600 11px "Moony Inter", system-ui, sans-serif; border: 1px solid rgba(255, 255, 255, .06); }
+.moony-search:focus-within .msq-kbd { display: none; }
+.moony-search .msq-list { position: absolute; left: -1px; right: -1px; top: calc(100% + 8px); padding: 8px; border-radius: 16px; background: #16181d; border: 1px solid rgba(255, 255, 255, .08); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .9); display: grid; gap: 2px; max-height: 70vh; overflow-y: auto; animation: msq-in .14s ease-out; }
+.moony-search .msq-list[hidden] { display: none; }
+@keyframes msq-in { from { opacity: 0; transform: translateY(-4px); } }
+.moony-search .msq-h { padding: 4px 10px 6px; font-size: 11.5px; font-weight: 600; color: #7c838f; }
+.moony-search .msq-row { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 11px; cursor: pointer; color: #d5dae2; }
+.moony-search .msq-row:hover, .moony-search .msq-row.on { background: rgba(143, 216, 255, .08); }
+.moony-search .msq-row img, .moony-search .msq-ph { width: 42px; height: 42px; border-radius: 10px; flex: none; background: #23262d; object-fit: cover; }
+.moony-search .msq-t { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.moony-search .msq-t b { font-size: 14px; font-weight: 600; color: #f2f4f7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.moony-search .msq-t small { font-size: 12px; color: #7c838f; }
+.moony-search .msq-fast { flex: none; padding: 7px 12px; border-radius: 9px; border: 0; background: #8fd8ff; color: #0c0d10; font: 700 12.5px "Moony Inter", system-ui, sans-serif; cursor: pointer; opacity: 0; transform: translateX(4px); transition: opacity .15s, transform .15s, background .15s; }
+.moony-search .msq-row:hover .msq-fast, .moony-search .msq-row.on .msq-fast { opacity: 1; transform: none; }
+.moony-search .msq-fast:hover { background: #b0e6ff; }
+.moony-search .msq-act { padding: 7px 10px; }
+.moony-search .msq-act:first-of-type, .moony-search .msq-row + .msq-act { margin-top: 0; }
+.moony-search .msq-badge { flex: none; min-width: 58px; text-align: center; padding: 4px 8px; border-radius: 7px; background: rgba(255, 255, 255, .06); color: #b4bac4; font-size: 11.5px; font-weight: 600; }
+@media (max-width: 1100px) { .moony-search { width: min(420px, 50vw); } }
+
+/* ---------- Cookie banner: a small Moony card instead of a full-width slab ---------- */
+html.moony #cookie-banner-wrapper, html.moony .cookie-banner-wrapper { background: none !important; border: 0 !important; }
+html.moony .cookie-banner { left: auto !important; right: 20px !important; bottom: 20px !important; width: 420px !important; max-width: calc(100vw - 40px) !important; padding: 18px 20px !important; border-radius: 18px !important; border: 1px solid rgba(255, 255, 255, .08) !important; background: #16181d !important; box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .9) !important; display: block !important; }
+html.moony .cookie-banner .cookie-description-content, html.moony .cookie-banner .text { font-size: 12.5px !important; line-height: 1.5 !important; color: #b4bac4 !important; width: auto !important; max-width: none !important; }
+html.moony .cookie-banner .cookie-description-content a, html.moony .cookie-banner .text a { color: #8fd8ff !important; font-size: inherit !important; }
+html.moony .cookie-banner .cookie-button-container { display: flex !important; flex-wrap: wrap; justify-content: flex-start !important; gap: 8px !important; margin: 14px 0 0 !important; float: none !important; }
+html.moony .cookie-banner .cookie-btn { padding: 8px 14px !important; font-size: 13px !important; min-width: 0 !important; height: auto !important; margin: 0 !important; }
+html.moony .cookie-banner .cookie-btn-float, html.moony .cookie-banner [class*="options"] { position: static !important; display: inline-block; margin-top: 10px !important; font-size: 12px !important; background: none !important; border: 0 !important; color: #8fd8ff !important; padding: 0 !important; }
+
+/* ---------- Footer ---------- */
+html.moony .container-footer { padding: 34px 0 40px !important; }
+html.moony .container-footer .footer { max-width: 980px; margin: 0 auto; }
+html.moony .container-footer .footer-links, html.moony .container-footer ul { gap: 4px 18px !important; }
+html.moony .container-footer a { font-size: 13px !important; font-weight: 500 !important; }
+html.moony .container-footer::before { content: "Moony for Roblox · a free, open-source look for roblox.com"; display: block; text-align: center; margin: 0 auto 18px; font: 600 12.5px "Moony Inter", system-ui, sans-serif; color: #7c838f; }
+html.moony .container-footer .copyright-container, html.moony .container-footer .text-footer { color: #5d636c !important; font-size: 11.5px !important; }
+html.moony .container-footer select, html.moony .container-footer .input-field { background: #16181d !important; }
+
+/* ---------- Sign-up / log-in pages ---------- */
+html.moony .signup-container, html.moony .login-container {
+  background: #16181d !important; border: 1px solid rgba(255, 255, 255, .08) !important; border-radius: 20px !important; box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .95) !important;
+}
+html.moony .signup-container h1, html.moony #signup-container h1, html.moony .signup-header { font-family: "Moony Rubik", "Moony Inter", sans-serif !important; letter-spacing: -.01em; text-transform: none !important; }
+html.moony .rbx-select, html.moony select.input-field, html.moony .rbx-select-group select { background-color: #111216 !important; border: 1px solid rgba(255, 255, 255, .1) !important; border-radius: 12px !important; color: #f2f4f7 !important; }
+html.moony .gender-button, html.moony [class*="gender"] button { background: #111216 !important; border-color: rgba(255, 255, 255, .1) !important; }
+
+/* cookie card buttons: Accept is the main action */
+html.moony .cookie-banner .cookie-btn { opacity: 1 !important; color: #eef3fb !important; }
+html.moony .cookie-banner .cookie-btn:last-of-type { background: #8fd8ff !important; border-color: #8fd8ff !important; color: #0c0d10 !important; }
+/* footer links: one tidy centred row */
+html.moony .container-footer ul { display: flex !important; flex-wrap: wrap !important; justify-content: center !important; gap: 6px 20px !important; margin: 0 auto 18px !important; padding: 0 !important; max-width: 900px; }
+html.moony .container-footer ul li { width: auto !important; float: none !important; margin: 0 !important; padding: 0 !important; }
+html.moony .container-footer ul li a, html.moony .container-footer ul li button, html.moony .container-footer ul li span { font-size: 13px !important; font-weight: 500 !important; color: #8b919b !important; }
+html.moony .container-footer ul li a:hover, html.moony .container-footer ul li button:hover { color: #8fd8ff !important; }
+html.moony .container-footer .footer-note, html.moony .container-footer hr { border-color: rgba(255, 255, 255, .06) !important; }
+html.moony .container-footer .copyright-container { text-align: center !important; max-width: 760px; margin: 0 auto !important; }
