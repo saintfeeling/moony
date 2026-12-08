@@ -1,16 +1,128 @@
-/* Moony for Roblox. The site is switched to Roblox's own dark theme (content.js); these rules add Moony's colours.
-   Everything is scoped to html.moony so the popup toggle turns it off cleanly. */
-html.moony, html.moony body, html.moony #rbx-body { background: #0b1220 !important; }
-html.moony .rbx-header { background: rgba(11, 18, 32, .92) !important; backdrop-filter: blur(12px); border-bottom: 1px solid rgba(143, 216, 255, .12); box-shadow: none !important; }
-html.moony #horizontal-tabs, html.moony .rbx-tabs-horizontal .nav-tabs { background: #131d31 !important; border-radius: 12px; overflow: hidden; }
-html.moony .rbx-tab.active, html.moony .rbx-tab .rbx-tab-heading:hover { background: rgba(143, 216, 255, .08) !important; }
-html.moony .rbx-tab.active .rbx-tab-heading { box-shadow: inset 0 -3px 0 #8fd8ff; }
-html.moony .section-content, html.moony .game-card-container, html.moony .stack-row, html.moony .list-item { border-radius: 12px; }
-html.moony .btn-primary-md, html.moony .btn-primary-lg, html.moony .btn-secondary-md:hover { background-color: #3f8fd6 !important; border-color: #3f8fd6 !important; }
-html.moony .btn-growth-lg, html.moony .btn-common-play-game-lg { background-color: #3f8fd6 !important; border-color: #3f8fd6 !important; }
-html.moony a.text-link, html.moony .text-link:hover { color: #8fd8ff !important; }
-html.moony input.form-control, html.moony .input-field, html.moony .navbar-search input { background: #131d31 !important; border-color: rgba(143, 216, 255, .14) !important; }
+/* Moony for Roblox: a full Moony restyle of roblox.com.
+   content.js switches the site to Roblox's own dark theme, then these rules repaint it in Moony's colours.
+   Everything is scoped to html.moony, so the popup switch turns it all off.
+
+   Layer 1: Roblox's "Foundation" design tokens, remapped. This repaints its newer components everywhere. */
+html.moony body, html.moony body.dark-theme {
+  --color-surface-0: #0b1220 !important;
+  --color-surface-100: #101a2c !important;
+  --color-surface-200: #15223a !important;
+  --color-surface-300: #1b2b48 !important;
+  --color-common-navigation-bar: #0b1220 !important;
+  --color-common-backdrop: rgba(5, 10, 20, .78) !important;
+  --color-common-scrim: rgba(5, 10, 20, .78) !important;
+  --color-common-shimmer: rgba(143, 216, 255, .1) !important;
+  --color-content-default: #d5e0ee !important;
+  --color-content-muted: #8fa6c2 !important;
+  --color-content-emphasis: #f2f7ff !important;
+  --color-content-link: #8fd8ff !important;
+  --color-action-emphasis-background: #8fd8ff !important;
+  --color-action-emphasis-foreground: #0b1220 !important;
+  --color-action-soft-emphasis-background: rgba(143, 216, 255, .18) !important;
+  --color-action-soft-emphasis-foreground: #e6f7ff !important;
+  --color-action-standard-background: rgba(143, 216, 255, .1) !important;
+  --color-action-standard-foreground: #eef3fb !important;
+  --color-action-sub-emphasis-background: #eef3fb !important;
+  --color-action-sub-emphasis-foreground: #0b1220 !important;
+  --color-action-link-foreground: #8fd8ff !important;
+  --color-stroke-default: rgba(143, 216, 255, .12) !important;
+  --color-stroke-muted: rgba(143, 216, 255, .07) !important;
+  --color-stroke-emphasis: rgba(143, 216, 255, .22) !important;
+  --color-state-hover: rgba(143, 216, 255, .08) !important;
+  --color-state-press: rgba(143, 216, 255, .14) !important;
+  --color-shift-100: rgba(143, 216, 255, .04) !important;
+  --color-shift-200: rgba(143, 216, 255, .08) !important;
+  --color-shift-300: rgba(143, 216, 255, .12) !important;
+  --color-shift-400: rgba(143, 216, 255, .16) !important;
+  --radius-small: 8px !important;
+  --radius-medium: 12px !important;
+  --radius-large: 18px !important;
+}
+
+/* Layer 2: the older parts of the site, styled directly. */
+html.moony, html.moony body, html.moony #rbx-body { background: #0b1220 !important; color: #d5e0ee; }
 html.moony ::selection { background: rgba(143, 216, 255, .35); }
+html.moony a:not(.btn):not([class*="btn-"]):not(.game-card-link):not(.item-card-link):hover { color: #8fd8ff; }
+
+/* Header: frosted navy bar */
+html.moony .rbx-header, html.moony #header { background: rgba(11, 18, 32, .86) !important; backdrop-filter: saturate(1.3) blur(14px); border-bottom: 1px solid rgba(143, 216, 255, .1) !important; box-shadow: none !important; }
+html.moony .rbx-header .nav-menu-title { color: #d5e0ee !important; border-radius: 10px; transition: background .15s, color .15s; }
+html.moony .rbx-header .nav-menu-title:hover { background: rgba(143, 216, 255, .08); color: #fff !important; }
+html.moony .rbx-header .new-input-field, html.moony .rbx-header .input-field, html.moony .navbar-search input { background: #101a2c !important; border: 1px solid rgba(143, 216, 255, .14) !important; border-radius: 12px !important; color: #eef3fb !important; }
+html.moony .rbx-header .new-input-field:focus, html.moony .navbar-search input:focus { border-color: #8fd8ff !important; box-shadow: 0 0 0 3px rgba(143, 216, 255, .18) !important; }
+
+/* Buttons */
+html.moony [class*="btn-primary-"], html.moony [class*="btn-cta-"], html.moony .btn-growth-xs, html.moony .btn-growth-sm, html.moony .btn-growth-md, html.moony .btn-growth-lg {
+  background: #8fd8ff !important; border-color: #8fd8ff !important; color: #0b1220 !important; border-radius: 12px !important; font-weight: 700 !important; transition: background .15s, transform .1s, box-shadow .15s !important;
+}
+html.moony [class*="btn-primary-"] *, html.moony [class*="btn-cta-"] *, html.moony [class*="btn-growth-"] * { color: inherit !important; }
+/* Roblox's text-colour utility classes (like .content-emphasis) would otherwise win on light buttons */
+html.moony body [class*="btn-primary-"][class], html.moony body [class*="btn-cta-"][class], html.moony body [class*="btn-growth-"][class] { color: #0b1220 !important; }
+html.moony [class*="btn-primary-"]:hover, html.moony [class*="btn-cta-"]:hover, html.moony [class*="btn-growth-"]:hover { background: #b0e6ff !important; border-color: #b0e6ff !important; box-shadow: 0 8px 22px -10px rgba(143, 216, 255, .8) !important; }
+html.moony [class*="btn-secondary-"], html.moony [class*="btn-control-"], html.moony .btn-more, html.moony .cookie-btn {
+  background: rgba(143, 216, 255, .08) !important; border: 1px solid rgba(143, 216, 255, .2) !important; color: #eef3fb !important; border-radius: 12px !important; transition: background .15s, transform .1s !important;
+}
+html.moony [class*="btn-secondary-"]:hover, html.moony [class*="btn-control-"]:hover, html.moony .btn-more:hover { background: rgba(143, 216, 255, .16) !important; border-color: rgba(143, 216, 255, .38) !important; }
+html.moony [class*="btn-"]:active { transform: scale(.97); }
+html.moony [class*="btn-"]:focus-visible { outline: 2px solid #8fd8ff !important; outline-offset: 2px; }
+/* the big Play button on game pages */
+html.moony .btn-common-play-game-lg, html.moony [data-testid="play-button"], html.moony .game-details-play-button-container button {
+  background: linear-gradient(135deg, #8fd8ff, #3f8fd6) !important; border: 0 !important; color: #0b1220 !important; border-radius: 16px !important; box-shadow: 0 14px 30px -14px rgba(63, 143, 214, .9) !important;
+}
+
+/* Cards: game tiles, catalog items, profile items */
+html.moony .game-card-container, html.moony .item-card-container, html.moony .grid-tile, html.moony .hover-game-tile {
+  border-radius: 16px !important; transition: transform .18s cubic-bezier(.3, 1.4, .5, 1), background .15s !important;
+}
+html.moony .game-card-container:hover, html.moony .item-card-container:hover { transform: translateY(-3px); }
+html.moony .game-card-thumb-container, html.moony .game-card-thumb, html.moony .item-card-thumb-container, html.moony .item-card-thumb-container-inner, html.moony .featured-game-icon-container, html.moony .thumbnail-2d-container {
+  border-radius: 14px !important; overflow: hidden; background-color: #101a2c !important;
+}
+html.moony .game-card-container:hover .game-card-thumb-container, html.moony .item-card-container:hover .item-card-thumb-container { box-shadow: 0 0 0 2px rgba(143, 216, 255, .55), 0 14px 28px -16px rgba(0, 0, 0, .9) !important; }
+html.moony .game-card-name, html.moony .item-card-name { color: #eef3fb !important; font-weight: 700 !important; }
+html.moony .game-card-info, html.moony .item-card-creator, html.moony .text-secondary { color: #8fa6c2 !important; }
+html.moony .item-card-price, html.moony .text-robux-tile { color: #8fd8ff !important; }
+html.moony .game-card-text-pill { background: rgba(11, 18, 32, .82) !important; border-radius: 999px !important; }
+
+/* Frames: sections, headers, panels, tabs */
+html.moony .section-content, html.moony .container-list, html.moony .profile-platform-container, html.moony .group-details-container, html.moony .user-profile-header {
+  background: #101a2c !important; border: 1px solid rgba(143, 216, 255, .08) !important; border-radius: 18px !important; box-shadow: 0 18px 40px -30px rgba(0, 0, 0, .9) !important;
+}
+html.moony .container-header h2, html.moony .container-header h3, html.moony .games-list-header h2, html.moony .sort-header h2, html.moony .text-header { color: #f2f7ff !important; letter-spacing: -.01em; }
+html.moony .rbx-tabs-horizontal .nav-tabs, html.moony #horizontal-tabs { background: #101a2c !important; border: 1px solid rgba(143, 216, 255, .08); border-radius: 14px !important; overflow: hidden; }
+html.moony .rbx-tab .rbx-tab-heading { color: #8fa6c2 !important; transition: color .15s, background .15s; }
+html.moony .rbx-tab.active .rbx-tab-heading, html.moony .rbx-tab .rbx-tab-heading:hover { color: #f2f7ff !important; background: rgba(143, 216, 255, .07) !important; }
+html.moony .rbx-tab.active .rbx-tab-heading { box-shadow: inset 0 -3px 0 #8fd8ff; }
+
+/* Menus, popovers, dialogs, inputs */
+html.moony .dropdown-menu, html.moony .new-dropdown-menu, html.moony .popover, html.moony .rbx-popover-content {
+  background: #101a2c !important; border: 1px solid rgba(143, 216, 255, .14) !important; border-radius: 14px !important; box-shadow: 0 24px 50px -20px rgba(0, 0, 0, .9) !important; overflow: hidden;
+}
+html.moony .dropdown-menu li a:hover, html.moony .rbx-menu-item:hover { background: rgba(143, 216, 255, .08) !important; }
+html.moony .modal-content { background: #101a2c !important; border: 1px solid rgba(143, 216, 255, .14) !important; border-radius: 20px !important; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .95) !important; }
+html.moony .modal-header, html.moony .modal-footer { border-color: rgba(143, 216, 255, .08) !important; }
+html.moony input.form-control, html.moony .input-field, html.moony textarea, html.moony select.input-field { background: #0e1727 !important; border: 1px solid rgba(143, 216, 255, .14) !important; border-radius: 12px !important; color: #eef3fb !important; }
+html.moony input.form-control:focus, html.moony .input-field:focus, html.moony textarea:focus { border-color: #8fd8ff !important; box-shadow: 0 0 0 3px rgba(143, 216, 255, .18) !important; }
+
+/* Carousel arrows and the cookie bar */
+html.moony .carousel-controls button, html.moony .scroller .arrow, html.moony [class*="scroll-arrow"] { background: rgba(16, 26, 44, .9) !important; border-radius: 12px !important; }
+html.moony .cookie-banner-wrapper, html.moony #cookie-banner-wrapper { background: #101a2c !important; border-top: 1px solid rgba(143, 216, 255, .12) !important; }
+
+/* Footer */
+html.moony .container-footer, html.moony footer { background: #08101c !important; border-top: 1px solid rgba(143, 216, 255, .08); }
+html.moony .container-footer a { color: #8fa6c2 !important; }
+html.moony .container-footer a:hover { color: #8fd8ff !important; }
+
+/* Scrollbars */
+html.moony { scrollbar-color: #24385a #0b1220; }
+html.moony ::-webkit-scrollbar { width: 10px; height: 10px; }
+html.moony ::-webkit-scrollbar-thumb { background: #24385a; border-radius: 10px; border: 2px solid #0b1220; }
+html.moony ::-webkit-scrollbar-track { background: #0b1220; }
+
+/* Layer 3: speed. The footer is skipped until you scroll to it. (Cards are left alone: Roblox only
+   loads their pictures once it sees them on screen, and skipping them would stop that.) */
+html.moony .container-footer { content-visibility: auto; contain-intrinsic-size: auto 320px; }
+@media (prefers-reduced-motion: reduce) { html.moony *, html.moony *::before, html.moony *::after { transition: none !important; animation: none !important; } }
 
 /* ---------- Moony servers panel (on game pages) ---------- */
 .moony-servers { margin: 18px 0 22px; padding: 16px; border-radius: 16px; background: linear-gradient(180deg, #131d31, #0f1828); border: 1px solid rgba(143, 216, 255, .16); color: #eef3fb; font-family: inherit; box-shadow: 0 18px 40px -24px rgba(0, 0, 0, .8); }
