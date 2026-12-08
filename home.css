@@ -483,3 +483,11 @@ body:not(.loading) .loader-m { animation: ldpop .5s cubic-bezier(.3, 1.6, .5, 1)
 .safe-list > div { background: rgba(11, 29, 54, .72) !important; border: 1px solid rgba(255, 255, 255, .06) !important; border-radius: 20px !important; }
 .safe::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 150px; z-index: 1; background: linear-gradient(180deg, transparent, #13345c); pointer-events: none; }
 .last { background: radial-gradient(ellipse 50% 42% at 50% 46%, rgba(38, 92, 150, .85), transparent 75%), #13345c !important; }
+/* Roblox Studio feature card */
+.demo-studio { display: grid; place-items: center; }
+.demo-studio .ds-btn { display: flex; align-items: center; gap: 12px; padding: 11px 18px 11px 11px; border-radius: 16px; border: 1px solid rgba(0, 162, 255, .4); background: linear-gradient(135deg, rgba(0, 162, 255, .18), rgba(0, 162, 255, .04)); box-shadow: 0 10px 28px -12px rgba(0, 162, 255, .7); }
+.demo-studio .ds-tile { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; background: linear-gradient(160deg, #35b9ff, #0089e6 55%, #0068c2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35); }
+.demo-studio .ds-tile svg { width: 32px; height: 32px; }
+.demo-studio .ds-txt { display: grid; gap: 4px; text-align: left; }
+.demo-studio .ds-txt b { font: 700 16px/1 Inter, sans-serif; color: #fff; }
+.demo-studio .ds-txt small { font-size: 13px; color: #6fc6ff; }
