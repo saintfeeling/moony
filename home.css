@@ -506,3 +506,5 @@ body:not(.loading) .loader-m { animation: ldpop .5s cubic-bezier(.3, 1.6, .5, 1)
 .browser-steps b { color: #fff; }
 .browser-steps code { padding: 1px 6px; border-radius: 6px; background: rgba(143, 216, 255, .12); color: #cfeeff; font-size: 13px; }
 @media (max-width: 760px) { .browser-in { grid-template-columns: 1fr; gap: 28px; } .browser { padding: 70px 0; } }
+.browser-note code { padding: 1px 6px; border-radius: 6px; background: rgba(143, 216, 255, .12); color: #cfeeff; font-size: 12px; }
+.browser .cta { gap: 10px; flex-wrap: wrap; }
