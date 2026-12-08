@@ -75,7 +75,7 @@ html.moony .game-card-container, html.moony .item-card-container, html.moony .gr
   border-radius: 16px !important; transition: transform .18s cubic-bezier(.3, 1.4, .5, 1), background .15s !important;
 }
 html.moony .game-card-container:hover, html.moony .item-card-container:hover { transform: translateY(-3px); }
-html.moony .game-card-thumb-container, html.moony .game-card-thumb, html.moony .item-card-thumb-container, html.moony .item-card-thumb-container-inner, html.moony .featured-game-icon-container, html.moony .thumbnail-2d-container {
+html.moony .game-card-thumb-container, html.moony .game-card-thumb, html.moony .item-card-thumb-container, html.moony .item-card-thumb-container-inner, html.moony .featured-game-icon-container, html.moony .game-card-thumb-container .thumbnail-2d-container, html.moony .item-card-thumb-container .thumbnail-2d-container {
   border-radius: 14px !important; overflow: hidden; background-color: #16181d !important;
 }
 html.moony .game-card-container:hover .game-card-thumb-container, html.moony .item-card-container:hover .item-card-thumb-container { box-shadow: 0 0 0 2px rgba(143, 216, 255, .55), 0 14px 28px -16px rgba(0, 0, 0, .9) !important; }
@@ -85,7 +85,7 @@ html.moony .item-card-price, html.moony .text-robux-tile { color: #8fd8ff !impor
 html.moony .game-card-text-pill { background: rgba(12, 13, 16, .82) !important; border-radius: 999px !important; }
 
 /* Frames: sections, headers, panels, tabs */
-html.moony .section-content, html.moony .container-list, html.moony .profile-platform-container, html.moony .user-profile-header {
+html.moony .profile-platform-container, html.moony .user-profile-header {
   background: #16181d !important; border: 1px solid rgba(143, 216, 255, .08) !important; border-radius: 18px !important; box-shadow: 0 18px 40px -30px rgba(0, 0, 0, .9) !important;
 }
 html.moony .container-header h2, html.moony .container-header h3, html.moony .games-list-header h2, html.moony .sort-header h2, html.moony .text-header { color: #f2f7ff !important; letter-spacing: -.01em; }
@@ -177,7 +177,7 @@ html.moony body [class*="icon-"], html.moony body [class*="icon-"] * { font-fami
 html.moony-shell body { padding-left: 236px !important; }
 html.moony-shell .rbx-header { left: 236px !important; width: auto !important; right: 0; height: 56px; }
 html.moony-shell #navigation, html.moony-shell .rbx-left-col, html.moony-shell #left-navigation-container { display: none !important; }
-html.moony-shell #container-main, html.moony-shell .container-main { margin-left: 0 !important; }
+html.moony-shell #container-main, html.moony-shell .container-main { margin-left: 0 !important; padding-left: 32px !important; padding-right: 32px !important; box-sizing: border-box; }
 /* The sidebar takes over Roblox's own header links and logo */
 html.moony-shell .rbx-header .navbar-header, html.moony-shell .rbx-header .rbx-navbar:not(.right) { display: none !important; }
 html.moony-shell .rbx-header .navbar-search { margin-left: 18px; }
@@ -293,3 +293,18 @@ html.moony .container-footer ul li a, html.moony .container-footer ul li button,
 html.moony .container-footer ul li a:hover, html.moony .container-footer ul li button:hover { color: #8fd8ff !important; }
 html.moony .container-footer .footer-note, html.moony .container-footer hr { border-color: rgba(255, 255, 255, .06) !important; }
 html.moony .container-footer .copyright-container { text-align: center !important; max-width: 760px; margin: 0 auto !important; }
+
+/* ---------- Logged-in pages ---------- */
+/* Round avatars everywhere (friends row, people lists): no square tile behind them */
+html.moony :is(.avatar, .avatar-card, .friends-carousel-tile, [class*="friend-tile"], [class*="avatar-container"]) :is(.thumbnail-2d-container, .avatar-card-image, img) { border-radius: 50% !important; background: #1c1f25 !important; }
+html.moony :is(.friends-carousel-tile, [class*="friend-tile"]) .thumbnail-2d-container { box-shadow: 0 0 0 2px #0c0d10, 0 0 0 3px rgba(255, 255, 255, .08); }
+html.moony :is(.friends-carousel-tile, [class*="friend-tile"]):hover .thumbnail-2d-container { box-shadow: 0 0 0 2px #0c0d10, 0 0 0 3px #8fd8ff; }
+/* Song covers and other square art keep soft corners but no forced background */
+html.moony [class*="music"] .thumbnail-2d-container, html.moony [class*="song"] .thumbnail-2d-container { border-radius: 12px !important; overflow: hidden; }
+/* Badges: rounded cards with a round badge image */
+html.moony .badge-row, html.moony [class*="badge-row"], html.moony .stack-row.badge-row { background: #16181d !important; border: 1px solid rgba(255, 255, 255, .06) !important; border-radius: 16px !important; margin-bottom: 10px !important; overflow: hidden; }
+html.moony .badge-image-container, html.moony .badge-image-container .thumbnail-2d-container { border-radius: 50% !important; background: transparent !important; overflow: hidden; }
+html.moony .badge-stats-container .text-label, html.moony .badge-stats-container .font-header-2 { color: #8b919b !important; }
+/* Roblox's chat bar */
+html.moony :is(#chat-container, .chat-container, .chat-main, [class*="chat-bar"]) { background: #16181d !important; border: 1px solid rgba(255, 255, 255, .08) !important; border-radius: 14px 14px 0 0 !important; box-shadow: 0 -10px 30px -10px rgba(0, 0, 0, .8) !important; }
+html.moony :is(#chat-container, .chat-container) :is(.chat-header, [class*="header"]) { background: transparent !important; color: #f2f4f7 !important; }

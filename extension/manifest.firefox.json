@@ -2,7 +2,7 @@
   "manifest_version": 2,
   "name": "Moony for Roblox",
   "short_name": "Moony",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Restyles roblox.com in Moony's look, makes it faster by blocking tracking, and adds a server picker with ping, Fast join and Server hop.",
   "browser_specific_settings": {
     "gecko": {
