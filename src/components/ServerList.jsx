@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, Copy, Gauge, Globe, LogIn, RefreshCw, Server, Shuffle, Users, Zap } from "lucide-react";
+import { Check, Copy, Gauge, Globe, LogIn, RefreshCw, Server, Shuffle, Zap } from "lucide-react";
 import { pickServer } from "../lib/servers";
 import { useApp } from "../lib/store";
 import { api, auth } from "../lib/bridge";
@@ -70,7 +70,8 @@ function PingSpread({ list }) {
 }
 
 export function ServerList({ game, compact = false }) {
-  const { play, toast, nowPlaying } = useApp();
+  const { play, toast, nowPlaying, launchAs } = useApp();
+  const [faces, setFaces] = useState({});
   const [busy, setBusy] = useState(null);
   const [sel, setSel] = useState(null);
   const [joining, setJoining] = useState(null);
@@ -97,15 +98,23 @@ export function ServerList({ game, compact = false }) {
   const load = useCallback(async (cursor = "") => {
     setSt((p) => ({ ...p, status: cursor ? "more" : "loading", error: null, ...(cursor ? {} : { list: [] }) }));
     try {
-      const r = await api("servers", game.placeId, { order, cursor, hideFull });
+      const opts = { order, cursor, hideFull };
+      const r = launchAs && auth?.servers ? await auth.servers(launchAs.id, game.placeId, opts).catch(() => api("servers", game.placeId, opts)) : await api("servers", game.placeId, opts);
       setSt((p) => ({ status: "ready", list: cursor ? [...p.list, ...r.servers] : r.servers, next: r.next, error: null }));
     } catch (e) {
       setSt((p) => ({ ...p, status: "error", error: e.message }));
     }
-  }, [game.placeId, order, hideFull]);
+  }, [game.placeId, order, hideFull, launchAs?.id]);
   useEffect(() => { load(); }, [load]);
 
   const list = useMemo(() => (sort === "ping" ? [...st.list].sort((a, b) => (a.ping ?? 9e9) - (b.ping ?? 9e9)) : st.list), [st.list, sort]);
+  useEffect(() => {
+    const need = [...new Set(st.list.flatMap((x) => x.tokens || []))].filter((t) => !(t in faces));
+    if (!need.length) return;
+    let live = true;
+    api("serverFaces", need).then((m) => live && setFaces((f) => ({ ...f, ...Object.fromEntries(need.map((t) => [t, m[t] || ""])) }))).catch(() => {});
+    return () => { live = false; };
+  }, [st.list]); // eslint-disable-line react-hooks/exhaustive-deps
   const totals = useMemo(() => ({ servers: st.list.length, players: st.list.reduce((n, s) => n + s.playing, 0) }), [st.list]);
   const copy = (id) => { navigator.clipboard?.writeText(id); setCopied(id); setTimeout(() => setCopied((c) => (c === id ? null : c)), 1500); };
 
@@ -131,35 +140,38 @@ export function ServerList({ game, compact = false }) {
 
       {st.status === "error" && !st.list.length ? <ErrorState message={st.error} onRetry={() => load()} />
         : st.status === "loading" ? (
-          <div className="sv-rows">{Array.from({ length: 6 }, (_, i) => <div className="sv-row" key={i}><Skeleton w={54} h={16} /><Skeleton w={110} h={12} /><Skeleton w="100%" h={6} r={6} /><Skeleton w={70} h={12} /><Skeleton w={72} h={30} r={8} /></div>)}</div>
+          <div className="sv-cards">{Array.from({ length: 6 }, (_, i) => <div className="sv-card" key={i}><Skeleton w={150} h={34} r={17} /><Skeleton w="70%" h={12} /><Skeleton w="100%" h={6} r={6} /><Skeleton w="100%" h={32} r={9} /></div>)}</div>
         ) : !list.length ? (
           <Empty icon={Server} title="No open servers" text={hideFull ? "Every server is full right now. Turn off “Hide full” or try again soon." : "Nobody is playing this game right now."} />
         ) : (
           <>
-            <div className="sv-head"><span>Ping</span><span>Server</span><span>Players</span><span>Region</span><span /></div>
-            <div className="sv-rows" role="listbox" aria-label="Servers">
+            <div className="sv-cards" role="listbox" aria-label="Servers">
               {list.map((s, i) => {
                 const pct = s.max ? Math.min(100, (s.playing / s.max) * 100) : 0;
                 const full = s.playing >= s.max;
                 const here = nowPlaying?.jobId === s.id;
                 return (
                   <div key={s.id} role="option" aria-selected={sel === s.id} tabIndex={0}
-                    className={"sv-row" + (sel === s.id ? " sel" : "") + (here ? " here" : "") + (full ? " full" : "")}
+                    className={"sv-card" + (sel === s.id ? " sel" : "") + (here ? " here" : "") + (full ? " full" : "")}
                     style={{ animationDelay: `${Math.min(i, 12) * 18}ms` }}
                     onClick={() => setSel(s.id)} onDoubleClick={() => !full && join(s.id)}
                     onKeyDown={(e) => { if (e.key === "Enter" && !full) join(s.id); }}>
-                    <span className="sv-ping"><Signal ping={s.ping} /><b>{s.ping != null ? s.ping : "—"}</b><small>ms</small></span>
-                    <span className="sv-id" title={s.id}>
-                      <code>{s.id.slice(0, 8)}</code>
-                      {s.fps != null && <small><Gauge size={11} /> {Math.round(s.fps)} fps</small>}
+                    <div className="sv-faces" aria-label={`${s.playing} players`}>
+                      {(s.tokens?.length ? s.tokens : Array.from({ length: Math.min(6, s.playing) }, () => null)).map((t, k) =>
+                        t && faces[t] ? <img key={k} src={faces[t]} alt="" draggable={false} /> : <i key={k} />)}
+                      {s.playing > 6 && <span className="sv-more">+{s.playing - 6}</span>}
                       {here && <em className="sv-here">You're here</em>}
+                    </div>
+                    <div className="sv-meta">
+                      <span className="sv-count">{s.playing} of {s.max} people max</span>
+                      <span className="sv-ping"><Signal ping={s.ping} /><b>{s.ping != null ? s.ping : "—"}</b><small>ms</small></span>
+                    </div>
+                    <span className="sv-bar"><i style={{ width: pct + "%" }} className={full ? "full" : pct > 80 ? "busy" : ""} /></span>
+                    <div className="sv-foot">
+                      <RegionTag game={game} server={s} />
+                      {s.fps != null && <small className="sv-fps"><Gauge size={11} /> {Math.round(s.fps)} fps</small>}
                       <button className="sv-copy" onClick={(e) => { e.stopPropagation(); copy(s.id); }} aria-label="Copy server ID" title="Copy server ID">{copied === s.id ? <Check size={12} /> : <Copy size={12} />}</button>
-                    </span>
-                    <span className="sv-fill">
-                      <span className="sv-bar"><i style={{ width: pct + "%" }} className={full ? "full" : pct > 80 ? "busy" : ""} /></span>
-                      <small><Users size={11} /> {s.playing}/{s.max}</small>
-                    </span>
-                    <RegionTag game={game} server={s} />
+                    </div>
                     <button className={"btn sm sv-join" + (sel === s.id ? " primary" : " secondary")} disabled={full || here} onClick={(e) => { e.stopPropagation(); join(s.id); }}>
                       {joining === s.id ? "Launching…" : full ? "Full" : here ? "Joined" : <><LogIn size={13} /> Join</>}
                     </button>

@@ -26,7 +26,7 @@ if (import.meta.env.DEV && typeof window !== "undefined" && !window.orbit && loc
     // A signed-in account with friends in every state, and some playtime, for the Home friends row and For you feed.
     auth: (() => {
       const f = (id, displayName, type, lastLocation, rootPlaceId) => ({ id, name: displayName.toLowerCase(), displayName, avatar: null, presence: { type, label: ["Offline", "Online", "In game"][type], lastLocation, rootPlaceId } });
-      const friends = [f(11, "Offline_Ollie", 0), f(12, "kukurin_4g", 2, "Murder Mystery 2", 142823291), f(13, "Bea", 1), f(14, "Zed", 2, "Brookhaven 🏡RP"), f(15, "Nora", 0), f(16, "Pip", 1)];
+      const friends = [f(11, "toastyy", 0), f(12, "nxva_09", 2, "Murder Mystery 2", 142823291), f(13, "lilmoonz", 1), f(14, "frostbyte", 2, "Brookhaven 🏡RP"), f(15, "Juno", 0), f(16, "pixelpip", 1)];
       return { restore: () => Promise.resolve([{ id: 1, name: "you", displayName: "You" }]), sessions: () => Promise.resolve([1]), friends: () => Promise.resolve(friends), robux: () => Promise.resolve(0), presence: () => Promise.resolve({}) };
     })(),
     playtime: { get: () => Promise.resolve({ games: { 66654135: { seconds: 40000 }, 1686885941: { seconds: 22000 }, 383310974: { seconds: 9000 } }, days: {}, history: [], sessions: [], now: null }), onUpdate: () => () => {}, onNow: () => () => {} },

@@ -1,0 +1,57 @@
+/* Moony for Roblox. The site is switched to Roblox's own dark theme (content.js); these rules add Moony's colours.
+   Everything is scoped to html.moony so the popup toggle turns it off cleanly. */
+html.moony, html.moony body, html.moony #rbx-body { background: #0b1220 !important; }
+html.moony .rbx-header { background: rgba(11, 18, 32, .92) !important; backdrop-filter: blur(12px); border-bottom: 1px solid rgba(143, 216, 255, .12); box-shadow: none !important; }
+html.moony #horizontal-tabs, html.moony .rbx-tabs-horizontal .nav-tabs { background: #131d31 !important; border-radius: 12px; overflow: hidden; }
+html.moony .rbx-tab.active, html.moony .rbx-tab .rbx-tab-heading:hover { background: rgba(143, 216, 255, .08) !important; }
+html.moony .rbx-tab.active .rbx-tab-heading { box-shadow: inset 0 -3px 0 #8fd8ff; }
+html.moony .section-content, html.moony .game-card-container, html.moony .stack-row, html.moony .list-item { border-radius: 12px; }
+html.moony .btn-primary-md, html.moony .btn-primary-lg, html.moony .btn-secondary-md:hover { background-color: #3f8fd6 !important; border-color: #3f8fd6 !important; }
+html.moony .btn-growth-lg, html.moony .btn-common-play-game-lg { background-color: #3f8fd6 !important; border-color: #3f8fd6 !important; }
+html.moony a.text-link, html.moony .text-link:hover { color: #8fd8ff !important; }
+html.moony input.form-control, html.moony .input-field, html.moony .navbar-search input { background: #131d31 !important; border-color: rgba(143, 216, 255, .14) !important; }
+html.moony ::selection { background: rgba(143, 216, 255, .35); }
+
+/* ---------- Moony servers panel (on game pages) ---------- */
+.moony-servers { margin: 18px 0 22px; padding: 16px; border-radius: 16px; background: linear-gradient(180deg, #131d31, #0f1828); border: 1px solid rgba(143, 216, 255, .16); color: #eef3fb; font-family: inherit; box-shadow: 0 18px 40px -24px rgba(0, 0, 0, .8); }
+.moony-servers header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.moony-servers header img { width: 34px; height: 34px; border-radius: 9px; }
+.moony-servers .ms-title { display: grid; gap: 2px; flex: 1; min-width: 160px; }
+.moony-servers .ms-title b { font-size: 17px; font-weight: 700; }
+.moony-servers .ms-sub { font-size: 12.5px; color: #8fa6c2; }
+.moony-servers .ms-btn { padding: 8px 14px; border-radius: 10px; border: 1px solid rgba(143, 216, 255, .22); background: rgba(143, 216, 255, .06); color: #eef3fb; font: 600 13.5px/1 inherit; cursor: pointer; transition: background .15s, transform .1s; }
+.moony-servers .ms-btn:hover:not(:disabled) { background: rgba(143, 216, 255, .14); }
+.moony-servers .ms-btn:active:not(:disabled) { transform: scale(.96); }
+.moony-servers .ms-btn:focus-visible, .moony-servers .ms-sorts button:focus-visible { outline: 2px solid #8fd8ff; outline-offset: 2px; }
+.moony-servers .ms-btn.primary { background: #8fd8ff; border-color: #8fd8ff; color: #0b1220; }
+.moony-servers .ms-btn.primary:hover:not(:disabled) { background: #a8e4ff; }
+.moony-servers .ms-btn.icon { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; line-height: 0; border-radius: 10px; }
+.moony-servers .ms-btn.small { padding: 6px 14px; font-size: 13px; }
+.moony-servers .ms-btn:disabled { opacity: .45; cursor: default; }
+.moony-servers .ms-sorts { display: flex; align-items: center; gap: 6px; margin: 14px 0 8px; flex-wrap: wrap; }
+.moony-servers .ms-sorts button { padding: 6px 12px; border-radius: 999px; border: 0; background: transparent; color: #8fa6c2; font: 600 13px inherit; cursor: pointer; }
+.moony-servers .ms-sorts button.on { background: rgba(143, 216, 255, .12); color: #eef3fb; }
+.moony-servers .ms-sorts label { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 13px; color: #8fa6c2; cursor: pointer; }
+.moony-servers .ms-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.moony-servers .ms-card { display: grid; gap: 10px; padding: 12px; border-radius: 12px; background: rgba(255, 255, 255, .03); border: 1px solid rgba(143, 216, 255, .08); transition: border-color .15s, background .15s; }
+.moony-servers .ms-card:hover { background: rgba(143, 216, 255, .05); border-color: rgba(143, 216, 255, .2); }
+.moony-servers .ms-faces { display: flex; align-items: center; min-height: 38px; }
+.moony-servers .ms-faces img { width: 38px; height: 38px; border-radius: 50%; background: #1d2a42; border: 2px solid #121c2e; object-fit: cover; }
+.moony-servers .ms-faces img + img { margin-left: -8px; }
+.moony-servers .ms-plus { margin-left: 6px; font-size: 12.5px; font-weight: 700; color: #8fa6c2; }
+.moony-servers .ms-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.moony-servers .ms-count { font-size: 13px; color: #d5e0ee; }
+.moony-servers .ms-ping { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.moony-servers .ms-ping i { width: 8px; height: 8px; border-radius: 50%; background: #5b6b80; }
+.moony-servers .ms-ping.good i { background: #4ade80; } .moony-servers .ms-ping.good { color: #86efac; }
+.moony-servers .ms-ping.ok i { background: #facc15; } .moony-servers .ms-ping.ok { color: #fde68a; }
+.moony-servers .ms-ping.bad i { background: #f87171; } .moony-servers .ms-ping.bad { color: #fca5a5; }
+.moony-servers .ms-bar { display: block; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+.moony-servers .ms-bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #3f8fd6, #8fd8ff); }
+.moony-servers .ms-card .ms-btn { width: 100%; padding: 9px; }
+.moony-servers .ms-empty { margin: 10px 4px; color: #8fa6c2; }
+.moony-servers .ms-more { margin-top: 8px; width: 100%; padding: 9px; border-radius: 10px; border: 1px dashed rgba(143, 216, 255, .22); background: none; color: #8fd8ff; font: 600 13px inherit; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .moony-servers * { transition: none !important; } }
+/* placeholder heads when Roblox doesn't send player faces (logged out) */
+.moony-servers .ms-faces > i { width: 38px; height: 38px; border-radius: 50%; border: 2px solid #121c2e; background: #22324d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='9' r='4' fill='%235b7397'/%3E%3Cpath d='M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5' fill='%235b7397'/%3E%3C/svg%3E") center/70% no-repeat; }
+.moony-servers .ms-faces > i + i, .moony-servers .ms-faces > img + i { margin-left: -8px; }

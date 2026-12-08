@@ -72,7 +72,7 @@ async function withSession(id, fn) {
   }
 }
 
-const PUBLIC = new Set(["sorts", "search", "gameDetails", "lookupUser", "searchUsers", "presence", "servers", "userProfile", "gameMedia", "badges", "catalog", "placeUniverse", "searchMany", "genreGames", "news", "avatarImage"]);
+const PUBLIC = new Set(["serverFaces", "sorts", "search", "gameDetails", "lookupUser", "searchUsers", "presence", "servers", "userProfile", "gameMedia", "badges", "catalog", "placeUniverse", "searchMany", "genreGames", "news", "avatarImage"]);
 
 const mb = (n) => (n / 1e6).toFixed(n > 1e8 ? 0 : 1);
 let splashTimer = null, splashOff = null;
@@ -359,6 +359,7 @@ if (window.__TAURI_INTERNALS__ && !window.orbit) {
       onExpired: on("auth:expired"),
       friends: (id) => withSession(id, (c) => roblox.friends(c, id)),
       presence: (id, userIds) => withSession(id, (c) => roblox.friendPresence(c, userIds)),
+      servers: (id, placeId, opts) => withSession(id, (c) => roblox.servers(placeId, opts, c)),
       robux: (id) => withSession(id, (c) => roblox.robux(c, id)),
       region: (id, placeId, jobId) => withSession(id, (c) => roblox.serverRegion(c, placeId, jobId)),
       resolveLink: (id, code) => withSession(id, (c) => roblox.resolveShareLink(c, code)),

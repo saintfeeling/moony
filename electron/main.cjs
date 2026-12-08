@@ -163,7 +163,7 @@ ipcMain.on("win:resize-move", () => {
 });
 ipcMain.on("win:resize-end", () => { resize = null; });
 
-const API = new Set(["sorts", "search", "gameDetails", "lookupUser", "searchUsers", "presence", "servers", "userProfile", "gameMedia", "badges", "catalog", "placeUniverse", "searchMany", "genreGames", "news", "avatarImage"]);
+const API = new Set(["serverFaces", "sorts", "search", "gameDetails", "lookupUser", "searchUsers", "presence", "servers", "userProfile", "gameMedia", "badges", "catalog", "placeUniverse", "searchMany", "genreGames", "news", "avatarImage"]);
 const DISK_CACHED = { sorts: 20 * 60e3, genreGames: 60 * 60e3, news: 20 * 60e3 };
 const cacheDir = () => path.join(app.getPath("userData"), "moony-lists");
 const cacheFile = (method, args) => path.join(cacheDir(), `${method}-${String(args.join("_")).replace(/[^a-z0-9]+/gi, "_").slice(0, 60) || "all"}.json`);

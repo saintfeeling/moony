@@ -224,16 +224,18 @@ async function friendPresence(cookie, userIds) {
   return Object.fromEntries((await r.json()).userPresences.map((p) => [p.userId, { type: p.userPresenceType, placeId: p.rootPlaceId || p.placeId || null, gameId: p.gameId || null, universeId: p.universeId || null, lastLocation: p.lastLocation }]));
 }
 
-async function servers(placeId, { order = "Desc", cursor = "", hideFull = true } = {}) {
+// With a signed-in cookie, Roblox also sends a token per player, which serverFaces turns into their headshots.
+async function servers(placeId, { order = "Desc", cursor = "", hideFull = true } = {}, cookie = null) {
   const id = Number(placeId);
   const q = new URLSearchParams({ limit: "100", sortOrder: order === "Asc" ? "Asc" : "Desc", excludeFullGames: String(!!hideFull) });
   if (cursor) q.set("cursor", cursor);
   const url = `https://games.roblox.com/v1/games/${id}/servers/Public?${q}`;
-  const hit = serverCache.get(url);
+  const key = url + (cookie ? "#me" : "");
+  const hit = serverCache.get(key);
   if (hit && Date.now() - hit.t < 20000) return hit.v;
   let res;
   for (let attempt = 0; attempt < 4; attempt++) {
-    res = await fetch(url);
+    res = cookie ? await authed(cookie, url) : await fetch(url);
     if (res.status !== 429) break;
     await new Promise((r) => setTimeout(r, 1500 * 2 ** attempt));
   }
@@ -242,12 +244,22 @@ async function servers(placeId, { order = "Desc", cursor = "", hideFull = true }
   const j = await res.json();
   const v = {
     next: j.nextPageCursor || null,
-    servers: j.data.map((s) => ({ id: s.id, playing: s.playing ?? 0, max: s.maxPlayers, ping: s.ping ?? null, fps: s.fps != null ? Math.round(s.fps) : null })),
+    servers: j.data.map((s) => ({ id: s.id, playing: s.playing ?? 0, max: s.maxPlayers, ping: s.ping ?? null, fps: s.fps != null ? Math.round(s.fps) : null, tokens: (s.playerTokens || []).slice(0, 6) })),
   };
-  serverCache.set(url, { t: Date.now(), v });
+  serverCache.set(key, { t: Date.now(), v });
   return v;
 }
 const serverCache = new Map();
+
+/** Headshots for server player tokens: { token: imageUrl }. */
+async function serverFaces(tokens) {
+  const out = {};
+  for (const part of chunk([...new Set(tokens)], 100)) {
+    const r = await fetch("https://thumbnails.roblox.com/v1/batch", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(part.map((t) => ({ requestId: t, token: t, type: "AvatarHeadShot", size: "48x48", format: "webp" }))) }).then((x) => x.json()).catch(() => ({}));
+    for (const d of r.data || []) if (d.imageUrl) out[d.requestId] = d.imageUrl;
+  }
+  return out;
+}
 
 async function placeUniverse(placeId) {
   const r = await get(`https://apis.roblox.com/universes/v1/places/${Number(placeId)}/universe`);
@@ -659,4 +671,4 @@ async function logout(cookie) {
   await authed(cookie, "https://auth.roblox.com/v2/logout", { method: "POST", body: "{}" }).catch(() => {});
 }
 
-module.exports = { friendPresence, avatarImage, onCookieRotated, itemDetails, buyItem, chatConversations, chatMessages, chatSend, chatRead, chatStart, searchMany, genreGames, news, avatar3d, avatarState, inventory, outfits, setWearing, setAvatarType, wearOutfit, redraw, placeUniverse, sorts, search, gameDetails, lookupUser, searchUsers, presence, servers, userProfile, gameMedia, badges, catalog, ipRegion, me, friends, authTicket, logout, robux, serverRegion, resolveShareLink };
+module.exports = { serverFaces, friendPresence, avatarImage, onCookieRotated, itemDetails, buyItem, chatConversations, chatMessages, chatSend, chatRead, chatStart, searchMany, genreGames, news, avatar3d, avatarState, inventory, outfits, setWearing, setAvatarType, wearOutfit, redraw, placeUniverse, sorts, search, gameDetails, lookupUser, searchUsers, presence, servers, userProfile, gameMedia, badges, catalog, ipRegion, me, friends, authTicket, logout, robux, serverRegion, resolveShareLink };

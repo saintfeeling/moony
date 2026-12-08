@@ -1,5 +1,13 @@
 export const CHANGELOG = [
   {
+    version: "4.4.2",
+    title: "Servers like Roblox",
+    items: [
+      "Servers now show as cards like on Roblox, with the faces of who is in each one, how full it is and its ping.",
+      "New: Moony for Roblox, a browser extension with Moony's look and server picker for people who'd rather not install an app.",
+    ],
+  },
+  {
     version: "4.4.1",
     title: "Studio button, done right",
     items: [
