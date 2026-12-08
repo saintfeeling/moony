@@ -1,0 +1,20 @@
+{
+  "manifest_version": 2,
+  "name": "Moony for Roblox",
+  "short_name": "Moony",
+  "version": "1.0.0",
+  "description": "Moony's look and server picker on roblox.com: see every server's ping, Fast join the best one, or Server hop.",
+  "browser_specific_settings": { "gecko": { "id": "moony-for-roblox@moonylauncher.xyz", "strict_min_version": "109.0" } },
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "browser_action": { "default_popup": "popup.html", "default_title": "Moony for Roblox", "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" } },
+  "permissions": ["storage", "https://www.roblox.com/*", "https://games.roblox.com/*", "https://thumbnails.roblox.com/*"],
+  "web_accessible_resources": ["icons/icon48.png"],
+  "content_scripts": [
+    {
+      "matches": ["https://www.roblox.com/*"],
+      "css": ["theme.css"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
