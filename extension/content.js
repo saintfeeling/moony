@@ -48,22 +48,37 @@
     return out;
   }
 
+  // Build elements with the DOM API only: text from Roblox never becomes HTML.
+  // h("div", { class: "x", data: { join: id } }, child, "text", ...)
+  function h(tag, props = {}, ...kids) {
+    const e = tag === "svg" || tag === "path" ? document.createElementNS("http://www.w3.org/2000/svg", tag) : document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (v == null || v === false) continue;
+      if (k === "data") Object.entries(v).forEach(([dk, dv]) => (e.dataset[dk] = dv));
+      else if (k === "style") Object.assign(e.style, v);
+      else if (k === "hidden" || k === "disabled") e[k] = !!v;
+      else e.setAttribute(k, v);
+    }
+    for (const c of kids.flat()) if (c != null && c !== false) e.append(c);
+    return e;
+  }
+
   function panel(pid) {
-    const el = document.createElement("section");
-    el.className = "moony-servers";
-    el.innerHTML = `
-      <header>
-        <img src="${ICON}" alt="">
-        <div class="ms-title"><b>Moony servers</b><small class="ms-sub">Loading servers…</small></div>
-        <button class="ms-btn primary" data-act="fast" disabled>Fast join</button>
-        <button class="ms-btn" data-act="hop" disabled>Server hop</button>
-        <button class="ms-btn icon" data-act="refresh" title="Refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      </header>
-      <div class="ms-sorts" role="tablist">
-        <button data-sort="ping" class="on">Best ping</button><button data-sort="most">Most players</button><button data-sort="fewest">Fewest players</button>
-      </div>
-      <div class="ms-list" aria-live="polite"></div>
-      <button class="ms-more" hidden>Show more</button>`;
+    const el = h("section", { class: "moony-servers" },
+      h("header", {},
+        h("img", { src: ICON, alt: "" }),
+        h("div", { class: "ms-title" }, h("b", {}, "Moony servers"), h("small", { class: "ms-sub" }, "Loading servers…")),
+        h("button", { class: "ms-btn primary", data: { act: "fast" }, disabled: true }, "Fast join"),
+        h("button", { class: "ms-btn", data: { act: "hop" }, disabled: true }, "Server hop"),
+        h("button", { class: "ms-btn icon", data: { act: "refresh" }, title: "Refresh", "aria-label": "Refresh" },
+          h("svg", { viewBox: "0 0 24 24", width: "16", height: "16", "aria-hidden": "true" },
+            h("path", { d: "M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7", fill: "none", stroke: "currentColor", "stroke-width": "2.4", "stroke-linecap": "round", "stroke-linejoin": "round" })))),
+      h("div", { class: "ms-sorts", role: "tablist" },
+        h("button", { class: "on", data: { sort: "ping" } }, "Best ping"),
+        h("button", { data: { sort: "most" } }, "Most players"),
+        h("button", { data: { sort: "fewest" } }, "Fewest players")),
+      h("div", { class: "ms-list", "aria-live": "polite" }),
+      h("button", { class: "ms-more", hidden: true }, "Show more"));
     let servers = [], sort = "ping", shown = 9;
     const $ = (s) => el.querySelector(s);
     const room = (s) => s.playing < s.maxPlayers;
@@ -89,16 +104,21 @@
       list = [...list].sort(sort === "ping" ? (a, b) => (a.ping ?? 999) - (b.ping ?? 999) : sort === "most" ? (a, b) => b.playing - a.playing : (a, b) => a.playing - b.playing);
       const page = list.slice(0, shown);
       // Server cards like Roblox's own: the faces of who's inside, how full it is, its ping and a Join button.
-      $(".ms-list").innerHTML = page.map((s) => {
-        const toks = (s.playerTokens || []).slice(0, 6), extra = s.playing - toks.length;
-        return `
-        <div class="ms-card">
-          <div class="ms-faces">${toks.length ? toks.map((t) => `<img data-tok="${t}" alt="" ${faces.get(t) ? `src="${faces.get(t)}"` : ""}>`).join("") : "<i></i>".repeat(Math.min(6, s.playing))}${(toks.length ? extra : s.playing - 6) > 0 ? `<span class="ms-plus">+${toks.length ? extra : s.playing - 6}</span>` : ""}</div>
-          <div class="ms-meta"><span class="ms-count">${s.playing} of ${s.maxPlayers} people max</span><span class="ms-ping ${pingClass(s.ping)}"><i></i>${s.ping != null ? `${s.ping} ms` : "—"}</span></div>
-          <span class="ms-bar"><i style="width:${Math.round((s.playing / s.maxPlayers) * 100)}%"></i></span>
-          <button class="ms-btn small" data-join="${s.id}">Join</button>
-        </div>`;
-      }).join("") || `<p class="ms-empty">No servers with room right now.</p>`;
+      const cards = page.map((s) => {
+        const toks = (s.playerTokens || []).slice(0, 6);
+        const more = toks.length ? s.playing - toks.length : s.playing - 6;
+        const heads = toks.length
+          ? toks.map((t) => h("img", { alt: "", data: { tok: t }, src: faces.get(t) || null }))
+          : Array.from({ length: Math.min(6, s.playing) }, () => h("i"));
+        return h("div", { class: "ms-card" },
+          h("div", { class: "ms-faces" }, heads, more > 0 ? h("span", { class: "ms-plus" }, `+${more}`) : null),
+          h("div", { class: "ms-meta" },
+            h("span", { class: "ms-count" }, `${s.playing} of ${s.maxPlayers} people max`),
+            h("span", { class: "ms-ping " + pingClass(s.ping) }, h("i"), s.ping != null ? `${s.ping} ms` : "—")),
+          h("span", { class: "ms-bar" }, h("i", { style: { width: Math.round((s.playing / s.maxPlayers) * 100) + "%" } })),
+          h("button", { class: "ms-btn small", data: { join: String(s.id) } }, "Join"));
+      });
+      $(".ms-list").replaceChildren(...(cards.length ? cards : [h("p", { class: "ms-empty" }, "No servers with room right now.")]));
       loadFaces(page.flatMap((s) => (s.playerTokens || []).slice(0, 6)));
       $(".ms-more").hidden = list.length <= shown;
       const best = servers.filter(room).sort((a, b) => (a.ping ?? 999) - (b.ping ?? 999))[0];
