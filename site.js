@@ -112,3 +112,6 @@ if (demo) {
     demo.querySelectorAll(".hot").forEach((h) => h.classList.toggle("on", h.dataset.view === v && h.getAttribute("aria-label") !== "Show Pick a server"));
   });
 }
+
+// Mark the current page's nav link (styled as a solid pill).
+document.querySelectorAll(".nav-links a[href$='.html']").forEach((a) => { if (a.getAttribute("href") === (location.pathname.split("/").pop() || "index.html")) a.setAttribute("aria-current", "page"); });

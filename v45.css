@@ -1,0 +1,66 @@
+/* Moony 4.5 site look: pixel frames. Big frames and buttons have stepped pixel corners like the M logo and
+   Momo; cards are chunky blocks with a solid offset shadow that press in when clicked; feature sections get a
+   small window title bar. */
+:root {
+  --px-edge: rgba(168, 228, 255, .42);
+  --px-ink: #050d1b;
+  --px-face: #10284a;
+  --px-face-2: #143259;
+}
+/* stepped corner: a notch of --n, made of two --s steps */
+.px, #main, #main::before, .foot, .btn, .nav, .nav-links a[aria-current="page"] {
+  --s: calc(var(--n) / 2);
+  clip-path: polygon(var(--n) 0, calc(100% - var(--n)) 0, calc(100% - var(--n)) var(--s), calc(100% - var(--s)) var(--s), calc(100% - var(--s)) var(--n), 100% var(--n),
+    100% calc(100% - var(--n)), calc(100% - var(--s)) calc(100% - var(--n)), calc(100% - var(--s)) calc(100% - var(--s)), calc(100% - var(--n)) calc(100% - var(--s)), calc(100% - var(--n)) 100%,
+    var(--n) 100%, var(--n) calc(100% - var(--s)), var(--s) calc(100% - var(--s)), var(--s) calc(100% - var(--n)), 0 calc(100% - var(--n)),
+    0 var(--n), var(--s) var(--n), var(--s) var(--s), var(--n) var(--s));
+}
+
+body { background: #040b17; background-image: radial-gradient(rgba(168, 228, 255, .07) 1px, transparent 1.2px); background-size: 16px 16px; }
+
+/* page frame: the clipped element is the edge colour, ::before is the face 3px inside it */
+#main { --n: 16px; position: relative; isolation: isolate; margin: 88px 14px 14px; padding: 3px; overflow: clip; border-radius: 0; background: var(--px-edge); }
+#main::before { --n: 14px; content: ""; position: absolute; inset: 3px; z-index: -1; background: var(--navy);
+}
+.foot { --n: 16px; margin: 0 14px 14px; border-radius: 0; box-shadow: none; outline: 3px solid var(--px-edge); outline-offset: -3px; }
+
+/* nav: a pixel bar; the page you're on is a solid ice block */
+.nav, .nav.scrolled { --n: 10px; border-radius: 0; background: rgba(6, 16, 32, .9); backdrop-filter: blur(14px); box-shadow: inset 0 0 0 2px var(--px-edge); }
+.nav-ink { display: none; }
+.nav-links a { border-radius: 0; text-shadow: none; color: rgba(255, 255, 255, .7); transition: color .15s, background .15s, transform .12s; }
+.nav-links a:hover { color: #fff; background: rgba(168, 228, 255, .1); box-shadow: inset 0 -3px 0 var(--ice); }
+.nav-links a:active { transform: translateY(2px); }
+.nav-links a[aria-current="page"] { --n: 6px; color: var(--px-ink); font-weight: 800; background: var(--ice); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .2); }
+
+/* buttons: pixel blocks with a lit top and a dark bottom lip; pressing pushes them down */
+.btn { --n: 8px; border-radius: 0; transition: transform .1s, filter .15s; }
+.btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.btn:active { transform: translateY(2px); filter: brightness(.95); }
+.btn-light { color: var(--px-ink); background: var(--ice); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .6), inset 0 -5px 0 #6cb6e0; padding-bottom: 3px; }
+.btn-light:active { box-shadow: inset 0 3px 0 rgba(255, 255, 255, .6), inset 0 -2px 0 #6cb6e0; padding-bottom: 0; }
+.btn-tag { border-radius: 0; background: var(--px-ink); color: var(--ice); }
+.btn-glass { color: #fff; background: var(--px-face); border: 0; backdrop-filter: none; box-shadow: inset 0 0 0 2px var(--px-edge), inset 0 -5px 0 rgba(0, 0, 0, .35); padding-bottom: 3px; }
+.btn-glass:hover { background: var(--px-face-2); }
+
+/* feature sections: a window with a title bar and three pixel buttons */
+.feature-group { position: relative; padding-top: 62px; border-radius: 0; background: rgba(6, 18, 36, .55); border: 2px solid var(--px-edge); box-shadow: 8px 8px 0 var(--px-ink); }
+.feature-group::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 30px; background: rgba(168, 228, 255, .12); border-bottom: 2px solid var(--px-edge);
+  background-image: linear-gradient(var(--ice), var(--ice)), linear-gradient(rgba(168, 228, 255, .5), rgba(168, 228, 255, .5)), linear-gradient(rgba(168, 228, 255, .5), rgba(168, 228, 255, .5));
+  background-size: 10px 10px; background-repeat: no-repeat; background-position: calc(100% - 14px) 10px, calc(100% - 30px) 10px, calc(100% - 46px) 10px; }
+
+/* cards: chunky blocks with a hard offset shadow */
+.feature-list > div, .card, .fact, .faq details {
+  border-radius: 0; background: var(--px-face); border: 2px solid rgba(168, 228, 255, .22); box-shadow: 5px 5px 0 var(--px-ink);
+  transition: transform .14s, box-shadow .14s, border-color .14s, background .14s; }
+.feature-list > div:hover, .card:hover, .fact:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--px-ink); border-color: var(--ice); background: var(--px-face-2); }
+.feature-list > div:active, .card:active, .fact:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--px-ink); }
+.faq details[open] { border-color: var(--ice); }
+.faq summary { cursor: pointer; }
+.feature-shot, .demo.shot { border-radius: 0; box-shadow: 0 0 0 2px var(--px-edge), 8px 8px 0 var(--px-ink); }
+.feature-shot img, .demo.shot img { border-radius: 0; }
+.chip { border-radius: 0; background: var(--px-face); box-shadow: inset 0 0 0 2px rgba(168, 228, 255, .25), 3px 3px 0 var(--px-ink); }
+
+@media (max-width: 720px) { #main { margin: 76px 8px 8px; } .foot { margin: 0 8px 8px; } .feature-group { box-shadow: 5px 5px 0 var(--px-ink); } }
+@media (prefers-reduced-motion: reduce) { .btn, .feature-list > div, .card, .fact { transition: none; } .btn:hover, .feature-list > div:hover, .card:hover, .fact:hover { transform: none; } }
+.badge { border-radius: 0 !important; background: var(--px-face); box-shadow: inset 0 0 0 2px var(--px-edge), 4px 4px 0 var(--px-ink); }
+.badge-tag { border-radius: 0 !important; }
