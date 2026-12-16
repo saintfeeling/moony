@@ -250,3 +250,24 @@ section { padding: 72px 0; }
 }
 @media (max-width: 520px) { .hero-momo { display: none; } .tiles { grid-template-columns: 1fr; } .ex-copy { grid-template-columns: 1fr; } .foot-in { grid-template-columns: 1fr; } .nav .btn-sm { padding: 0 14px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } .reveal { opacity: 1; transform: none; } html { scroll-behavior: auto; } }
+
+/* ---------- loading screen: the app's snapping M ---------- */
+.boot { position: fixed; inset: 0; z-index: 9999; display: grid; place-content: center; justify-items: center; gap: 26px; background: var(--bg); transition: opacity .42s ease, transform .42s ease; }
+.boot.out { opacity: 0; transform: scale(1.04); pointer-events: none; }
+.boot-logo { position: relative; width: 112px; height: 112px; color: var(--ac); filter: drop-shadow(0 14px 30px rgba(42, 143, 224, .35)); }
+.boot-half { position: absolute; inset: 0; transition: transform .26s cubic-bezier(.7, -.4, .3, 1.5); }
+.boot-half svg { width: 100%; height: 100%; }
+.boot-half.a { clip-path: polygon(0 0, 100% 0, 0 100%); color: #5fb0ef; animation: boot-a 1.4s ease-in-out infinite alternate; }
+.boot-half.b { clip-path: polygon(100% 0, 100% 100%, 0 100%); animation: boot-b 1.4s ease-in-out infinite alternate; }
+@keyframes boot-a { from { transform: translate(-6px, -6px); } to { transform: translate(-12px, -12px); } }
+@keyframes boot-b { from { transform: translate(6px, 6px); } to { transform: translate(12px, 12px); } }
+.boot-cut, .boot-flash { position: absolute; left: 50%; top: 50%; width: 150%; translate: -50% -50%; rotate: -45deg; pointer-events: none; }
+.boot-cut { height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--ac), #9fd4ff) no-repeat; background-size: calc(var(--p, 0) * 100%) 100%; transition: background-size .3s ease, opacity .2s; }
+.boot-flash { height: 10px; border-radius: 10px; background: #fff; opacity: 0; filter: blur(3px); }
+.boot.ready .boot-half { animation: none; transform: none; }
+.boot.ready .boot-cut { opacity: 0; }
+.boot.ready .boot-flash { animation: boot-flash .38s .2s ease-out both; }
+.boot.ready .boot-logo { animation: boot-snap .5s .2s cubic-bezier(.3, 1.7, .4, 1) both; }
+@keyframes boot-flash { 0% { opacity: .95; scale: .4 1; } 100% { opacity: 0; scale: 1.3 2.4; } }
+@keyframes boot-snap { 0% { transform: scale(1); } 30% { transform: scale(1.16) rotate(-4deg); } 100% { transform: none; } }
+.boot-label { font: 600 13px/1 Inter, sans-serif; color: var(--tx-3); }

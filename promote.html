@@ -129,6 +129,15 @@
 <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
+<script>/* Moony boot: the M cut on the diagonal snaps together once the page has loaded. First page of a visit only. */
+(function(){try{if(sessionStorage.getItem("moonyBoot")||matchMedia("(prefers-reduced-motion: reduce)").matches)return;sessionStorage.setItem("moonyBoot","1")}catch(e){return}
+var M='<svg viewBox="0 0 10 10" shape-rendering="crispEdges"><path d="M0 1 H1 V0 H3 V1 H4 V2 H6 V1 H7 V0 H9 V1 H10 V10 H7 V5 H6 V6 H4 V5 H3 V10 H0 Z" fill="currentColor"/></svg>';
+var b=document.createElement("div");b.className="boot";b.setAttribute("role","status");b.setAttribute("aria-label","Loading Moony");
+b.innerHTML='<div class="boot-logo" aria-hidden="true"><span class="boot-half a">'+M+'</span><span class="boot-half b">'+M+'</span><i class="boot-cut"></i><i class="boot-flash"></i></div><p class="boot-label">Loading</p>';
+document.body.prepend(b);var t0=Date.now(),cut=b.querySelector(".boot-cut"),p=.15;cut.style.setProperty("--p",p);
+var tick=setInterval(function(){p=Math.min(.9,p+.12);cut.style.setProperty("--p",p)},220);
+function done(){if(b.classList.contains("ready"))return;clearInterval(tick);cut.style.setProperty("--p",1);setTimeout(function(){b.classList.add("ready");b.querySelector(".boot-label").textContent="Ready";setTimeout(function(){b.classList.add("out");setTimeout(function(){b.remove()},460)},640)},Math.max(0,1100-(Date.now()-t0)))}
+addEventListener("load",done);setTimeout(done,4000)})();</script>
 <svg class="defs" aria-hidden="true" width="0" height="0"><defs>
 <linearGradient id="mgrad" x1="0" y1="0" x2="0" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0.18" stop-color="#6cc4f5"/><stop offset="0.55" stop-color="#a8e4ff"/><stop offset="1" stop-color="#f4fbff"/></linearGradient>
 <symbol id="m" viewBox="0 0 10 10"><path fill="url(#mgrad)" d="M0 1 H1 V0 H3 V1 H4 V2 H6 V1 H7 V0 H9 V1 H10 V10 H7 V5 H6 V6 H4 V5 H3 V10 H0 Z"/></symbol>
