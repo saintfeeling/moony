@@ -13,29 +13,42 @@ export function Toggle({ checked, onChange, label }) {
 }
 
 export function Select({ value, options, onChange, width = 180 }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
+  const [pos, setPos] = useState(null);
+  const ref = useRef(null), menu = useRef(null);
+  const open = !!pos;
   useEffect(() => {
     if (!open) return;
-    const close = (e) => !ref.current?.contains(e.target) && setOpen(false);
-    const esc = (e) => e.key === "Escape" && setOpen(false);
+    const close = (e) => !ref.current?.contains(e.target) && !menu.current?.contains(e.target) && setPos(null);
+    const esc = (e) => e.key === "Escape" && setPos(null);
+    const away = (e) => !(e.target instanceof Node && menu.current?.contains(e.target)) && setPos(null);
     window.addEventListener("mousedown", close);
     window.addEventListener("keydown", esc);
-    return () => { window.removeEventListener("mousedown", close); window.removeEventListener("keydown", esc); };
+    window.addEventListener("scroll", away, true);
+    window.addEventListener("resize", away);
+    return () => { window.removeEventListener("mousedown", close); window.removeEventListener("keydown", esc); window.removeEventListener("scroll", away, true); window.removeEventListener("resize", away); };
   }, [open]);
+  // The list floats above the page so a card or scroll area can't cut it off, and opens upward near the bottom.
+  const toggle = () => {
+    if (open) return setPos(null);
+    const r = ref.current.getBoundingClientRect(), want = Math.min(options.length * 36 + 12, 300);
+    const below = window.innerHeight - r.bottom - 12, up = below < want && r.top > below;
+    setPos({ left: r.left, width: r.width, maxHeight: Math.max(120, Math.min(want, up ? r.top - 12 : below)), ...(up ? { bottom: window.innerHeight - r.top + 6 } : { top: r.bottom + 6 }), up });
+  };
   const current = options.find((o) => o.value === value);
+  const layer = ref.current?.closest(".frame") || document.body;
   return (
     <div className="select" ref={ref} style={{ width }}>
-      <button className={"select-btn" + (open ? " open" : "")} onClick={() => setOpen((o) => !o)}>
+      <button className={"select-btn" + (open ? " open" : "")} onClick={toggle} aria-haspopup="listbox" aria-expanded={open}>
         <span>{current?.label ?? "Select"}</span><ChevronDown size={15} />
       </button>
-      <div className={"select-menu" + (open ? " open" : "")} role="listbox">
-        {options.map((o) => (
-          <button key={String(o.value)} role="option" aria-selected={o.value === value} className={o.value === value ? "on" : ""} onClick={() => { onChange(o.value); setOpen(false); }}>
-            <span>{o.label}</span>{o.value === value && <Check size={14} />}
-          </button>
-        ))}
-      </div>
+      {open && createPortal(
+        <div ref={menu} className={"select-menu open float" + (pos.up ? " up" : "")} role="listbox" style={{ left: pos.left, width: pos.width, top: pos.top, bottom: pos.bottom, maxHeight: pos.maxHeight }}>
+          {options.map((o) => (
+            <button key={String(o.value)} role="option" aria-selected={o.value === value} className={o.value === value ? "on" : ""} onClick={() => { onChange(o.value); setPos(null); }}>
+              <span>{o.label}</span>{o.value === value && <Check size={14} />}
+            </button>
+          ))}
+        </div>, layer)}
     </div>
   );
 }

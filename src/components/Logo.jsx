@@ -4,9 +4,9 @@ export function Logo({ size = 26, variant = null, festive = false }) {
     <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden style={{ overflow: "visible" }}>
       <defs>
         <linearGradient id="moony-g" x1="0" y1="3" x2="0" y2="29" gradientUnits="userSpaceOnUse">
-          <stop offset="0.18" stopColor="#6cc4f5" />
-          <stop offset="0.55" stopColor="#a8e4ff" />
-          <stop offset="1" stopColor="#f2fbff" />
+          <stop offset="0.18" style={{ stopColor: "var(--logo-1, #6cc4f5)" }} />
+          <stop offset="0.55" style={{ stopColor: "var(--logo-2, #a8e4ff)" }} />
+          <stop offset="1" style={{ stopColor: "var(--logo-3, #f2fbff)" }} />
         </linearGradient>
       </defs>
       {/* The blocky Moony M */}

@@ -70,3 +70,12 @@
 .hud-guide { position: absolute; z-index: 3; pointer-events: none; background: #ff4fd8; box-shadow: 0 0 6px #ff4fd8; }
 .hud-guide.v { top: 0; bottom: 0; width: 1px; }
 .hud-guide.h { left: 0; right: 0; height: 1px; }
+
+.afx { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; padding: 14px; border-radius: 12px; background: var(--re-card, #15171c); border: 1px solid rgba(255, 255, 255, .05); }
+.afx-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }
+.afx-row > b { width: 74px; font-size: 13px; color: var(--re-tx-2, #c4c9d2); }
+.afx-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.afx-chips .chip i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; vertical-align: 1px; }
+.afx-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.afx-name { flex: 1; min-width: 140px; height: 32px; }
+.afx-note { color: var(--re-tx-3, #7c838f); font-size: 12px; }

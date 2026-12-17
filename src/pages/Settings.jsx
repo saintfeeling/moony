@@ -3,6 +3,12 @@ import { ImagePlus, Trash2, Bell, Check, ChevronRight, Cpu, Download, Gamepad2, 
 import { ACCENTS, DEFAULT_SETTINGS, useApp } from "../lib/store";
 import { clearBg, emitBgChange, loadBg, onBgChange, saveBg } from "../lib/custombg";
 const START_PAGES = ["home", "discover", "favorites", "friends"];
+// Settings each section owns, so "Reset this section" only touches its own.
+const RESET_KEYS = {
+  general: ["startPage"], appearance: ["miniPlayer", "reduceMotion", "scale"], updates: ["alertsUpdates"],
+  launch: ["afterLaunch", "autoCloseRoblox", "autoRejoin", "confirmLaunch", "regionLock"], hud: ["hud"], performance: ["boost"],
+  notifications: ["alertsInGame", "alertsOnline", "alertsUpdates"],
+};
 
 function BackgroundCard({ s, u }) {
   const [url, setUrl] = useState(null);
@@ -46,8 +52,9 @@ function BackgroundCard({ s, u }) {
     </div>
   );
 }
-import { isDesktop, notifyApi, robloxInstall, startupApi } from "../lib/bridge";
+import { displayApi, isDesktop, notifyApi, robloxInstall, startupApi } from "../lib/bridge";
 import { Segmented, Select, Slider, Toggle } from "../components/ui";
+import { REGIONS } from "../lib/regions";
 import { useUpdate } from "../components/UpdateBanner";
 
 const UPD = { checking: "Checking…", downloading: "Downloading update…", latest: "You're up to date", ready: "Update ready", error: "Couldn't check", disabled: "Updates not set up in this build", idle: "" };
@@ -84,7 +91,7 @@ const CAT_DESC = {
   roblox: "The Roblox Player on this PC and the engine settings Moony can change.",
   launch: "What happens when you press Play.",
   hud: "The overlay Moony shows on top of Roblox while you play.",
-  performance: "Boost mode and session stats.",
+  performance: "Boost mode, stretched resolution and session stats.",
   accounts: "The Roblox accounts linked on this computer.",
   discord: "Show what you're playing on your Discord profile.",
   notifications: "Windows notifications about friends and games.",
@@ -131,6 +138,12 @@ export default function Settings() {
   const [q, setQ] = useState("");
   const groups = [...new Set(CATS.map((c) => c.group))];
   const current = CATS.find((c) => c.id === cat) || CATS[0];
+  const { updateSettings, toast } = useApp();
+  const resetSection = (c) => {
+    if (!window.confirm(`Put every ${c.label} setting back to how Moony starts?`)) return;
+    updateSettings(Object.fromEntries(RESET_KEYS[c.id].map((k) => [k, DEFAULT_SETTINGS[k]])));
+    toast(`${c.label} settings reset.`, "success");
+  };
   return (
     <div className="page settings nf-settings">
       <div className="settings-layout">
@@ -147,7 +160,7 @@ export default function Settings() {
           ))}
         </nav>
         {q.trim() ? <div className="settings-panel" key="search"><header className="settings-head"><h2>Results</h2><p>Settings that mention “{q.trim()}”.</p></header><SearchResults q={q.trim()} /></div> : <div className="settings-panel" key={cat}>
-          <header className="settings-head"><h2>{current.label}</h2><p>{CAT_DESC[current.id]}</p></header>
+          <header className="settings-head"><h2>{current.label}</h2><p>{CAT_DESC[current.id]}</p>{RESET_KEYS[current.id] && <button className="btn ghost sm set-reset" onClick={() => resetSection(current)}>Reset this section</button>}</header>
           {cat === "general" && <General />}
           {cat === "appearance" && <Appearance />}
           {cat === "updates" && <Updates />}
@@ -196,6 +209,19 @@ function HudCat() {
   );
 }
 
+// Stretched resolution: Moony switches the monitor to this mode while a game runs and switches it back after.
+function StretchRow() {
+  const { settings: s, updateSettings: u } = useApp();
+  const [modes, setModes] = useState(null);
+  useEffect(() => { displayApi.modes().then(setModes).catch(() => setModes({ modes: [] })); }, []);
+  const opts = [{ value: "", label: "Off (normal resolution)" }, ...(modes?.modes || []).filter((m) => m !== modes.current).map((m) => ({ value: m, label: m.replace("x", " × ") }))];
+  return (
+    <Row title="Stretched resolution" desc="While a game runs, your screen switches to this resolution and switches back when you leave. Play Roblox in fullscreen (F11) and set your GPU scaling to Full screen to stretch it.">
+      <Select value={s.stretchRes || ""} options={opts} onChange={(v) => u({ stretchRes: v })} width={230} />
+    </Row>
+  );
+}
+
 function BoostCat() {
   const { settings: s, updateSettings: u, setPage } = useApp();
   return (
@@ -203,6 +229,7 @@ function BoostCat() {
       <Row preview={<i className={"sp-boost" + (s.boost ? " on" : "")}><b /></i>} title="Boost mode" desc="While a game runs, Roblox gets high CPU priority and Windows uses the High performance power plan. Both go back to normal when you leave.">
         <Toggle checked={!!s.boost} onChange={(v) => u({ boost: v })} label="Boost mode" />
       </Row>
+      {displayApi && <StretchRow />}
       <Row title="Session stats" desc="Ping, CPU and RAM for every game you play.">
         <button className="btn secondary sm" onClick={() => setPage("performance")}>Open Performance <ChevronRight size={14} /></button>
       </Row>
@@ -264,6 +291,7 @@ function Appearance() {
             </div>
           </Row>
           <Row title="Reduce motion" desc="Turns off most animations. Also saves CPU." preview={<i className={"sp-motion" + (s.reduceMotion ? " still" : "")}><b /></i>}><Toggle checked={s.reduceMotion} onChange={(v) => u({ reduceMotion: v })} /></Row>
+          {isDesktop && <Row title="Music player in the sidebar" desc="Shows what's playing in Spotify, YouTube or any other app, with play, pause and skip."><Toggle checked={s.miniPlayer !== false} onChange={(v) => u({ miniPlayer: v })} /></Row>}
         </div>
       </Section>
     </div>
@@ -295,6 +323,12 @@ function Launch() {
       <Row title="After a game launches" desc={isDesktop ? "What Moony does once Roblox opens." : "Minimize and close work in the desktop app."}>
         <Segmented value={s.afterLaunch} onChange={(v) => u({ afterLaunch: v })} options={[{ value: "nothing", label: "Stay open" }, { value: "minimize", label: "Minimize" }, { value: "close", label: "Close" }]} />
       </Row>
+      <Row title="Region lock" desc={s.regionLock && s.regionLock !== "any" ? "Play checks servers until it finds one in this region, which takes a few seconds. Needs you signed in. Joining a friend or a chosen server ignores it." : "Only join servers in one part of the world when you press Play."}>
+        <Select value={s.regionLock || "any"} options={REGIONS} onChange={(v) => u({ regionLock: v })} />
+      </Row>
+      {isDesktop && <Row title="Lightweight mode while playing" desc="Moony hides to the tray and frees most of its memory while you're in a game, then comes back when you leave.">
+        <Toggle checked={!!s.lite} onChange={(v) => u({ lite: v })} />
+      </Row>}
       <ProtocolRow />
       <Row title="Close Roblox when I leave a game" desc="Instead of Roblox's home screen, you come straight back to Moony. Teleports between places don't count.">
         <Toggle checked={s.autoCloseRoblox} onChange={(v) => u({ autoCloseRoblox: v })} />

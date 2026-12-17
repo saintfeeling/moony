@@ -14,3 +14,4 @@ export async function pickServer(placeId, mode = "ping", exclude = null) {
   const live = open.filter((s) => s.playing >= 3 && s.ping != null);
   return (live.length ? live : open).sort((a, b) => (a.ping ?? 9e9) - (b.ping ?? 9e9))[0];
 }
+

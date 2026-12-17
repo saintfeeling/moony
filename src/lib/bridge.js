@@ -52,4 +52,5 @@ export const startupApi = desktop?.startup ?? null;
 export const avatarApi = desktop?.avatar ?? null;
 export const gameViewApi = desktop?.gameView ?? null;
 export const fflagsApi = desktop?.fflags ?? null;
+export const displayApi = desktop?.display ?? null;
 export const openRobloxPage = (accountId, url) => (desktop?.openRobloxPage ? desktop.openRobloxPage(accountId, url) : Promise.reject(new Error("Works in the desktop app")));

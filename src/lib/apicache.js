@@ -1,6 +1,6 @@
 // Disk cache for Roblox data that changes slowly. Fresh entries are returned without a network call;
 // when the network fails, the last copy is returned instead and the app is told it's offline.
-export const TTL = { sorts: 10 * 60e3, gameDetails: 20 * 60e3, gameMedia: 24 * 36e5, badges: 60 * 60e3, genreGames: 30 * 60e3 };
+export const TTL = { gameEvents: 10 * 60e3, sorts: 10 * 60e3, gameDetails: 20 * 60e3, gameMedia: 24 * 36e5, badges: 60 * 60e3, genreGames: 30 * 60e3 };
 const PREFIX = "moony:api:";
 const MAX_ENTRIES = 300;
 

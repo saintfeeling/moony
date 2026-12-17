@@ -14,10 +14,12 @@ export const PAGES = {
   news: () => import("../pages/News"),
   avatar: () => import("../pages/AvatarPage"),
   tweaks: () => import("../pages/Tweaks"),
+  themes: () => import("../pages/Themes"),
   versions: () => import("../pages/Versions"),
   chat: () => import("../pages/Chat"),
   hud: () => import("../pages/Hud"),
   performance: () => import("../pages/Performance"),
+  network: () => import("../pages/Network"),
   party: () => import("../pages/Party"),
   wrapped: () => import("../pages/Wrapped"),
 };

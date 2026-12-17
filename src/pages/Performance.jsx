@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Activity, Cpu, Gauge, MemoryStick, Rocket, Signal, Trash2, Wand2 } from "lucide-react";
+import { Activity, AppWindow, Cpu, Gauge, MemoryStick, Plus, Rocket, Signal, Trash2, Wand2, X } from "lucide-react";
 import { useApp } from "../lib/store";
 import { cleanName, duration } from "../lib/format";
 import { Empty, Toggle } from "../components/ui";
@@ -52,7 +52,7 @@ export default function Performance() {
 
   return (
     <div className="page perf-page">
-      <div className="page-head"><h1>Performance</h1><p>Boost Roblox while you play, and see how your ping, CPU and RAM held up in each game.</p></div>
+      <div className="page-head"><h1>Boost FPS</h1><p>Make Roblox run smoother while you play, and see how your FPS and ping held up in each game.</p></div>
 
       <div className="perf-boost settings-group">
         <div className="perf-boost-icon"><Rocket size={22} /></div>
@@ -60,8 +60,10 @@ export default function Performance() {
           <b>Boost mode</b>
           <small>While a game runs, Roblox gets high CPU priority and Windows switches to the High performance power plan. Everything goes back to normal when you leave.</small>
         </div>
-        <Toggle checked={!!settings.boost} onChange={(v) => { updateSettings({ boost: v }); if (v && nowPlaying) window.orbit?.perf?.boostNow(); }} label="Boost mode" />
+        <Toggle checked={!!settings.boost} onChange={(v) => { updateSettings({ boost: v }); if (v && nowPlaying) window.orbit?.perf?.boostNow(); toast(v ? "Boost on. Roblox gets priority next time it starts." : "Boost off.", "success"); }} label="Boost mode" />
       </div>
+
+      {settings.boost && <CloseApps />}
 
       <div className="perf-tiles">
         <div className="perf-tile"><Signal size={15} /><small>Ping now</small><b className={pingClass(last?.[1] > 0 ? last[1] : null)}>{last?.[1] > 0 ? `${last[1]} ms` : "—"}</b>{!(last?.[1] > 0) && <small>Shows while you play</small>}</div>
@@ -117,6 +119,36 @@ export default function Performance() {
               {st.cpu > 85 && <p className="perf-tip">Your CPU was almost maxed out. Lower Roblox's graphics quality or cap your FPS in Tweaks.</p>}
             </div>
           )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Apps Boost closes when a game starts and opens again when you leave Roblox.
+function CloseApps() {
+  const { settings, updateSettings } = useApp();
+  const list = settings.boostClose || [];
+  const [running, setRunning] = useState(null);
+  const set = (l) => updateSettings({ boostClose: l });
+  const pick = async () => { setRunning("loading"); setRunning((await window.orbit?.perf?.apps?.().catch(() => null)) || []); };
+  const options = Array.isArray(running) ? running.filter((a) => !list.includes(a.name)) : [];
+  return (
+    <div className="boost-apps settings-group">
+      <div className="ba-head">
+        <AppWindow size={16} />
+        <div className="grow"><b>Close apps while playing</b><small>Closed normally when the game starts, so nothing loses unsaved work, then opened again when you leave Roblox.</small></div>
+        <button className="btn secondary sm" onClick={pick} disabled={running === "loading"}><Plus size={13} /> Add app</button>
+      </div>
+      <div className="ba-chips">
+        {list.length ? list.map((n) => <span key={n} className="ba-chip">{n}<button aria-label={"Stop closing " + n} onClick={() => set(list.filter((x) => x !== n))}><X size={12} /></button></span>)
+          : <small className="ba-empty">No apps yet. Good picks: browsers, launchers and anything heavy you leave open.</small>}
+      </div>
+      {Array.isArray(running) && (
+        <div className="ba-pick">
+          {options.length ? options.map((a) => <button key={a.name} className="ba-opt" title={a.title} onClick={() => set([...list, a.name])}><b>{a.name}</b><small>{a.title}</small></button>)
+            : <small className="ba-empty">No other open apps found.</small>}
+          <button className="link" onClick={() => setRunning(null)}>Done</button>
         </div>
       )}
     </div>

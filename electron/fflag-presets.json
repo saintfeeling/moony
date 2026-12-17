@@ -8,7 +8,11 @@
       "name": "Max FPS",
       "tag": "Performance",
       "desc": "Raises the frame cap to 240 and turns off the heaviest extras.",
-      "flags": { "DFIntTaskSchedulerTargetFps": 240, "FIntDebugForceMSAASamples": 0, "DFFlagDebugPauseVoxelizer": true }
+      "flags": {
+        "DFIntTaskSchedulerTargetFps": 240,
+        "FIntDebugForceMSAASamples": 0,
+        "DFFlagDebugPauseVoxelizer": true
+      }
     },
     {
       "id": "potato",
@@ -16,10 +20,18 @@
       "tag": "Performance",
       "desc": "Lowest textures, no grass, low-detail models and a flat sky. For old laptops.",
       "flags": {
-        "DFFlagTextureQualityOverrideEnabled": true, "DFIntTextureQualityOverride": 0,
-        "FIntFRMMaxGrassDistance": 0, "FIntFRMMinGrassDistance": 0,
-        "DFIntCSGLevelOfDetailSwitchingDistance": 0, "DFIntCSGLevelOfDetailSwitchingDistanceL12": 0, "DFIntCSGLevelOfDetailSwitchingDistanceL23": 0, "DFIntCSGLevelOfDetailSwitchingDistanceL34": 0,
-        "FFlagDebugSkyGray": true, "FIntDebugForceMSAASamples": 0, "DFIntDebugFRMQualityLevelOverride": 1, "DFFlagDebugPauseVoxelizer": true
+        "DFFlagTextureQualityOverrideEnabled": true,
+        "DFIntTextureQualityOverride": 0,
+        "FIntFRMMaxGrassDistance": 0,
+        "FIntFRMMinGrassDistance": 0,
+        "DFIntCSGLevelOfDetailSwitchingDistance": 0,
+        "DFIntCSGLevelOfDetailSwitchingDistanceL12": 0,
+        "DFIntCSGLevelOfDetailSwitchingDistanceL23": 0,
+        "DFIntCSGLevelOfDetailSwitchingDistanceL34": 0,
+        "FFlagDebugSkyGray": true,
+        "FIntDebugForceMSAASamples": 0,
+        "DFIntDebugFRMQualityLevelOverride": 1,
+        "DFFlagDebugPauseVoxelizer": true
       }
     },
     {
@@ -27,70 +39,191 @@
       "name": "Competitive",
       "tag": "Performance",
       "desc": "No grass, no anti-aliasing and a 240 FPS cap. Cleaner view, faster frames.",
-      "flags": { "DFIntTaskSchedulerTargetFps": 240, "FIntFRMMaxGrassDistance": 0, "FIntFRMMinGrassDistance": 0, "FIntDebugForceMSAASamples": 0, "FIntGrassMovementReducedMotionFactor": 0 }
+      "flags": {
+        "DFIntTaskSchedulerTargetFps": 240,
+        "FIntFRMMaxGrassDistance": 0,
+        "FIntFRMMinGrassDistance": 0,
+        "FIntDebugForceMSAASamples": 0,
+        "FIntGrassMovementReducedMotionFactor": 0
+      }
     },
     {
       "id": "crisp",
       "name": "Crisp visuals",
       "tag": "Graphics",
       "desc": "Highest textures and 4x anti-aliasing for smooth edges.",
-      "flags": { "DFFlagTextureQualityOverrideEnabled": true, "DFIntTextureQualityOverride": 3, "FIntDebugForceMSAASamples": 4 }
+      "flags": {
+        "DFFlagTextureQualityOverrideEnabled": true,
+        "DFIntTextureQualityOverride": 3,
+        "FIntDebugForceMSAASamples": 4
+      }
     },
     {
       "id": "ultra-aa",
       "name": "Ultra anti-aliasing",
       "tag": "Graphics",
       "desc": "8x MSAA. Very smooth edges, needs a strong GPU.",
-      "flags": { "FIntDebugForceMSAASamples": 8 }
+      "flags": {
+        "FIntDebugForceMSAASamples": 8
+      }
     },
     {
       "id": "vulkan",
       "name": "Vulkan",
       "tag": "Renderer",
       "desc": "Use Vulkan. Can be smoother on some AMD and NVIDIA cards.",
-      "flags": { "FFlagDebugGraphicsPreferVulkan": true }
+      "flags": {
+        "FFlagDebugGraphicsPreferVulkan": true
+      }
     },
     {
       "id": "d3d11",
       "name": "DirectX 11",
       "tag": "Renderer",
       "desc": "Force DirectX 11. The most compatible choice.",
-      "flags": { "FFlagDebugGraphicsPreferD3D11": true }
+      "flags": {
+        "FFlagDebugGraphicsPreferD3D11": true
+      }
     },
     {
       "id": "opengl",
       "name": "OpenGL",
       "tag": "Renderer",
       "desc": "Use OpenGL. Helps on a few older Intel GPUs.",
-      "flags": { "FFlagDebugGraphicsPreferOpenGL": true }
+      "flags": {
+        "FFlagDebugGraphicsPreferOpenGL": true
+      }
     },
     {
       "id": "calm-grass",
       "name": "Still grass",
       "tag": "Visual",
       "desc": "Grass stays but stops swaying.",
-      "flags": { "FIntGrassMovementReducedMotionFactor": 0 }
+      "flags": {
+        "FIntGrassMovementReducedMotionFactor": 0
+      }
     },
     {
       "id": "gray-sky",
       "name": "Gray sky",
       "tag": "Visual",
       "desc": "Swaps the skybox for flat gray. Small FPS boost.",
-      "flags": { "FFlagDebugSkyGray": true }
+      "flags": {
+        "FFlagDebugSkyGray": true
+      }
     },
     {
       "id": "sharp-ui",
       "name": "Sharp UI",
       "tag": "Visual",
       "desc": "Turns off DPI scaling for crisper UI on high-DPI screens.",
-      "flags": { "DFFlagDisableDPIScale": true }
+      "flags": {
+        "DFFlagDisableDPIScale": true
+      }
     },
     {
       "id": "fullscreen",
       "name": "Real fullscreen",
       "tag": "Display",
       "desc": "Alt+Enter uses exclusive fullscreen instead of a borderless window.",
-      "flags": { "FFlagHandleAltEnterFullscreenManually": false }
+      "flags": {
+        "FFlagHandleAltEnterFullscreenManually": false
+      }
+    },
+    {
+      "id": "rivals",
+      "name": "Shooter (Rivals style)",
+      "tag": "Competitive",
+      "desc": "Sharp AA off, no grass, still foliage and sharp UI. Clean view of enemies, the common forum setup for FPS games.",
+      "flags": {
+        "FIntDebugForceMSAASamples": 0,
+        "FIntFRMMaxGrassDistance": 0,
+        "FIntFRMMinGrassDistance": 0,
+        "FIntGrassMovementReducedMotionFactor": 0,
+        "DFFlagDisableDPIScale": true,
+        "FFlagHandleAltEnterFullscreenManually": true
+      }
+    },
+    {
+      "id": "clear-sky",
+      "name": "Low clutter",
+      "tag": "Competitive",
+      "desc": "Gray sky and no grass so players stand out against the background.",
+      "flags": {
+        "FFlagDebugSkyGray": true,
+        "FIntFRMMaxGrassDistance": 0,
+        "FIntFRMMinGrassDistance": 0
+      }
+    },
+    {
+      "id": "laptop",
+      "name": "Laptop battery saver",
+      "tag": "Performance",
+      "desc": "Medium textures, low render quality, no grass. Less heat and longer battery.",
+      "flags": {
+        "DFFlagTextureQualityOverrideEnabled": true,
+        "DFIntTextureQualityOverride": 1,
+        "DFIntDebugFRMQualityLevelOverride": 3,
+        "FIntFRMMaxGrassDistance": 0,
+        "FIntFRMMinGrassDistance": 0,
+        "FIntDebugForceMSAASamples": 0
+      }
+    },
+    {
+      "id": "low-models",
+      "name": "Low-detail models",
+      "tag": "Performance",
+      "desc": "Switches far meshes to their simplest version right away. Big help in large builds.",
+      "flags": {
+        "DFIntCSGLevelOfDetailSwitchingDistance": 0,
+        "DFIntCSGLevelOfDetailSwitchingDistanceL12": 0,
+        "DFIntCSGLevelOfDetailSwitchingDistanceL23": 0,
+        "DFIntCSGLevelOfDetailSwitchingDistanceL34": 0
+      }
+    },
+    {
+      "id": "balanced",
+      "name": "Balanced",
+      "tag": "Performance",
+      "desc": "Middle render quality with 2x anti-aliasing. Looks good and runs well on most PCs.",
+      "flags": {
+        "DFIntDebugFRMQualityLevelOverride": 10,
+        "FIntDebugForceMSAASamples": 2,
+        "FIntGrassMovementReducedMotionFactor": 0
+      }
+    },
+    {
+      "id": "showcase",
+      "name": "Showcase",
+      "tag": "Graphics",
+      "desc": "Highest textures, top render quality and 8x anti-aliasing. For screenshots and strong PCs.",
+      "flags": {
+        "DFFlagTextureQualityOverrideEnabled": true,
+        "DFIntTextureQualityOverride": 3,
+        "DFIntDebugFRMQualityLevelOverride": 21,
+        "FIntDebugForceMSAASamples": 8
+      }
+    },
+    {
+      "id": "pixel",
+      "name": "Retro pixel textures",
+      "tag": "Visual",
+      "desc": "Lowest texture quality on purpose for a blocky retro look, with everything else untouched.",
+      "flags": {
+        "DFFlagTextureQualityOverrideEnabled": true,
+        "DFIntTextureQualityOverride": 0
+      }
+    },
+    {
+      "id": "recording",
+      "name": "Recording",
+      "tag": "Display",
+      "desc": "Real fullscreen, sharp UI and still grass. Smoother capture for OBS and clips.",
+      "flags": {
+        "FFlagHandleAltEnterFullscreenManually": true,
+        "DFFlagDisableDPIScale": true,
+        "FIntGrassMovementReducedMotionFactor": 0
+      }
     }
   ]
 }

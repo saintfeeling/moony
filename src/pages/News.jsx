@@ -80,13 +80,13 @@ function Article({ item, onBack }) {
 }
 
 function GameUpdates() {
-  const { favorites, openGame } = useApp();
+  const { favorites, openGame, setPage } = useApp();
   const ids = favorites.slice(0, 24).map((f) => f.universeId).join(",");
   const st = useAsync(async () => {
     const out = await Promise.all(favorites.slice(0, 24).map((f) => api("gameDetails", f.universeId).catch(() => null)));
     return out.filter(Boolean).sort((a, b) => new Date(b.updated) - new Date(a.updated));
   }, [ids]);
-  if (!favorites.length) return <Empty icon={CalendarClock} title="No favorite games yet" text="Favorite games to see when they last updated here." />;
+  if (!favorites.length) return <Empty icon={CalendarClock} title="No favorite games yet" text="Favorite games to see when they last updated here." action={<button className="btn primary" onClick={() => setPage("discover")}>Find games</button>} />;
   if (st.status === "loading") return <div className="news-list">{Array.from({ length: 4 }, (_, i) => <div className="news-card" key={i}><Skeleton w="60%" h={14} /></div>)}</div>;
   return (
     <div className="update-list">

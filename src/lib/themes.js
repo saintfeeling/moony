@@ -91,3 +91,95 @@ export const THEMES = [
 export const themeById = (id) => THEMES.find((t) => t.id === id) || THEMES[0];
 
 export const THEME_FONTS = { moonlight: "Bricolage Grotesque", midnight: "Fredoka", kawaii: "Baloo 2", anime: "M PLUS Rounded 1c", halloween: "Creepster", christmas: "Mountains of Christmas", ocean: "Baloo 2", forest: "Baloo 2", cyberpunk: "Orbitron", galaxy: "Space Grotesk", sunset: "Pacifico", mono: "Space Grotesk" };
+
+// Colour themes for the current layout: six base colours, the rest is mixed from them in re-app.css.
+// Each theme has two accents: ac for buttons and the active page, ac2 for the glow at the top of the window frame.
+// group sorts them on the Themes page. Old ids are kept so saved picks still work.
+export const PALETTES = [
+  { id: "frost", group: "Signature", sound: "chime", name: "Moony", desc: "Night blue with ice, the original", bg: "#0b0e14", side: "#080a0f", card: "#141924", tx: "#eef3fa", mute: "#7a8599", ac: "#8fd8ff", ac2: "#5b7cff" },
+  { id: "midnight", group: "Signature", sound: "click", name: "OLED", desc: "Pure black and white, saves power on OLED", bg: "#000000", side: "#000000", card: "#0d0d0e", tx: "#f5f5f5", mute: "#6f6f74", ac: "#ffffff", ac2: "#3a3a40" },
+  { id: "graphite", group: "Signature", sound: "click", name: "Graphite", desc: "Quiet greys with no colour at all, for focus", bg: "#121214", side: "#0d0d0f", card: "#1b1b1e", tx: "#ededf0", mute: "#83838b", ac: "#c9c9d1", ac2: "#55555e" },
+  { id: "synthwave", group: "Vivid", sound: "sparkle", name: "Synthwave", desc: "Purple night, hot pink and a cyan horizon", bg: "#110a1f", side: "#0b0616", card: "#1c1130", tx: "#fbf0ff", mute: "#9a83b3", ac: "#ff4fd8", ac2: "#25e0ff" },
+  { id: "toxic", group: "Vivid", sound: "glass", name: "Toxic", desc: "Black with acid lime, loud and sharp", bg: "#0a0c08", side: "#060805", card: "#141a10", tx: "#f1f7e8", mute: "#84907a", ac: "#b6ff3b", ac2: "#2bd99a" },
+  { id: "ember", group: "Vivid", sound: "crackle", name: "Ember", desc: "Burnt brown with fire orange and red", bg: "#120c09", side: "#0c0806", card: "#1f1510", tx: "#fbf1e9", mute: "#97857a", ac: "#ff8a3d", ac2: "#ff3d5e" },
+  { id: "crimson", group: "Vivid", sound: "thump", name: "Crimson", desc: "Dark wine with a bright red edge", bg: "#12090b", side: "#0c0607", card: "#1f1014", tx: "#fbeef1", mute: "#9a7c83", ac: "#ff4d5e", ac2: "#a32bff" },
+  { id: "ocean", group: "Vivid", sound: "bubble", name: "Ocean", desc: "Navy depths with bright cyan and teal", bg: "#06111c", side: "#040c14", card: "#0d1d2e", tx: "#e9f4fc", mute: "#6d8aa6", ac: "#3cc8f5", ac2: "#1de9b6" },
+  { id: "sakura", group: "Soft", sound: "pluck", name: "Sakura", desc: "Dusky plum with cherry blossom pink", bg: "#140d12", side: "#0e090c", card: "#22161e", tx: "#fdf0f6", mute: "#9c8592", ac: "#ff9ec7", ac2: "#c58bff" },
+  { id: "amethyst", group: "Soft", sound: "sparkle", name: "Lavender", desc: "Violet dusk with soft lavender", bg: "#0f0d17", side: "#0a0910", card: "#1a1727", tx: "#f3effc", mute: "#8a83a1", ac: "#b9a2ff", ac2: "#6f8bff" },
+  { id: "mint", group: "Soft", sound: "glass", name: "Matcha", desc: "Deep tea green with fresh mint", bg: "#0b100e", side: "#070b09", card: "#15201b", tx: "#eef8f3", mute: "#7c9389", ac: "#7fe8bc", ac2: "#d7e86f" },
+  { id: "moss", group: "Soft", sound: "wood", name: "Forest", desc: "Pine and moss with warm lime", bg: "#0b0f0a", side: "#070a06", card: "#161d13", tx: "#eff5ea", mute: "#808d77", ac: "#a8dc78", ac2: "#e0b25a" },
+  { id: "gold", group: "Soft", sound: "coin", name: "Royal", desc: "Ink navy with brass gold, like a trophy case", bg: "#0a0c14", side: "#06080e", card: "#151a28", tx: "#f6f2e6", mute: "#8b8a86", ac: "#f2c45a", ac2: "#3d5bd9" },
+  // Friendly: softer, lighter darks with a two-colour gradient glow behind the app and on buttons.
+  { id: "sunset", group: "Friendly", glow: true, sound: "pluck", name: "Sunset", desc: "Warm plum with peach and pink light", bg: "#1a1120", side: "#160e1b", card: "#26192e", tx: "#fff3f0", mute: "#a68d9e", ac: "#ffa07a", ac2: "#ff6fae" },
+  { id: "ocean", group: "Friendly", glow: true, sound: "glass", name: "Ocean", desc: "Deep sea blue fading into bright aqua", bg: "#0c1a27", side: "#091521", card: "#13283a", tx: "#ecf7ff", mute: "#86a2b8", ac: "#5fd4ff", ac2: "#4f7dff" },
+  { id: "aurora", group: "Friendly", glow: true, sound: "chime", name: "Aurora", desc: "Northern lights: mint into violet", bg: "#0d1a1e", side: "#0a1518", card: "#15272d", tx: "#eefcf8", mute: "#86a7a1", ac: "#6ef0c2", ac2: "#8b7bff" },
+  { id: "lavender", group: "Friendly", glow: true, sound: "sparkle", name: "Lavender", desc: "Soft purple with a pink blush", bg: "#17142a", side: "#131124", card: "#221e3b", tx: "#f6f2ff", mute: "#9d96bb", ac: "#b9a6ff", ac2: "#ff9ed8" },
+  { id: "bubblegum", group: "Friendly", glow: true, sound: "pluck", name: "Bubblegum", desc: "Candy pink and sky blue, playful", bg: "#1c1222", side: "#180f1d", card: "#2a1b33", tx: "#fff0fa", mute: "#ab8fa8", ac: "#ff8fd1", ac2: "#8fd8ff" },
+  { id: "citrus", group: "Friendly", glow: true, sound: "coin", name: "Citrus", desc: "Warm grey with orange and lemon", bg: "#1d1916", side: "#181512", card: "#2a2420", tx: "#fff8ef", mute: "#a89a8b", ac: "#ffb35c", ac2: "#ffe06b" },
+  { id: "meadow", group: "Friendly", glow: true, sound: "chime", name: "Meadow", desc: "Leafy green with a sunny glow", bg: "#0f1a14", side: "#0c1610", card: "#182a20", tx: "#f0fbf2", mute: "#8ea896", ac: "#8be08f", ac2: "#ffd36b" },
+  { id: "berry", group: "Friendly", glow: true, sound: "sparkle", name: "Berry", desc: "Raspberry red into blueberry", bg: "#1a0f19", side: "#160c15", card: "#271726", tx: "#fff0f6", mute: "#a88b9f", ac: "#ff6b8b", ac2: "#7b8bff" },
+];
+export const PALETTE_GROUPS = [["Friendly", "Softer colours with a gradient glow"], ["Signature", "Calm and clean, Moony's own"], ["Vivid", "Bright colours with a lot of punch"], ["Soft", "Gentle, warm and easy on the eyes"]];
+// Seasonal looks: with seasonal themes on, these replace your pick between the dates (month 1-12, day inclusive).
+export const SEASONS = [
+  { id: "newyear", sound: "sparkle", art: "stars", name: "New Year", desc: "Midnight navy and gold, Dec 31 to Jan 2", from: [12, 31], to: [1, 2], bg: "#090b14", side: "#0d101b", card: "#131724", tx: "#f5f2e8", mute: "#87857c", ac: "#ffd166" },
+  { id: "valentine", sound: "pluck", art: "hearts", name: "Valentine's", desc: "Rose and blush, Feb 10 to 14", from: [2, 10], to: [2, 14], bg: "#130b0f", side: "#190e14", card: "#22131b", tx: "#fff0f5", mute: "#9b7d89", ac: "#ff6b9a" },
+  { id: "halloween", sound: "spooky", art: "embers", name: "Halloween", desc: "Pumpkin on purple dusk, Oct 20 to 31", from: [10, 20], to: [10, 31], bg: "#0e0a12", side: "#130e19", card: "#1b1422", tx: "#f6eefa", mute: "#8c7f96", ac: "#ff8a1f" },
+  { id: "christmas", sound: "bells", art: "snow", name: "Christmas", desc: "Pine green and berry red, Dec 1 to 26", from: [12, 1], to: [12, 26], bg: "#08100c", side: "#0b1510", card: "#111d17", tx: "#f1f7f2", mute: "#7d8f84", ac: "#f0475a" },
+];
+const md = (m, d) => m * 100 + d;
+export const seasonFor = (date = new Date()) => {
+  const n = md(date.getMonth() + 1, date.getDate());
+  return SEASONS.find((x) => { const a = md(...x.from), b = md(...x.to); return a <= b ? n >= a && n <= b : n >= a || n <= b; }) || null;
+};
+// Your own theme from two colours; the rest is mixed from them.
+export const customPalette = (c = {}) => {
+  const bg = c.bg || "#0c0d10", ac = c.ac || "#8fd8ff";
+  return { id: "custom", sound: "chime", name: "Custom", desc: "Your own colours", bg, ac, ac2: c.ac2 || ac, tx: "#f2f4f7",
+    side: `color-mix(in srgb, ${bg}, #fff 2.5%)`, card: `color-mix(in srgb, ${bg}, #fff 5%)`, mute: `color-mix(in srgb, #f2f4f7 45%, ${bg})` };
+};
+export const paletteById = (id, custom) => (id === "custom" ? customPalette(custom) : PALETTES.find((p) => p.id === id) || PALETTES[0]);
+// The theme you picked. Seasonal looks no longer replace it; only Momo's holiday hat still follows the season.
+export const activePalette = (s) => paletteById(s.palette, s.customTheme);
+// Background styles painted behind the app, from the theme's two colours. "auto" = glow for Friendly themes, none otherwise.
+const tint = (c, n) => `color-mix(in srgb, ${c} ${Math.round(n * 1.7)}%, transparent)`;
+export const BG_STYLES = [
+  ["none", "Plain", "Just the theme colour"],
+  ["glow", "Glow", "Soft light in two corners"],
+  ["mesh", "Mesh", "Colour blobs blended together"],
+  ["aurora", "Aurora", "Ribbons of light across the window"],
+  ["horizon", "Horizon", "A sunrise rising from the bottom"],
+  ["spotlight", "Spotlight", "One bright light from the top"],
+  ["diagonal", "Diagonal", "Colour fading corner to corner"],
+];
+export function bgGradient(id, p) {
+  const a = p.ac, b = p.ac2 || p.ac;
+  switch (id) {
+    case "glow": return `radial-gradient(900px 520px at 92% -8%, ${tint(b, 20)}, transparent 65%), radial-gradient(800px 520px at -5% 105%, ${tint(a, 15)}, transparent 65%)`;
+    case "mesh": return `radial-gradient(60% 55% at 15% 10%, ${tint(a, 18)}, transparent 70%), radial-gradient(55% 50% at 90% 20%, ${tint(b, 18)}, transparent 70%), radial-gradient(60% 55% at 80% 95%, ${tint(a, 14)}, transparent 70%), radial-gradient(50% 50% at 10% 90%, ${tint(b, 14)}, transparent 70%)`;
+    case "aurora": return `linear-gradient(165deg, transparent 18%, ${tint(a, 16)} 32%, transparent 48%), linear-gradient(195deg, transparent 38%, ${tint(b, 16)} 55%, transparent 72%)`;
+    case "horizon": return `radial-gradient(120% 60% at 50% 115%, ${tint(b, 26)}, transparent 60%), linear-gradient(180deg, transparent 55%, ${tint(a, 10)})`;
+    case "spotlight": return `radial-gradient(70% 55% at 50% -12%, ${tint(a, 24)}, transparent 70%)`;
+    case "diagonal": return `linear-gradient(135deg, ${tint(a, 16)}, transparent 42%, transparent 58%, ${tint(b, 16)})`;
+    // The original look: a soft light along the top edge.
+    case "top": return `radial-gradient(70% 320px at 15% 0%, ${tint(b, 9.4)}, transparent 100%), radial-gradient(60% 280px at 90% 0%, ${tint(a, 5.9)}, transparent 100%)`;
+    default: return "none";
+  }
+}
+// CSS variables for one palette: the re-app layer's own plus the older layers' names underneath.
+export const paletteVars = (p, bg) => {
+  const mix = (n) => `color-mix(in srgb, ${p.card}, ${p.tx} ${n}%)`;
+  const logo = p.id === "frost" ? {} : { "--logo-1": `color-mix(in srgb, ${p.ac}, #000 12%)`, "--logo-2": `color-mix(in srgb, ${p.ac}, #fff 30%)`, "--logo-3": `color-mix(in srgb, ${p.ac}, #fff 88%)`, "--logo-sh": `color-mix(in srgb, ${p.ac}, #000 55%)` };
+  return {
+    ...logo,
+    "--re-bg": p.bg, "--re-side": p.side, "--re-card": p.card, "--re-tx": p.tx, "--re-tx-3": p.mute, "--re-ac": p.ac, "--re-ac2": p.ac2 || p.ac,
+    "--bg-0": p.bg, "--bg-1": p.side, "--surface": p.card, "--surface-2": mix(3), "--surface-3": mix(6), "--text": p.tx, "--text-3": p.mute,
+    "--o-surface": p.card, "--o-surface-2": mix(3), "--o-surface-3": mix(6), "--o-ink": p.bg, "--o-light": p.tx, "--o-line-hi": `color-mix(in srgb, ${p.ac} 40%, transparent)`,
+    "--accent": p.ac, "--accent-2": `color-mix(in srgb, ${p.ac}, #000 18%)`,
+    "--re-glow": bgGradient(bg ?? (p.glow ? "glow" : "top"), p),
+    "--re-acg": `linear-gradient(${p.ac}, ${p.ac})`, // solid: buttons stay flat
+  };
+};
+
+// The UI sound voice in use: "auto" follows the theme.
+export const voiceFor = (s) => (!s.soundVoice || s.soundVoice === "auto" ? activePalette(s).sound : s.soundVoice);

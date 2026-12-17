@@ -36,7 +36,21 @@ pub fn root() -> PathBuf {
 }
 pub fn valid_guid(g: &str) -> bool { g.len() == 24 && g.starts_with("version-") && g[8..].chars().all(|c| c.is_ascii_hexdigit()) }
 
+// Roblox ships client updates about weekly; remembering the answer for a few minutes saves a network
+// round trip on every launch. Warmed when Moony starts.
+static LATEST: std::sync::Mutex<Option<(std::time::Instant, String, String, String)>> = std::sync::Mutex::new(None);
+
 pub async fn latest(channel: Option<&str>) -> Result<(String, String), String> {
+    let key = channel.filter(|c| *c != "production").unwrap_or_default().to_string();
+    if let Some((at, k, g, v)) = LATEST.lock().unwrap().clone() {
+        if k == key && at.elapsed().as_secs() < 300 { return Ok((g, v)); }
+    }
+    let r = latest_fresh(channel).await?;
+    *LATEST.lock().unwrap() = Some((std::time::Instant::now(), key, r.0.clone(), r.1.clone()));
+    Ok(r)
+}
+
+async fn latest_fresh(channel: Option<&str>) -> Result<(String, String), String> {
     let ch = match channel { Some(c) if !c.is_empty() && c != "production" && c.chars().all(|x| x.is_ascii_alphanumeric() || x == '_' || x == '-') => format!("/channel/{c}"), _ => String::new() };
     let v: Value = reqwest::get(format!("https://clientsettings.roblox.com/v2/client-version/WindowsPlayer{ch}")).await.map_err(|e| e.to_string())?
         .json().await.map_err(|e| e.to_string())?;

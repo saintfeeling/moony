@@ -81,7 +81,7 @@ export function createTracker(rust, emit) {
   return {
     async start() {
       data = (await rust("store:get", "playtime").catch(() => null)) || data;
-      poll(); setInterval(poll, 2500); setInterval(checkProcess, 6000);
+      poll(); setInterval(poll, 800); setInterval(checkProcess, 2000);
     },
     on: (k, f) => handlers[k].push(f),
     summary,

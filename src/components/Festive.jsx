@@ -52,7 +52,7 @@ const KINDS = {
   },
 };
 
-export function Particles({ kind = "snow", density = 1 }) {
+export function Particles({ kind = "snow", density = 1, className = "snow" }) {
   const ref = useRef(null);
   useEffect(() => {
     const K = KINDS[kind];
@@ -93,7 +93,7 @@ export function Particles({ kind = "snow", density = 1 }) {
     raf = requestAnimationFrame(tick);
     return () => { cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener("visibilitychange", vis); };
   }, [kind, density]);
-  return <canvas ref={ref} className="snow" aria-hidden />;
+  return <canvas ref={ref} className={className} aria-hidden />;
 }
 export const Snow = (props) => <Particles kind="snow" {...props} />;
 

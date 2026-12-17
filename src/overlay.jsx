@@ -74,7 +74,7 @@ function Hud() {
       {Object.entries(widgets).filter(([, w]) => w.on).map(([id, w0]) => {
         const w = drag?.id === id ? { ...w0, x: drag.x, y: drag.y } : w0;
         return (
-          <div key={id} className={"hud-place" + (sel === id ? " sel" : "") + (drag?.id === id ? " dragging" : "")} style={{ left: `${w.x}%`, top: `${w.y}%`, "--w-scale": w.scale || 1 }} onPointerDown={startDrag(id)}>
+          <div key={id} className={"hud-place" + (sel === id ? " sel" : "") + (drag?.id === id ? " dragging" : "")} style={{ left: `${w.x}%`, top: `${w.y}%`, "--w-scale": w.scale || 1, opacity: w.opacity ?? 1 }} onPointerDown={startDrag(id)}>
             <HudWidget id={id} state={state} opts={w} demo={editing} />
           </div>
         );
@@ -88,14 +88,14 @@ function Hud() {
             {HUD_STYLES.map(([v, l]) => <button key={v} className={(p.style || "chip") === v ? "on" : ""} onClick={() => set({ style: v })}>{l}</button>)}
             <span className="sep" />
             <label>Size <input type="range" min="70" max="150" step="5" value={Math.round((selW ? selW.scale || 1 : scale) * 100)} onChange={(e) => (selW ? setW(sel, { scale: +e.target.value / 100 }) : set({ scale: +e.target.value / 100 }))} /></label>
-            <label>Opacity <input type="range" min="30" max="100" step="5" value={Math.round(opacity * 100)} onChange={(e) => set({ opacity: +e.target.value / 100 })} /></label>
+            <label>Opacity <input type="range" min="20" max="100" step="5" value={Math.round((selW ? selW.opacity ?? 1 : opacity) * 100)} onChange={(e) => (selW ? setW(sel, { opacity: +e.target.value / 100 }) : set({ opacity: +e.target.value / 100 }))} /></label>
             {selW && <button onClick={() => setW(sel, { on: false })}>Hide widget</button>}
             <button className={crosshair?.on ? "on" : ""} onClick={() => set({ crosshair: { ...(crosshair || {}), on: !crosshair?.on } })}>Crosshair</button>
             <span className="sep" />
             <button onClick={() => finish(false)}>Cancel</button>
             <button className="done" onClick={() => finish(true)}>Done</button>
           </div>
-          <div className="hx-ingame-tip">{sel ? "Size changes the selected widget. Click empty space to size them all." : "Drag widgets to move them. Hold Alt to place freely. Enter saves, Esc cancels."}</div>
+          <div className="hx-ingame-tip">{sel ? "Size and opacity change the selected widget. Click empty space to change them all." : "Drag widgets to move them. Hold Alt to place freely. Enter saves, Esc cancels."}</div>
         </>
       )}
     </div>

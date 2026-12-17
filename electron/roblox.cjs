@@ -156,6 +156,20 @@ async function genreGames(genre) {
     .sort((a, b) => b.playing - a.playing);
 }
 
+// Live or upcoming (next 48h) Roblox experience events for a list of games, keyed by universe id.
+async function gameEvents(universeIds) {
+  const now = Date.now(), from = new Date(now - 864e5).toISOString(), out = {};
+  await Promise.all(universeIds.slice(0, 40).map(async (u) => {
+    try {
+      const r = await get(`https://apis.roblox.com/virtual-events/v1/universes/${Number(u)}/virtual-events?limit=10&fromUtc=${from}`);
+      const evs = (r.data || []).map((e) => ({ title: e.displayTitle || e.title, subtitle: e.displaySubtitle || e.subtitle || "", start: Date.parse(e.eventTime?.startUtc), end: Date.parse(e.eventTime?.endUtc) }))
+        .filter((e) => e.end > now && e.start < now + 48 * 36e5).sort((a, b) => a.start - b.start);
+      if (evs[0]) out[u] = { ...evs[0], live: evs[0].start <= now };
+    } catch { /* one game failing shouldn't hide the rest */ }
+  }));
+  return out;
+}
+
 async function gameDetails(universeId) {
   const id = Number(universeId);
   const [d, thumbs] = await Promise.all([get(`https://games.roblox.com/v1/games?universeIds=${id}`), thumbnails([id], true)]);
@@ -298,6 +312,14 @@ async function gameMedia(universeId) {
   return (r.data[0]?.thumbnails || []).filter((t) => t.state === "Completed").map((t) => t.imageUrl);
 }
 
+// Screenshots for many games in one call (Roblox allows a long id list), so hover previews are ready before you hover.
+async function gameMediaMany(ids) {
+  const list = [...new Set((ids || []).map(Number).filter((n) => n > 0))].slice(0, 50);
+  if (!list.length) return {};
+  const r = await get(`https://thumbnails.roblox.com/v1/games/multiget/thumbnails?universeIds=${list.join(",")}&countPerUniverse=5&size=768x432&format=Webp`);
+  return Object.fromEntries((r.data || []).map((g) => [g.universeId, (g.thumbnails || []).filter((t) => t.state === "Completed").map((t) => t.imageUrl)]));
+}
+
 async function badges(universeId, userId) {
   const r = await get(`https://badges.roblox.com/v1/universes/${Number(universeId)}/badges?limit=100&sortOrder=Asc`);
   const list = r.data.filter((b) => b.enabled);
@@ -360,6 +382,7 @@ async function ipRegion(ip) {
   return v;
 }
 
+const csrfFor = new Map();
 async function authed(cookie, url, opts = {}) {
   const send = (csrf) => fetch(url, {
     signal: AbortSignal.timeout(20000),
@@ -373,8 +396,9 @@ async function authed(cookie, url, opts = {}) {
       ...(opts.headers || {}),
     },
   });
-  let res = await send();
-  if (res.status === 403 && res.headers.get("x-csrf-token")) res = await send(res.headers.get("x-csrf-token"));
+  // Reuse the last CSRF token for this account so POSTs (like the launch ticket) skip the 403 round trip.
+  let res = await send(csrfFor.get(cookie));
+  if (res.status === 403 && res.headers.get("x-csrf-token")) { csrfFor.set(cookie, res.headers.get("x-csrf-token")); res = await send(csrfFor.get(cookie)); }
   noticeRotation(cookie, res);
   if (res.status === 401) throw Object.assign(new Error("Session expired, sign in again"), { code: "EXPIRED" });
   return res;
@@ -403,19 +427,20 @@ async function friends(cookie, userId) {
   if (!res.ok) throw new Error(`Couldn't load friends (${res.status})`);
   const ids = (await res.json()).data.map((f) => f.id);
   if (!ids.length) return [];
-  const users = {};
-  for (const part of chunk(ids, 100)) {
-    const r = await fetch("https://users.roblox.com/v1/users", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ userIds: part, excludeBannedUsers: true }) });
-    if (r.ok) for (const u of (await r.json()).data) users[u.id] = u;
-  }
-  const heads = {};
-  for (const part of chunk(ids, 100)) Object.assign(heads, await headshots(part).catch(() => ({})));
-  const pres = {};
+  // Names, pictures and online status don't depend on each other, so fetch them all at once.
+  const users = {}, heads = {}, pres = {};
   const label = ["Offline", "Online", "In game", "In Studio", "Invisible"];
-  for (const part of chunk(ids, 50)) {
-    const r = await authed(cookie, "https://presence.roblox.com/v1/presence/users", { method: "POST", body: JSON.stringify({ userIds: part }) });
-    if (r.ok) for (const p of (await r.json()).userPresences) pres[p.userId] = { type: p.userPresenceType, label: label[p.userPresenceType] ?? "Offline", lastLocation: p.lastLocation, placeId: p.rootPlaceId || p.placeId || null, gameId: p.gameId || null };
-  }
+  await Promise.all([
+    ...chunk(ids, 100).map(async (part) => {
+      const r = await fetch("https://users.roblox.com/v1/users", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ userIds: part, excludeBannedUsers: true }) });
+      if (r.ok) for (const u of (await r.json()).data) users[u.id] = u;
+    }),
+    ...chunk(ids, 100).map(async (part) => Object.assign(heads, await headshots(part).catch(() => ({})))),
+    ...chunk(ids, 50).map(async (part) => {
+      const r = await authed(cookie, "https://presence.roblox.com/v1/presence/users", { method: "POST", body: JSON.stringify({ userIds: part }) });
+      if (r.ok) for (const p of (await r.json()).userPresences) pres[p.userId] = { type: p.userPresenceType, label: label[p.userPresenceType] ?? "Offline", lastLocation: p.lastLocation, placeId: p.rootPlaceId || p.placeId || null, gameId: p.gameId || null };
+    }),
+  ]);
   return ids.filter((id) => users[id]).map((id) => ({
     id, name: users[id].name, displayName: users[id].displayName, verified: users[id].hasVerifiedBadge,
     avatar: heads[id] ?? null, presence: pres[id] ?? { type: 0, label: "Offline" },
@@ -464,7 +489,16 @@ async function resolveShareLink(cookie, code) {
   return { placeId: d.placeId, linkCode: d.linkCode, universeId: d.universeId ?? null };
 }
 
-const cdnUrl = (hash) => { let i = 31; for (const ch of hash) i ^= ch.charCodeAt(0); return `https://t${i % 8}.rbxcdn.com/${hash}`; };
+const cdnHost = (hash, n) => { let i = 31; for (const ch of hash.slice(0, n)) i ^= ch.charCodeAt(0); return `https://t${i % 8}.rbxcdn.com/${hash}`; };
+// Roblox picks the t0-t7 host from the file hash; try the likely hosts first, then all of them.
+async function cdnGet(hash) {
+  const hosts = [...new Set([cdnHost(hash, 32), cdnHost(hash), ...Array.from({ length: 8 }, (_, i) => `https://t${i}.rbxcdn.com/${hash}`), `https://tr.rbxcdn.com/${hash}`])];
+  for (const url of hosts) {
+    const res = await fetch(url, { signal: AbortSignal.timeout(20000) }).catch(() => null);
+    if (res?.ok) return res;
+  }
+  throw new Error("Couldn't download the 3D avatar from Roblox");
+}
 
 async function avatar3d(cookie, userId) {
   let r;
@@ -476,11 +510,14 @@ async function avatar3d(cookie, userId) {
     await new Promise((x) => setTimeout(x, 1500));
   }
   if (r?.state !== "Completed") throw new Error("The 3D avatar is still being generated. Try again in a moment");
-  const meta = await (await fetch(r.imageUrl, { signal: AbortSignal.timeout(15000) })).json();
-  const [obj, mtl] = await Promise.all([fetch(cdnUrl(meta.obj), { signal: AbortSignal.timeout(20000) }).then((x) => x.text()), fetch(cdnUrl(meta.mtl), { signal: AbortSignal.timeout(20000) }).then((x) => x.text())]);
+  // The URL Roblox gives sometimes points at the wrong CDN host and returns an XML error, so fall back to the other hosts.
+  let mres = await fetch(r.imageUrl, { signal: AbortSignal.timeout(15000) }).catch(() => null);
+  if (!mres?.ok) mres = await cdnGet(new URL(r.imageUrl).pathname.slice(1));
+  const meta = await mres.json();
+  const [obj, mtl] = await Promise.all([cdnGet(meta.obj).then((x) => x.text()), cdnGet(meta.mtl).then((x) => x.text())]);
   const textures = {};
   await Promise.all(meta.textures.map(async (h) => {
-    const buf = Buffer.from(await (await fetch(cdnUrl(h), { signal: AbortSignal.timeout(20000) })).arrayBuffer());
+    const buf = Buffer.from(await (await cdnGet(h)).arrayBuffer());
     textures[h] = `data:image/png;base64,${buf.toString("base64")}`;
   }));
   return { obj, mtl, textures, aabb: meta.aabb, camera: meta.camera };
@@ -671,4 +708,4 @@ async function logout(cookie) {
   await authed(cookie, "https://auth.roblox.com/v2/logout", { method: "POST", body: "{}" }).catch(() => {});
 }
 
-module.exports = { serverFaces, friendPresence, avatarImage, onCookieRotated, itemDetails, buyItem, chatConversations, chatMessages, chatSend, chatRead, chatStart, searchMany, genreGames, news, avatar3d, avatarState, inventory, outfits, setWearing, setAvatarType, wearOutfit, redraw, placeUniverse, sorts, search, gameDetails, lookupUser, searchUsers, presence, servers, userProfile, gameMedia, badges, catalog, ipRegion, me, friends, authTicket, logout, robux, serverRegion, resolveShareLink };
+module.exports = { gameEvents, serverFaces, friendPresence, avatarImage, onCookieRotated, itemDetails, buyItem, chatConversations, chatMessages, chatSend, chatRead, chatStart, searchMany, genreGames, news, avatar3d, avatarState, inventory, outfits, setWearing, setAvatarType, wearOutfit, redraw, placeUniverse, sorts, search, gameDetails, lookupUser, searchUsers, presence, servers, userProfile, gameMedia, gameMediaMany, badges, catalog, ipRegion, me, friends, authTicket, logout, robux, serverRegion, resolveShareLink };

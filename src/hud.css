@@ -3,9 +3,13 @@ html:has(#hud), html:has(#hud) body, #hud { margin: 0; height: 100%; background:
 .hud-root { position: fixed; inset: 0; pointer-events: none; font-family: "Inter Variable", Inter, "Segoe UI", sans-serif; color: #fff; --hud-acc: #8fd8ff; --viz: var(--hud-acc); }
 .hud-place, .hud-widget-pos { position: absolute; transform: translate(-50%, -50%) scale(calc(var(--hud-scale, 1) * var(--w-scale, 1))); }
 
-/* Base tile (Chip style) */
-.hw { display: inline-flex; flex-direction: column; gap: 1px; padding: 6px 11px; border-radius: 8px; background: rgba(12, 13, 16, .78); border: 1px solid rgba(255, 255, 255, .1); white-space: nowrap; font-size: 13px; line-height: 1.25; color: #fff; }
-.hw small { font-size: 10.5px; font-weight: 600; color: rgba(210, 225, 240, .62); }
+/* Base tile (Card style): dark two-tone panel, icon square, label over value */
+.hw { display: inline-flex; flex-direction: column; gap: 1px; padding: 7px 12px; border-radius: 10px; white-space: nowrap; font-size: 13px; line-height: 1.25; color: #fff;
+  background: linear-gradient(180deg, rgba(26, 28, 34, .9), rgba(12, 13, 16, .9)); border: 1px solid rgba(255, 255, 255, .09); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 6px 16px -8px rgba(0, 0, 0, .7); }
+.hw:has(> .hw-ic) { flex-direction: row; align-items: center; gap: 9px; padding: 6px 12px 6px 6px; }
+.hw-tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.hw-ic { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 7px; color: var(--hud-acc); background: color-mix(in srgb, var(--hud-acc) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hud-acc) 22%, transparent); }
+.hw small { font-size: 10.5px; font-weight: 600; color: rgba(210, 225, 240, .6); }
 .hw b { font-weight: 700; font-size: 14.5px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .hw-game { flex-direction: row; align-items: center; gap: 9px; padding: 5px 12px 5px 5px; }
 .hw-game img { width: 30px; height: 30px; border-radius: 6px; }
@@ -44,7 +48,43 @@ html:has(#hud), html:has(#hud) body, #hud { margin: 0; height: 100%; background:
 .bat-ico i { display: block; height: 100%; border-radius: 1px; background: #5ad19a; }
 .hw-bat.low .bat-ico i { background: #ff6b7a; }
 .hw-break { align-items: center; text-align: center; border-color: rgba(143, 216, 255, .45); }
+.hw-text { flex-direction: row; align-items: center; gap: 9px; padding: 6px 12px 6px 6px; }
 .hw-text b { font-size: 14px; }
+/* Big clock */
+.hw-big { padding: 9px 16px 10px; gap: 2px; }
+.hw-big b { font-size: 30px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.hw-big sup { font-size: 11px; font-weight: 700; margin-left: 4px; color: var(--hud-acc); vertical-align: top; }
+.hw-sec { display: block; height: 2px; margin-top: 6px; border-radius: 2px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+.hw-sec > i { display: block; height: 100%; background: var(--hud-acc); transition: width 1s linear; }
+/* Game card */
+.hw-card { flex-direction: row; align-items: center; gap: 11px; padding: 7px 14px 7px 7px; }
+.hw-card img, .hw-card-ph { width: 44px; height: 44px; border-radius: 8px; flex: none; background: rgba(255, 255, 255, .08); }
+.hw-card > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.hw-card b { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.hw-card > div > span { display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: rgba(210, 225, 240, .75); font-variant-numeric: tabular-nums; }
+.hw-card .hw-ic { width: auto; height: auto; background: none; box-shadow: none; }
+.hw-card .hw-ic + * { margin-right: 6px; }
+/* Ring gauges */
+.hw-gauges { flex-direction: row; gap: 12px; padding: 7px 12px; }
+.hw-ring { position: relative; display: grid; justify-items: center; gap: 2px; }
+.hw-ring svg { width: 44px; height: 44px; transform: rotate(-90deg); }
+.hw-ring circle { fill: none; stroke-width: 3.5; }
+.hw-ring .trk { stroke: rgba(255, 255, 255, .12); }
+.hw-ring .val { stroke: var(--hud-acc); stroke-linecap: round; transition: stroke-dasharray .6s ease; }
+.hw-ring.hot .val { stroke: #ff6b7a; }
+.hw-ring > b { position: absolute; top: 12px; left: 0; right: 0; text-align: center; font-size: 13px; }
+.hw-ring > b small { font-size: 9px; color: inherit; opacity: .7; }
+.hw-ring > small { font-size: 9.5px; }
+/* Signal bars */
+.hw-signal .hw-tx { flex-direction: row; align-items: flex-end; gap: 8px; }
+.hw-signal .hw-tx small { position: absolute; }
+.hw-signal { position: relative; }
+.hw-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+.hw-bars i { width: 4px; border-radius: 1px; background: rgba(255, 255, 255, .18); }
+.hw-bars i:nth-child(1) { height: 30%; } .hw-bars i:nth-child(2) { height: 55%; } .hw-bars i:nth-child(3) { height: 78%; } .hw-bars i:nth-child(4) { height: 100%; }
+.hw-signal.l4 .hw-bars i.on, .hw-signal.l3 .hw-bars i.on { background: #5ad19a; }
+.hw-signal.l2 .hw-bars i.on { background: #f5c451; } .hw-signal.l1 .hw-bars i.on { background: #ff6b7a; }
+.hw-signal .hw-tx small { display: none; }
 .hud-crosshair { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; line-height: 0; }
 .hud-place > * { animation: hwIn .25s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes hwIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
@@ -53,6 +93,7 @@ html:has(#hud), html:has(#hud) body, #hud { margin: 0; height: 100%; background:
 /* Minimal: text only, readable over any game */
 .s-minimal .hw { background: none; border: 0; padding: 2px 4px; text-shadow: 0 1px 2px rgba(0, 0, 0, .95), 0 0 8px rgba(0, 0, 0, .6); }
 .s-minimal .hw small { color: rgba(255, 255, 255, .75); }
+.s-minimal .hw { box-shadow: none; } .s-minimal .hw-ic { background: none; box-shadow: none; width: 18px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .9)); }
 .s-minimal .hw-meter { box-shadow: 0 1px 2px rgba(0, 0, 0, .8); }
 
 /* Bold: bigger values, accent bar on the left */
@@ -65,6 +106,22 @@ html:has(#hud), html:has(#hud) body, #hud { margin: 0; height: 100%; background:
 /* Outline: see-through tiles with an accent ring */
 .s-outline .hw { background: rgba(8, 9, 12, .35); border: 1.5px solid color-mix(in srgb, var(--hud-acc) 70%, transparent); border-radius: 10px; }
 .s-outline .hw small { color: var(--hud-acc); }
+.s-outline .hw { box-shadow: none; } .s-outline .hw-ic { background: none; }
+
+/* Pill: compact capsules, one line, no labels */
+.s-pill .hw { flex-direction: row; align-items: center; gap: 7px; padding: 4px 12px 4px 4px; border-radius: 999px; }
+.s-pill .hw:not(:has(> .hw-ic)) { padding: 5px 13px; }
+.s-pill .hw-ic { width: 22px; height: 22px; border-radius: 50%; }
+.s-pill .hw-tx small, .s-pill .hw > small { display: none; }
+.s-pill .hw b { font-size: 13px; }
+.s-pill :is(.hw-big, .hw-card, .hw-gauges, .hw-viz) { border-radius: 18px; }
+
+/* Esports: angled panels, accent edge along the bottom */
+.s-esports .hw { border-radius: 0; border: 0; background: linear-gradient(180deg, rgba(20, 21, 27, .92), rgba(9, 10, 13, .92)); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  box-shadow: inset 0 -2px 0 var(--hud-acc); padding-left: 14px; padding-right: 14px; }
+.s-esports .hw-ic { border-radius: 0; clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px); }
+.s-esports .hw small { text-transform: uppercase; letter-spacing: .08em; font-size: 9.5px; color: var(--hud-acc); }
+.s-esports .hw b { font-weight: 800; }
 
 /* Older saved styles map onto the new ones */
 .s-readout .hw, .s-plate .hw { }
@@ -87,3 +144,5 @@ html:has(#hud), html:has(#hud) body, #hud { margin: 0; height: 100%; background:
 .hx-ingame input[type="range"] { width: 90px; accent-color: #8fd8ff; }
 .hx-ingame label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #9aa1ac; }
 .hx-ingame-tip { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 6px 12px; border-radius: 6px; background: rgba(12, 13, 16, .85); font: 500 12px Inter, sans-serif; color: #b4bac4; pointer-events: none; }
+.hx2-reset { align-self: flex-start; margin: -4px 0 4px; padding: 0; border: 0; background: none; font: 600 12px Inter, sans-serif; color: var(--re-ac, #8fd8ff); cursor: pointer; }
+.hx2-reset:hover { text-decoration: underline; }

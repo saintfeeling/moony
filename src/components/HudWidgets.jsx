@@ -5,12 +5,16 @@ export const WIDGETS = {
   session: { label: "Session timer", desc: "How long you've been in this server", group: "Game" },
   region: { label: "Server region", desc: "Where your server is", group: "Game" },
   friends: { label: "Friends online", desc: "How many friends are online", group: "Game" },
+  card: { label: "Game card", desc: "Game, session time and server in one panel", group: "Game", isNew: true },
   clock: { label: "Clock", desc: "Current time", group: "Time" },
+  bigclock: { label: "Big clock", desc: "Large time with the date and a seconds bar", group: "Time", isNew: true },
   date: { label: "Date", desc: "Today's day and date", group: "Time" },
   breaks: { label: "Break reminder", desc: "A nudge to rest your eyes every hour", group: "Time" },
   ping: { label: "Ping", desc: "Your connection's response time to Roblox", group: "PC" },
   pinggraph: { label: "Ping graph", desc: "Ping over the last minute as a small line", group: "PC", isNew: true },
   system: { label: "CPU and RAM", desc: "How busy your PC is, with bars", group: "PC" },
+  gauges: { label: "CPU and RAM rings", desc: "The same numbers as two round gauges", group: "PC", isNew: true },
+  signal: { label: "Connection", desc: "Signal bars from your ping, like a phone", group: "PC", isNew: true },
   battery: { label: "Battery", desc: "Laptop battery level and charging", group: "PC" },
   music: { label: "Now playing", desc: "The song your PC is playing, compact", group: "Music", isNew: true },
   visualizer: { label: "Music visualiser", desc: "Bars that move to your music", group: "Music" },
@@ -19,7 +23,9 @@ export const WIDGETS = {
 };
 export const WIDGET_GROUPS = ["Game", "Time", "PC", "Music", "Extras"];
 export const HUD_STYLES = [
-  ["chip", "Chip", "Dark rounded tiles"],
+  ["chip", "Card", "Dark panels with an icon"],
+  ["pill", "Pill", "Compact capsules, one line each"],
+  ["esports", "Esports", "Angled panels with an accent edge"],
   ["minimal", "Minimal", "Just text, no background"],
   ["bold", "Bold", "Big numbers with an accent line"],
   ["outline", "Outline", "Clear tiles with a thin ring"],
@@ -27,8 +33,20 @@ export const HUD_STYLES = [
 
 const fmt = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); const h = Math.floor(s / 3600); return `${h ? h + ":" : ""}${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
 const M = "M0 1H1V0H3V1H4V2H6V1H7V0H9V1H10V10H7V5H6V6H4V5H3V10H0Z";
-// A tile with an optional small label above the value.
-const Tile = ({ label, children, cls = "", showLabel = true }) => <div className={"hw " + cls}>{label && showLabel && <small>{label}</small>}{children}</div>;
+// Small line icons, one per widget, drawn at 14px.
+const ICON = {
+  clock: "M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z", timer: "M10 2h4M12 9v4l2 2M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z",
+  globe: "M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z",
+  users: "M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM21 20v-1a4 4 0 0 0-3-3.9M16 4.1a3.5 3.5 0 0 1 0 6.8",
+  cal: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4", wifi: "M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01",
+  eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z", tag: "M3 12V4h8l9 9-8 8-9-9ZM7.5 8h.01",
+};
+const Ic = ({ n }) => <span className="hw-ic"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d={ICON[n]} /></svg></span>;
+// A tile: icon, then a small label above the value.
+const Tile = ({ label, icon, children, cls = "", showLabel = true }) => (
+  <div className={"hw " + cls}>{icon && <Ic n={icon} />}<span className="hw-tx">{label && showLabel && <small>{label}</small>}{children}</span></div>
+);
+const region = (r, demo) => (r ? (r.country === "US" ? `${r.region}, US` : `${r.city || r.region}, ${r.country}`) : demo ? "Singapore, SG" : "Unknown");
 
 export function HudWidget({ id, state, demo, opts = {} }) {
   const now = state?.now;
@@ -38,15 +56,41 @@ export function HudWidget({ id, state, demo, opts = {} }) {
     case "game":
       return <div className="hw hw-game">{now?.icon ? <img src={now.icon} alt="" /> : <span className="hw-dot" />}<div>{L && <small>Playing</small>}<b>{now?.name || (demo ? "Your game" : "Roblox")}</b></div></div>;
     case "session":
-      return <Tile label="Session" showLabel={L}><b>{fmt(t - (now?.startedAt || t))}</b></Tile>;
+      return <Tile label="Session" icon="timer" showLabel={L}><b>{fmt(t - (now?.startedAt || t))}</b></Tile>;
     case "clock":
-      return <Tile showLabel={L}><b>{new Date(t).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}</b></Tile>;
-    case "region": {
-      const r = now?.region;
-      return <Tile label="Server" showLabel={L}><b>{r ? (r.country === "US" ? `${r.region}, US` : `${r.city || r.region}, ${r.country}`) : demo ? "Singapore, SG" : "Unknown"}</b></Tile>;
+      return <Tile icon="clock" showLabel={L}><b>{new Date(t).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}</b></Tile>;
+    case "bigclock": {
+      const d = new Date(t);
+      return (
+        <div className="hw hw-big">
+          <b>{d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/i, "")}<sup>{d.toLocaleTimeString(undefined, { hour: "numeric" }).match(/[AP]M/i)?.[0] || ""}</sup></b>
+          {L && <small>{d.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}</small>}
+          <i className="hw-sec"><i style={{ width: `${(d.getSeconds() / 59) * 100}%` }} /></i>
+        </div>
+      );
     }
+    case "region":
+      return <Tile label="Server" icon="globe" showLabel={L}><b>{region(now?.region, demo)}</b></Tile>;
     case "friends":
-      return <Tile label="Friends online" showLabel={L}><b>{state?.prefs?.friendsOnline ?? 0}</b></Tile>;
+      return <Tile label="Friends online" icon="users" showLabel={L}><b>{state?.prefs?.friendsOnline ?? 0}</b></Tile>;
+    case "card":
+      return (
+        <div className="hw hw-card">
+          {now?.icon ? <img src={now.icon} alt="" /> : <span className="hw-card-ph" />}
+          <div>
+            <b>{now?.name || (demo ? "Your game" : "Roblox")}</b>
+            <span><Ic n="timer" />{fmt(t - (now?.startedAt || t))}<Ic n="globe" />{region(now?.region, demo)}</span>
+          </div>
+        </div>
+      );
+    case "gauges": {
+      const cpu = state?.system?.cpu ?? (demo ? 23 : 0), ram = state?.system?.ram ?? (demo ? 61 : 0);
+      return <div className="hw hw-gauges">{[["CPU", cpu], ["RAM", ram]].map(([k, v]) => <Ring key={k} label={k} v={v} />)}</div>;
+    }
+    case "signal": {
+      const ms = demo ? 42 : state?.ping, lvl = ms == null || ms < 0 ? 0 : ms < 60 ? 4 : ms < 110 ? 3 : ms < 180 ? 2 : 1;
+      return <Tile label={L ? "Connection" : null} icon="wifi" cls={"hw-signal l" + lvl}><span className="hw-bars">{[1, 2, 3, 4].map((n) => <i key={n} className={n <= lvl ? "on" : ""} />)}</span><b>{ms == null ? "…" : ms < 0 ? "Offline" : ms + " ms"}</b></Tile>;
+    }
     case "system": {
       const cpu = state?.system?.cpu ?? (demo ? 23 : 0), ram = state?.system?.ram ?? (demo ? 61 : 0);
       return (
@@ -58,7 +102,7 @@ export function HudWidget({ id, state, demo, opts = {} }) {
     case "watermark":
       return <div className="hw hw-mark"><svg viewBox="0 0 10 10" width="13" height="13" shapeRendering="crispEdges"><path d={M} fill="#8fd8ff" /></svg><span>Made with <b>Moony</b></span></div>;
     case "date":
-      return <Tile label={L ? new Date(t).toLocaleDateString(undefined, { weekday: "long" }) : null} showLabel={L}><b>{new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</b></Tile>;
+      return <Tile label={L ? new Date(t).toLocaleDateString(undefined, { weekday: "long" }) : null} icon="cal" showLabel={L}><b>{new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</b></Tile>;
     case "ping":
       return <PingWidget ms={demo ? 42 : state?.ping} L={L} />;
     case "pinggraph":
@@ -68,11 +112,11 @@ export function HudWidget({ id, state, demo, opts = {} }) {
     case "breaks": {
       const mins = Math.floor((t - (now?.startedAt || t)) / 60000);
       const due = mins > 0 && mins % 60 >= 58;
-      if (!due && !demo) return mins >= 60 ? <Tile label="Played" showLabel={L}><b>{Math.floor(mins / 60)}h {mins % 60}m</b></Tile> : null;
+      if (!due && !demo) return mins >= 60 ? <Tile label="Played" icon="eye" showLabel={L}><b>{Math.floor(mins / 60)}h {mins % 60}m</b></Tile> : null;
       return <div className="hw hw-break"><b>Time for a short break</b><small>Look away from the screen for 20 seconds</small></div>;
     }
     case "text":
-      return <div className="hw hw-text"><b>{opts.label || state?.prefs?.widgets?.text?.label || (demo ? "Your text here" : "")}</b></div>;
+      return <div className="hw hw-text"><Ic n="tag" /><b>{opts.label || state?.prefs?.widgets?.text?.label || (demo ? "Your text here" : "")}</b></div>;
     case "music": {
       const m = state?.media || (demo ? { title: "Song name", artist: "Artist", playing: true } : null);
       if (!m) return null;
@@ -133,6 +177,17 @@ export function Visualizer({ bars = 36, media, demo }) {
       )}
       <canvas ref={canvas} />
     </div>
+  );
+}
+
+// A round gauge for a percentage.
+function Ring({ label, v }) {
+  const c = 2 * Math.PI * 15;
+  return (
+    <span className={"hw-ring" + (v > 85 ? " hot" : "")}>
+      <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" className="trk" /><circle cx="18" cy="18" r="15" className="val" strokeDasharray={`${(v / 100) * c} ${c}`} /></svg>
+      <b>{v}<small>%</small></b><small>{label}</small>
+    </span>
   );
 }
 

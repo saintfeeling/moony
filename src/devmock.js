@@ -17,6 +17,8 @@ if (import.meta.env.DEV && typeof window !== "undefined" && !window.orbit && loc
   };
   const status = () => ({ installed: true, version: "version-2c6fd5e09aaf4cfa", upToDate: true, kinds });
   window.orbit = {
+    net: { probe: (host, n) => new Promise((ok) => setTimeout(() => ok({ ok: true, host: host === "router" ? "192.168.1.1" : host, samples: Array.from({ length: n }, () => Math.round((host === "router" ? 3 : 38) + Math.random() * (host === "router" ? 4 : 14))) }), 1200)) },
+    display: { modes: () => Promise.resolve({ modes: ["1920x1080", "1680x1050", "1440x1080", "1280x1024", "1280x960", "1024x768"], current: "1920x1080", changed: false }) },
     mods: {
       status: () => Promise.resolve(status()), preview: () => Promise.resolve({}), onReapplied: () => () => {},
       preset: () => ok(status()), pick: () => Promise.resolve({ cancelled: true }), remove: () => ok(status()), online: () => ok(status()),
@@ -29,9 +31,31 @@ if (import.meta.env.DEV && typeof window !== "undefined" && !window.orbit && loc
       const friends = [f(11, "toastyy", 0), f(12, "nxva_09", 2, "Murder Mystery 2", 142823291), f(13, "lilmoonz", 1), f(14, "frostbyte", 2, "Brookhaven 🏡RP"), f(15, "Juno", 0), f(16, "pixelpip", 1)];
       return { restore: () => Promise.resolve([{ id: 1, name: "you", displayName: "You" }]), sessions: () => Promise.resolve([1]), friends: () => Promise.resolve(friends), robux: () => Promise.resolve(0), presence: () => Promise.resolve({}) };
     })(),
-    playtime: { get: () => Promise.resolve({ games: { 66654135: { seconds: 40000 }, 1686885941: { seconds: 22000 }, 383310974: { seconds: 9000 } }, days: {}, history: [], sessions: [], now: null }), onUpdate: () => () => {}, onNow: () => () => {} },
+    playtime: { get: () => Promise.resolve({ games: { 66654135: { seconds: 40000 + Number(localStorage.getItem("moony:mock-hours") || 0) * 3600 }, 1686885941: { seconds: 22000 }, 383310974: { seconds: 9000 } }, days: Object.fromEntries([0, 1, 2, 3, 6].map((n) => [new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), 2400 + n * 300])), history: [], sessions: [], now: null }), onUpdate: () => () => {}, onNow: () => () => {} },
     hud: { status: () => Promise.resolve({ showing: false, roblox: false, size: { width: 1920, height: 1080 } }), onStatus: () => () => {} },
-    media: { get: () => Promise.resolve(null), onChange: () => () => {} },
+    // Blocky stand-in avatar so the 3D viewer works in the dev mock.
+    avatar: {
+      model3d: () => {
+        const parts = [["Head", [-0.6, 4.5, -0.6], [0.6, 5.7, 0.6], "1 0.85 0.4"], ["Torso", [-1, 2, -0.5], [1, 4.5, 0.5], "0.15 0.45 0.9"], ["LArm", [-2, 2, -0.5], [-1, 4.5, 0.5], "1 0.85 0.4"], ["RArm", [1, 2, -0.5], [2, 4.5, 0.5], "1 0.85 0.4"], ["LLeg", [-1, 0, -0.5], [0, 2, 0.5], "0.2 0.6 0.25"], ["RLeg", [0, 0, -0.5], [1, 2, 0.5], "0.2 0.6 0.25"]];
+        let obj = "", mtl = "", v = 0;
+        for (const [n, [x0, y0, z0], [x1, y1, z1], kd] of parts) {
+          mtl += `newmtl Player${n}\nKd ${kd}\n`;
+          obj += `o ${n}\nusemtl Player${n}\n` + [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]].map((p) => `v ${p.join(" ")}\n`).join("");
+          obj += [[1, 2, 3, 4], [5, 8, 7, 6], [1, 5, 6, 2], [4, 3, 7, 8], [1, 4, 8, 5], [2, 6, 7, 3]].map((f) => `f ${f.map((i) => i + v).join(" ")}\n`).join("");
+          v += 8;
+        }
+        // A pure red hat textured like Roblox's files (map_Kd and map_d on the same picture).
+        const c = document.createElement("canvas"); c.width = c.height = 4; const g = c.getContext("2d"); g.fillStyle = "#ff0000"; g.fillRect(0, 0, 4, 4);
+        mtl += "newmtl Hat\nKd 1 1 1\nmap_Kd hat.png\nmap_d hat.png\n";
+        obj += "o Hat\nusemtl Hat\n" + [[-0.75, 5.7, -0.75], [0.75, 5.7, -0.75], [0.75, 6.3, -0.75], [-0.75, 6.3, -0.75], [-0.75, 5.7, 0.75], [0.75, 5.7, 0.75], [0.75, 6.3, 0.75], [-0.75, 6.3, 0.75]].map((p) => `v ${p.join(" ")}\n`).join("") + "vt 0.5 0.5\n";
+        obj += [[1, 2, 3, 4], [5, 8, 7, 6], [1, 5, 6, 2], [4, 3, 7, 8], [1, 4, 8, 5], [2, 6, 7, 3]].map((f) => `f ${f.map((i) => `${i + v}/1`).join(" ")}\n`).join("");
+        return Promise.resolve({ obj, mtl, textures: { "hat.png": c.toDataURL() }, aabb: { min: { x: -2, y: 0, z: -0.6 }, max: { x: 2, y: 6.3, z: 0.75 } } });
+      },
+      state: () => Promise.resolve({ type: "R6", assets: [] }),
+      inventory: () => Promise.resolve({ items: [], next: null }),
+      outfits: () => Promise.resolve({ items: [], next: null }),
+    },
+    media: { get: () => Promise.resolve({ title: "Midnight Drive", artist: "Lofi Moon", app: "Spotify", playing: true, art: null }), onChange: () => () => {}, control: () => Promise.resolve(true) },
     versions: (() => {
       const subs = new Set();
       const installed = [

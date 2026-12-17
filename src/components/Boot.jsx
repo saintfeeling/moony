@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useApp } from "../lib/store";
-import { Momo } from "./Momo";
 
 const STEPS = [
   { id: "ui", label: "Starting up" },
@@ -10,7 +9,7 @@ const STEPS = [
 ];
 const M = "M0 1 H1 V0 H3 V1 H4 V2 H6 V1 H7 V0 H9 V1 H10 V10 H7 V5 H6 V6 H4 V5 H3 V10 H0 Z";
 
-// A short checklist splash: each step gets a checkmark as it finishes, then the panel fades out.
+// Splash: the Moony M cut on the diagonal. The halves drift apart while loading and snap together when ready.
 export function Boot() {
   const { sorts, settings, recent } = useApp();
   const [art, setArt] = useState(false);
@@ -45,35 +44,23 @@ export function Boot() {
   useEffect(() => {
     if (!ready || phase !== "load") return;
     if (settings.reduceMotion) { setPhase("gone"); return; }
-    const t1 = setTimeout(() => setPhase("out"), 350);
-    const t2 = setTimeout(() => setPhase("gone"), 750);
+    const t1 = setTimeout(() => setPhase("out"), 620);
+    const t2 = setTimeout(() => setPhase("gone"), 1080);
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [ready]);
 
   if (phase === "gone") return null;
   const current = STEPS.find((s) => !done[s.id]);
+  const pct = ready ? 100 : (count / STEPS.length) * 100;
   return (
-    <div className={"boot " + phase} role="status" aria-live="polite" aria-label={ready ? "Moony is ready" : current?.label || "Loading"}>
-      <Momo pose={ready ? "happy" : "wave"} size={96} className="boot-momo" />
-      <div className="boot-card">
-        <div className="boot-head">
-          <svg className="boot-m" viewBox="0 0 10 10" shapeRendering="crispEdges" aria-hidden><path d={M} fill="currentColor" /></svg>
-          <b>Moony</b>
-          <span className="boot-ver">{window.orbit?.version ? "v" + window.orbit.version : ""}</span>
-        </div>
-        <ul className="boot-steps">
-          {STEPS.map((s) => {
-            const st = done[s.id] ? "done" : s === current ? "run" : "wait";
-            return (
-              <li key={s.id} className={st}>
-                <span className="boot-check">{st === "done" && <svg viewBox="0 0 12 12"><path d="M2.5 6.4l2.3 2.3 4.7-5" /></svg>}</span>
-                {s.label}
-              </li>
-            );
-          })}
-        </ul>
-        <div className="boot-bar"><i style={{ width: (ready ? 100 : (count / STEPS.length) * 100) + "%" }} /></div>
+    <div className={"boot2 " + phase + (ready ? " ready" : "")} role="status" aria-live="polite" aria-label={ready ? "Moony is ready" : current?.label || "Loading"}>
+      <div className="boot2-logo" aria-hidden>
+        <svg className="boot2-half a" viewBox="0 0 10 10" shapeRendering="crispEdges"><path d={M} fill="currentColor" /></svg>
+        <svg className="boot2-half b" viewBox="0 0 10 10" shapeRendering="crispEdges"><path d={M} fill="currentColor" /></svg>
+        <i className="boot2-cut" style={{ "--p": pct / 100 }} />
+        <i className="boot2-flash" />
       </div>
+      <p className="boot2-label">{ready ? "Ready" : current?.label}<span className="boot2-ver">{window.orbit?.version ? " · v" + window.orbit.version : ""}</span></p>
     </div>
   );
 }

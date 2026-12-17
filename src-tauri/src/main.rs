@@ -5,6 +5,8 @@ mod tray;
 mod multi;
 mod boost;
 mod discord;
+mod display;
+mod lite;
 mod flags;
 mod fsx;
 mod http;
@@ -12,6 +14,7 @@ mod hud;
 mod media;
 mod protocol;
 mod rbx;
+mod net;
 mod splash;
 mod store;
 mod updater;
@@ -44,14 +47,21 @@ async fn ipc(app: tauri::AppHandle, channel: String, args: Vec<Value>) -> Result
         c if c.starts_with("fs:") => fsx::call(&app, &c[3..], &args),
         "media:info" => Ok(tokio::task::spawn_blocking(media::info).await.unwrap_or(Value::Null)),
         "media:level" => Ok(json!(media::level())),
+        "media:control" => { let act = a(0).as_str().unwrap_or("").to_string(); Ok(json!(tokio::task::spawn_blocking(move || media::control(&act)).await.unwrap_or(false))) }
         "hud:enabled" => { hud::set_enabled(a(0).as_bool().unwrap_or(false)); Ok(hud::status()) }
         "hud:status" => Ok(hud::status()),
         "hud:push" => { hud::push(&app, a(0)); Ok(json!(true)) }
         "hud:edit" => { hud::set_edit(&app, a(0).as_bool().unwrap_or(false)); Ok(hud::status()) }
         "hud:save" => { hud::edited(&app, a(0)); Ok(json!(true)) }
         "sys:usage" => Ok(hud::usage()),
-        "boost:on" => Ok(tokio::task::spawn_blocking(boost::on).await.unwrap_or(Value::Null)),
+        "boost:on" => { let close: Vec<String> = a(0).as_array().map(|v| v.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default(); Ok(tokio::task::spawn_blocking(move || boost::on(&close)).await.unwrap_or(Value::Null)) }
+        "boost:apps" => Ok(tokio::task::spawn_blocking(boost::apps).await.unwrap_or(Value::Null)),
+        "net:probe" => { let (h, n) = (a(0).as_str().unwrap_or("").to_string(), a(1).as_u64().unwrap_or(10)); Ok(tokio::task::spawn_blocking(move || net::probe(&h, n)).await.unwrap_or(Value::Null)) }
         "boost:off" => Ok(tokio::task::spawn_blocking(boost::off).await.unwrap_or(Value::Null)),
+        "display:modes" => Ok(display::modes()),
+        "display:set" => Ok(json!(display::set(a(0).as_str().unwrap_or("")))),
+        "display:reset" => { display::reset(); Ok(json!(true)) }
+        "lite:set" => Ok(json!(lite::set(&app, a(0).as_bool().unwrap_or(false)))),
         "net:ping" => Ok(json!(hud::ping().await)),
         "update:get" => Ok(updater::get(&app)),
         "update:check" => Ok(updater::check(&app).await),
@@ -329,6 +339,9 @@ pub(crate) fn show_main(app: &tauri::AppHandle) {
 }
 
 fn main() {
+    // Older setups started Moony with their own WebView2 folder in the environment; Moony would then hold that
+    // folder and every later setup crashed on open. Moony always uses its own folder.
+    if std::env::var("WEBVIEW2_USER_DATA_FOLDER").is_ok_and(|v| v.contains("moony-setup-webview")) { std::env::remove_var("WEBVIEW2_USER_DATA_FOLDER"); }
     // Without the WebView2 runtime Tauri can only show a bare error, so install it first if it is missing.
     let wv = webview2::ensure(true);
     if !matches!(wv, webview2::State::Ready) {
@@ -347,6 +360,7 @@ fn main() {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
+            tauri::async_runtime::spawn(async { let _ = rbx::latest(None).await; }); // warm the Roblox version check
             let dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dir)?;
             hud::start(app.handle().clone());
@@ -380,7 +394,7 @@ fn main() {
                 }
                 _ => {}
             },
-            tauri::RunEvent::Exit => { boost::off(); }
+            tauri::RunEvent::Exit => { boost::off(); display::reset(); }
             _ => {}
         });
 }

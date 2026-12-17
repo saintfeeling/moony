@@ -31,7 +31,7 @@ export default function Versions() {
       if (t && p.total) t.set((p.done / p.total) * 100, `Downloading ${p.guid} · ${mb(p.done)} / ${mb(p.total)} MB`);
     });
   }, [load]);
-  if (!api) return <div className="page"><div className="page-head"><h1>Versions</h1><p>Choose which Roblox build Moony launches.</p></div><Empty icon={Layers} title="Desktop app only" text="Versions are managed by the desktop app." /></div>;
+  if (!api) return <div className="page"><div className="page-head"><h1>Roblox version</h1><p>Choose which Roblox build Moony launches.</p></div><Empty icon={Layers} title="Desktop app only" text="Versions are managed by the desktop app." /></div>;
 
   const download = async (g) => {
     const guid = g.trim().toLowerCase();
@@ -59,7 +59,7 @@ export default function Versions() {
   return (
     <div className="page versions vx2">
       <div className="page-head row">
-        <div><h1>Versions</h1><p>Pick which Roblox build Moony launches, download older ones, or import a build from another site.</p></div>
+        <div><h1>Roblox version</h1><p>Pick which Roblox build Moony launches, download older ones, or import a build from another site.</p></div>
       </div>
       {!info ? <div className="muted-text"><RefreshCw size={14} className="spin" /> Checking Roblox…</div> : <>
         <div className="vx2-modes">

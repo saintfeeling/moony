@@ -1,15 +1,17 @@
 import { DiscordIcon } from "./DiscordIcon";
 import { api } from "../lib/bridge";
-import { IcHome, IcDiscover, IcLibrary, IcFavorites, IcFriends, IcParty, IcServers, IcPerformance, IcHud, IcTweaks, IcVersions, IcAccounts, IcSettings } from "./NavIcons";
+import { IcHome, IcDiscover, IcLibrary, IcFavorites, IcFriends, IcParty, IcServers, IcPerformance, IcNetwork, IcHud, IcTweaks, IcThemes, IcAvatar, IcVersions, IcAccounts, IcSettings } from "./NavIcons";
 import { DISCORD_URL } from "../lib/links";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { SlidersHorizontal, CloudMoon, MessageSquareHeart, LayoutDashboard, MessageSquare, Newspaper, Shirt, Wand2, ArrowLeft, LibraryBig, ShoppingBag, ChartNoAxesColumn, Server, CheckCircle2, ChevronDown, Compass, Heart, Home, Info, Minus, PanelRight, Play, Search, Settings, Square, Copy, UserPlus, Users, UsersRound, X, AlertCircle, Layers, Gauge, PartyPopper, Sparkles, PanelLeft, WifiOff } from "lucide-react";
+import { SlidersHorizontal, CloudMoon, MessageSquareHeart, LayoutDashboard, MessageSquare, Newspaper, Shirt, Wand2, ArrowLeft, LibraryBig, ShoppingBag, ChartNoAxesColumn, Server, CheckCircle2, ChevronDown, Compass, Heart, Home, Info, Minus, PanelRight, Play, Search, Settings, Square, Copy, UserPlus, Users, UsersRound, X, AlertCircle, Layers, Gauge, PartyPopper, Sparkles, PanelLeft, WifiOff, Music, Pause, SkipBack, SkipForward } from "lucide-react";
 import { useApp } from "../lib/store";
 import { win, openStudio, hasStudio } from "../lib/bridge";
 import { cleanName } from "../lib/format";
 import { prefetch } from "../lib/pages";
 import { Avatar, Img, Odo } from "./ui";
 import { Logo } from "./Logo";
+import { Momo } from "./Momo";
+import { petStats } from "../lib/pet";
 import { NowPlaying, RecentServers } from "./Playtime";
 import { Robux } from "./RobuxIcon";
 
@@ -19,35 +21,59 @@ export const NAV = [
   { id: "library", label: "Library", icon: IcLibrary, group: 0, desc: "Every game you've played, with hours" },
   { id: "favorites", label: "Favorites", icon: IcFavorites, group: 0, desc: "Games you've saved" },
   { id: "friends", label: "Friends", icon: IcFriends, group: 1, desc: "Who's online and what they're playing" },
-  { id: "party", label: "Party", icon: IcParty, group: 1, desc: "Follow a friend into every server they join" },
+  { id: "party", label: "Party", icon: IcParty, group: 1, more: true, desc: "Follow a friend into every server they join" },
   { id: "servers", label: "Servers", icon: IcServers, group: 2, desc: "Pick a server, rejoin old ones, private links" },
-  { id: "performance", label: "Performance", icon: IcPerformance, group: 3, desc: "Boost mode, ping, CPU and RAM per session" },
-  { id: "hud", label: "HUD", icon: IcHud, group: 3, desc: "The overlay you see on top of Roblox" },
-  { id: "tweaks", label: "Tweaks", icon: IcTweaks, group: 3, desc: "Mods and engine settings (FFlags)" },
-  { id: "versions", label: "Versions", icon: IcVersions, group: 3, desc: "Pick or download a Roblox version" },
+  { id: "performance", label: "Boost FPS", icon: IcPerformance, group: 3, desc: "Make Roblox run smoother and see your FPS and ping" },
+  { id: "network", label: "Lag check", icon: IcNetwork, group: 3, more: true, desc: "Find out if lag is your Wi-Fi, your internet or the server" },
+  { id: "hud", label: "In-game overlay", icon: IcHud, group: 3, more: true, desc: "FPS, ping and a crosshair shown on top of Roblox" },
+  { id: "tweaks", label: "Game tweaks", icon: IcTweaks, group: 3, more: true, desc: "Extra Roblox settings, like an FPS cap and graphics options" },
+  { id: "themes", label: "Themes", icon: IcThemes, group: 3, desc: "Change Moony's colours" },
+  { id: "avatar", label: "Avatar", icon: IcAvatar, group: 3, desc: "Change your avatar and make pictures with auras" },
+  { id: "versions", label: "Roblox version", icon: IcVersions, group: 3, more: true, desc: "Use an older Roblox version or keep the one you have" },
   { id: "accounts", label: "Accounts", icon: IcAccounts, group: 4, desc: "Sign in and switch accounts" },
   { id: "settings", label: "Settings", icon: IcSettings, group: 4, desc: "Theme, launching, notifications, Discord" },
 ];
 export const NAV_GROUPS = ["Play", "Together", "Roblox", "Tools"];
+const MORE_KEY = "moony:sb-more";
 
+// First-run setup: sign in, pick a few favourite games, choose Boost. Any step can be skipped.
 export function Tour() {
-  const { settings, updateSettings, setPage } = useApp();
+  const { settings, updateSettings, setPage, launchAs, sorts, isFavorite, toggleFavorite } = useApp();
+  const [step, setStep] = useState(0);
   if (settings.tourDone) return null;
   const done = (to) => { updateSettings({ tourDone: true }); if (to) setPage(to); };
+  const games = [...new Map((sorts.data || []).flatMap((x) => x.games || []).map((g) => [g.universeId, g])).values()].slice(0, 12);
+  const steps = [
+    { title: "Sign in to Roblox", text: "Moony uses Roblox's own sign-in page, so it never sees your password. Signing in lets you join friends and save favourites to your account.",
+      body: launchAs
+        ? <p className="setup-ok"><CheckCircle2 size={18} /> Signed in as <b>{launchAs.displayName}</b></p>
+        : <button className="btn primary" onClick={() => done("accounts")}><UserPlus size={15} /> Sign in</button> },
+    { title: "Pick games you like", text: "Tap a few. They go in Favorites so they're one click away.",
+      body: <div className="setup-games">{games.length ? games.map((g) => (
+        <button key={g.universeId} className={"setup-game" + (isFavorite(g.universeId) ? " on" : "")} aria-pressed={isFavorite(g.universeId)} onClick={() => toggleFavorite(g)} title={g.name}>
+          <Img src={g.icon} alt="" /><span className="ellipsis">{g.name}</span>{isFavorite(g.universeId) && <CheckCircle2 size={16} className="setup-tick" />}
+        </button>)) : <p className="setup-muted">Games are still loading. You can add favourites later with the heart on any game.</p>}</div> },
+    { title: "Make Roblox run smoother?", text: "Boost gives Roblox priority on your PC while you play. You can change this any time on the Boost FPS page.",
+      body: <div className="setup-choice">
+        <button className={"setup-opt" + (settings.boost ? " on" : "")} onClick={() => updateSettings({ boost: true })}><Gauge size={18} /><b>Turn on Boost</b><small>Recommended for most PCs</small></button>
+        <button className={"setup-opt" + (!settings.boost ? " on" : "")} onClick={() => updateSettings({ boost: false })}><Minus size={18} /><b>Not now</b><small>Keep Windows' normal settings</small></button>
+      </div> },
+  ];
+  const cur = steps[step], last = step === steps.length - 1;
   return (
     <div className="tour-root" onMouseDown={(e) => e.target === e.currentTarget && done()}>
-      <div className="tour">
-        <h2><Logo size={26}  /> Welcome to Moony</h2>
-        <p>Here's what each page does. The main ones are in the bar at the bottom, and the rest are under More.</p>
-        <div className="tour-grid">
-          {NAV.map((n) => (
-            <button key={n.id} className="tour-item" onClick={() => done(n.id)}>
-              <span className="tour-ic"><n.icon size={17} /></span>
-              <span><b>{n.label}</b><small>{n.desc}</small></span>
-            </button>
-          ))}
+      <div className="tour setup" role="dialog" aria-modal="true" aria-labelledby="setup-h">
+        <div className="setup-top"><Logo size={24} /><span>Welcome to Moony</span><small>Step {step + 1} of {steps.length}</small></div>
+        <div className="setup-dots" aria-hidden>{steps.map((_, i) => <i key={i} className={i <= step ? "on" : ""} />)}</div>
+        <h2 id="setup-h">{cur.title}</h2>
+        <p>{cur.text}</p>
+        <div className="setup-body">{cur.body}</div>
+        <div className="tour-actions">
+          <button className="btn ghost" onClick={() => done()}>Skip setup</button>
+          <span className="grow" />
+          {step > 0 && <button className="btn ghost" onClick={() => setStep(step - 1)}>Back</button>}
+          <button className="btn primary" onClick={() => (last ? done("home") : setStep(step + 1))}>{last ? "Start playing" : "Next"}</button>
         </div>
-        <div className="tour-actions"><button className="btn primary" onClick={() => done()}>Got it</button></div>
       </div>
     </div>
   );
@@ -77,8 +103,8 @@ export function TitleBar() {
       <div className="tb-right">
         {nowPlaying ? <button className="tb-status live" onClick={() => setPage("performance")} title="Roblox is running"><i />Playing{nowPlaying.name ? <b>{nowPlaying.name}</b> : null}</button> : null}
         <div className="tb-group">
-        <button className="tb-icon" title="Send feedback" aria-label="Send feedback" onClick={() => window.dispatchEvent(new Event("moony:feedback"))}><MessageSquareHeart size={16} /></button>
-        {DISCORD_URL ? <a className="tb-icon discord" href={DISCORD_URL} target="_blank" rel="noreferrer" title="Join the Moony Discord" aria-label="Moony Discord"><DiscordIcon size={16} /></a>
+        <button className="tb-icon" data-peek="Send feedback" aria-label="Send feedback" onClick={() => window.dispatchEvent(new Event("moony:feedback"))}><MessageSquareHeart size={16} /></button>
+        {DISCORD_URL ? <a className="tb-icon discord" href={DISCORD_URL} target="_blank" rel="noreferrer" data-peek="Join the Moony Discord" aria-label="Moony Discord"><DiscordIcon size={16} /></a>
           : <button className="tb-icon discord" title="Moony Discord: coming soon" aria-label="Moony Discord" onClick={() => toast("The Moony Discord server is coming soon")}><DiscordIcon size={16} /></button>}
         </div>
         {win && (
@@ -114,6 +140,17 @@ function StudioButton() {
       <span className="sbs-tile" aria-hidden><svg viewBox="-3 -3 30 30"><path d={STUDIO_MARK} fill="#fff" /></svg></span>
       <span className="sbs-text"><b>Roblox Studio</b><small>{sub}</small></span>
       <svg className="sbs-go" viewBox="0 0 24 24" aria-hidden><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    </button>
+  );
+}
+
+// Momo sits on top of your profile card with its level; click to see its hats.
+function MomoPerch() {
+  const { playtime, setPage } = useApp();
+  const st = petStats(playtime);
+  return (
+    <button className="momo-perch" onClick={() => { setPage("themes"); setTimeout(() => document.getElementById("momo")?.scrollIntoView({ behavior: "smooth", block: "start" }), 350); }} aria-label={`Momo, level ${st.level}. Open Momo's hats`} title={`Momo, level ${st.level}`}>
+      <Momo pose={st.mood} size={30} animate={false} /><b>{st.level}</b>
     </button>
   );
 }
@@ -174,6 +211,27 @@ function SideNowPlaying() {
   );
 }
 
+// Music from any app Windows knows about (Spotify, YouTube in a browser, ...), with play/pause and skip.
+function SideMusic() {
+  const { settings } = useApp();
+  const m = window.orbit?.media;
+  const [t, setT] = useState(null);
+  useEffect(() => { if (!m) return; m.get().then(setT).catch(() => {}); return m.onChange(setT); }, [m]);
+  if (!m?.control || !t || settings.miniPlayer === false) return null;
+  const act = (a) => { if (a === "toggle") setT({ ...t, playing: !t.playing }); m.control(a).catch(() => {}); };
+  return (
+    <div className="side-music" title={`${t.title}${t.artist ? " by " + t.artist : ""} (${t.app})`}>
+      {t.art ? <img src={t.art} alt="" className="sm-art" /> : <span className="sm-art sm-noart"><Music size={14} /></span>}
+      <span className="sm-txt"><b>{t.title}</b><small>{t.artist || t.app}</small></span>
+      <span className="sm-ctl">
+        <button onClick={() => act("prev")} aria-label="Previous track"><SkipBack size={13} fill="currentColor" /></button>
+        <button className="sm-play" onClick={() => act("toggle")} aria-label={t.playing ? "Pause" : "Play"}>{t.playing ? <Pause size={13} fill="currentColor" /> : <Play size={13} fill="currentColor" />}</button>
+        <button onClick={() => act("next")} aria-label="Next track"><SkipForward size={13} fill="currentColor" /></button>
+      </span>
+    </div>
+  );
+}
+
 function useNewsDot(page) {
   const { settings, updateSettings } = useApp();
   const [newest, setNewest] = useState(0);
@@ -200,6 +258,9 @@ export function Sidebar() {
   const newsDot = useNewsDot(page);
   const [q, setQ] = useState("");
   const input = useRef(null);
+  const [moreOpen, setMoreOpen] = useState(() => localStorage.getItem(MORE_KEY) === "1");
+  const showMore = moreOpen || !!NAV.find((n) => n.id === page)?.more;
+  const toggleMore = () => { const v = !showMore; setMoreOpen(v); localStorage.setItem(MORE_KEY, v ? "1" : "0"); };
   const found = q.trim() ? NAV.filter((n) => (n.label + " " + n.desc).toLowerCase().includes(q.trim().toLowerCase())) : null;
   const go = (id) => { setPage(id); setQ(""); input.current?.blur(); };
   const item = (n) => (
@@ -210,13 +271,19 @@ export function Sidebar() {
   return (
     <aside className="sidebar sb" aria-label="Main">
       <button className="sb-brand" onClick={() => go("home")} aria-label="Moony home">
-        <svg viewBox="0 0 10 10" shapeRendering="crispEdges" width="26" height="27" aria-hidden="true"><defs><linearGradient id="sbm" x1="0" y1="0" x2="0" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0.18" stopColor="#6cc4f5" /><stop offset="0.55" stopColor="#a8e4ff" /><stop offset="1" stopColor="#f2fbff" /></linearGradient></defs><path fill="url(#sbm)" d="M0 1 H1 V0 H3 V1 H4 V2 H6 V1 H7 V0 H9 V1 H10 V10 H7 V5 H6 V6 H4 V5 H3 V10 H0 Z" /></svg>
+        <svg viewBox="0 0 10 10" shapeRendering="crispEdges" width="26" height="27" aria-hidden="true"><defs><linearGradient id="sbm" x1="0" y1="0" x2="0" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0.18" style={{ stopColor: "var(--logo-1, #6cc4f5)" }} /><stop offset="0.55" style={{ stopColor: "var(--logo-2, #a8e4ff)" }} /><stop offset="1" style={{ stopColor: "var(--logo-3, #f2fbff)" }} /></linearGradient></defs><path fill="url(#sbm)" d="M0 1 H1 V0 H3 V1 H4 V2 H6 V1 H7 V0 H9 V1 H10 V10 H7 V5 H6 V6 H4 V5 H3 V10 H0 Z" /></svg>
       </button>
       <nav className="sb-nav">
         {found ? (found.length ? found.map(item) : <p className="sb-none">No page called “{q}”.</p>)
-          : NAV_GROUPS.map((g, gi) => (
-            <div key={g} className="sb-group"><span className="sb-h">{g}</span>{NAV.filter((n) => n.group === gi).map(item)}</div>
-          ))}
+          : <>
+            {NAV_GROUPS.map((g, gi) => (
+              <div key={g} className="sb-group"><span className="sb-h">{g}</span>{NAV.filter((n) => n.group === gi && !n.more).map(item)}</div>
+            ))}
+            <div className="sb-group sb-more">
+              <button className="sb-item sb-more-btn" aria-expanded={showMore} onClick={() => toggleMore()}><ChevronDown size={17} className={showMore ? "open" : ""} /><span>{showMore ? "Less" : "More"}</span></button>
+              {showMore && NAV.filter((n) => n.more).map(item)}
+            </div>
+          </>}
       </nav>
       {!found && <div className="sb-foot">{NAV.filter((n) => n.group === 4).map(item)}</div>}
       <SideNowPlaying />

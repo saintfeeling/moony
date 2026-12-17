@@ -52,7 +52,7 @@ function FriendsList() {
     return <div className="people">{Array.from({ length: 8 }, (_, i) => <div className="person-row" key={i}><Skeleton w={40} h={40} r={20} /><div className="grow"><Skeleton w="50%" h={12} /><Skeleton w="30%" h={10} style={{ marginTop: 6 }} /></div></div>)}</div>;
   }
   if (friends.status === "error" && !friends.data.length) return <ErrorState message={friends.error} onRetry={loadFriends} />;
-  if (!friends.data.length) return <Empty icon={Users} title="No friends yet" text="Friends you add on Roblox show up here." />;
+  if (!friends.data.length) return <Empty icon={Users} title="No friends yet" text="Friends you add on Roblox show up here." action={<a className="btn primary" href="https://www.roblox.com/search/users" target="_blank" rel="noreferrer">Find people on Roblox</a>} />;
 
   const list = friends.data.filter((f) => !q || (f.displayName + " " + f.name).toLowerCase().includes(q.toLowerCase())).sort(byStatus);
   const online = list.filter((f) => f.presence?.type > 0);

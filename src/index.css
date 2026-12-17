@@ -222,6 +222,10 @@ kbd { font-family: inherit; }
 .select-btn.open svg { transform: rotate(180deg); }
 .select-menu { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 40; padding: 5px; border-radius: 11px; background: rgba(26, 27, 33, 0.98); border: 1px solid var(--line-2); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); opacity: 0; transform: translateY(-4px) scale(0.98); transform-origin: top; pointer-events: none; transition: opacity 0.14s, transform 0.18s var(--ease); }
 .select-menu.open { opacity: 1; transform: none; pointer-events: auto; }
+.select-menu.float { position: fixed; top: auto; right: auto; z-index: 400; overflow-y: auto; animation: sel-in .16s var(--ease); }
+.select-menu.float.up { transform-origin: bottom; }
+@keyframes sel-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .select-menu.float { animation: none; } }
 .select-menu button { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: 7px; text-align: left; color: var(--text-2); font-weight: 500; }
 .select-menu button:hover { background: rgba(255, 255, 255, 0.06); color: var(--text); }
 .select-menu button.on { color: var(--text); }

@@ -21,12 +21,56 @@ pub fn info() -> Value {
         let playing = s.GetPlaybackInfo()?.PlaybackStatus()? == St::Playing;
         let title = p.Title()?.to_string();
         if title.is_empty() { return Ok(Value::Null); }
-        Ok(json!({ "title": title, "artist": p.Artist()?.to_string(), "app": pretty_app(&s.SourceAppUserModelId()?.to_string()), "playing": playing }))
+        let artist = p.Artist()?.to_string();
+        let art = art_for(&p, &format!("{title}\u{1}{artist}"));
+        Ok(json!({ "title": title, "artist": artist, "app": pretty_app(&s.SourceAppUserModelId()?.to_string()), "playing": playing, "art": art }))
     })();
     r.unwrap_or(Value::Null)
 }
 #[cfg(not(windows))]
 pub fn info() -> Value { Value::Null }
+
+/// Album art as a data URL, read once per song (the info poll runs every 2 s).
+#[cfg(windows)]
+fn art_for(p: &windows::Media::Control::GlobalSystemMediaTransportControlsSessionMediaProperties, key: &str) -> Option<String> {
+    use std::sync::Mutex;
+    use windows::Storage::Streams::{DataReader, InputStreamOptions};
+    static CACHE: Mutex<Option<(String, Option<String>)>> = Mutex::new(None);
+    if let Some((k, v)) = CACHE.lock().ok()?.as_ref() { if k == key { return v.clone(); } }
+    let read = || -> windows::core::Result<String> {
+        let s = p.Thumbnail()?.OpenReadAsync()?.get()?;
+        let n = s.Size()? as u32;
+        if n == 0 || n > 4_000_000 { return Err(windows::core::Error::empty()); }
+        let r = DataReader::CreateDataReader(&s)?;
+        r.SetInputStreamOptions(InputStreamOptions::ReadAhead)?;
+        r.LoadAsync(n)?.get()?;
+        let mut buf = vec![0u8; n as usize];
+        r.ReadBytes(&mut buf)?;
+        let mime = s.ContentType().map(|c| c.to_string()).unwrap_or_default();
+        use base64::Engine;
+        Ok(format!("data:{};base64,{}", if mime.is_empty() { "image/png".into() } else { mime }, base64::engine::general_purpose::STANDARD.encode(buf)))
+    };
+    let v = read().ok();
+    *CACHE.lock().ok()? = Some((key.to_string(), v.clone()));
+    v
+}
+
+/// Play/pause, next or previous on whatever app Windows says is playing (Spotify, a browser tab with YouTube, ...).
+#[cfg(windows)]
+pub fn control(action: &str) -> bool {
+    use windows::Media::Control::GlobalSystemMediaTransportControlsSessionManager as Mgr;
+    (|| -> windows::core::Result<bool> {
+        let s = Mgr::RequestAsync()?.get()?.GetCurrentSession()?;
+        Ok(match action {
+            "toggle" => s.TryTogglePlayPauseAsync()?.get()?,
+            "next" => s.TrySkipNextAsync()?.get()?,
+            "prev" => s.TrySkipPreviousAsync()?.get()?,
+            _ => false,
+        })
+    })().unwrap_or(false)
+}
+#[cfg(not(windows))]
+pub fn control(_: &str) -> bool { false }
 
 #[cfg(windows)]
 pub fn level() -> f32 {

@@ -1,10 +1,14 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { AppBackdrop } from "./components/AppBackdrop";
 import { RotateCcw, WifiOff, X } from "lucide-react";
 import { AppProvider, useApp, ACCENTS } from "./lib/store";
 import { isDesktop } from "./lib/bridge";
 import { cleanName } from "./lib/format";
 import { NAV, OfflineBar, ResizeHandles, RightPanel, Sidebar, TitleBar, Toasts, Tour, useMaximized } from "./components/Shell";
-import { themeById } from "./lib/themes";
+import { themeById, activePalette, paletteVars, voiceFor } from "./lib/themes";
+import { playSound } from "./lib/sounds";
+import { Particles } from "./components/Festive";
+import { MomoBuddy } from "./components/MomoBuddy";
 import { loadBg, onBgChange } from "./lib/custombg";
 import { Img, Skeleton } from "./components/ui";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -28,10 +32,12 @@ const Market = lazy(PAGES.market);
 const News = lazy(PAGES.news);
 const AvatarPage = lazy(PAGES.avatar);
 const Tweaks = lazy(PAGES.tweaks);
+const Themes = lazy(PAGES.themes);
 const Versions = lazy(PAGES.versions);
 const Chat = lazy(PAGES.chat);
 const Hud = lazy(PAGES.hud);
 const Performance = lazy(PAGES.performance);
+const Network = lazy(PAGES.network);
 const Party = lazy(PAGES.party);
 const Wrapped = lazy(PAGES.wrapped);
 const PageLoading = () => <div className="page"><Skeleton w={180} h={26} /><Skeleton w="45%" h={12} style={{ marginTop: 12 }} /></div>;
@@ -97,7 +103,31 @@ function Frame() {
     return () => { clearTimeout(t); window.removeEventListener("blur", off); window.removeEventListener("focus", on); document.removeEventListener("visibilitychange", vis); };
   }, []);
   // Changes made to the HUD in game (Ctrl+Shift+H) come back here to be saved.
-  useEffect(() => window.orbit?.hud?.onEdited?.((h) => h && updateSettings({ hud: h })), [updateSettings]);
+  // UI sounds: one on start, a soft tap on buttons and pages, a two-note one on switches and picks.
+  const sound = useRef(null); sound.current = { on: settings.uiSounds !== false, voice: voiceFor(settings), vol: (settings.soundVolume ?? 50) / 100 };
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current || settings.startupSound === false) return;
+    started.current = true;
+    const t = setTimeout(() => playSound(sound.current.voice, "start", sound.current.vol), 700); // a blocked AudioContext plays it on the first click instead
+    return () => clearTimeout(t);
+  }, [settings.startupSound]);
+  useEffect(() => {
+    const onDown = (e) => {
+      const s = sound.current; if (!s.on) return;
+      const el = e.target.closest?.('[role="switch"], [role="radio"], [role="tab"], .sb-item, .btn, .th-card');
+      if (el && !el.disabled && !el.closest("[data-nosound]")) playSound(s.voice, el.matches('[role="switch"], [role="radio"]') ? "toggle" : "tap", s.vol);
+    };
+    document.addEventListener("pointerdown", onDown, true);
+    return () => document.removeEventListener("pointerdown", onDown, true);
+  }, []);
+  // A game with its own crosshair keeps in-game crosshair edits to itself.
+  const hudNow = useRef(null); hudNow.current = { hud: settings.hud, u: nowPlaying?.universeId };
+  useEffect(() => window.orbit?.hud?.onEdited?.((h) => {
+    if (!h) return;
+    const { hud, u } = hudNow.current;
+    updateSettings({ hud: u && hud?.crosshairs?.[u] ? { ...h, crosshair: hud.crosshair, crosshairs: { ...hud.crosshairs, [u]: h.crosshair } } : h });
+  }), [updateSettings]);
   // Background videos stop while Moony is in the background.
   useEffect(() => { document.querySelectorAll(".custom-bg video").forEach((v) => (idle ? v.pause() : v.play().catch(() => {}))); }, [idle]);
   const showPanel = false; // the friends-online side panel is gone in the redENGINE layout
@@ -132,8 +162,8 @@ function Frame() {
     window.addEventListener("mousemove", onMove, { passive: true });
     return () => { window.removeEventListener("mousemove", onMove); cancelAnimationFrame(raf); };
   }, [settings.reduceMotion]);
-  const style = { "--win-r": `${settings.winRadius ?? 16}px`, ...theme.vars, ...FROST, "--accent": a, "--accent-2": b, "--amb-1": theme.ambient[0], "--amb-2": theme.ambient[1], "--amb-3": theme.ambient[2], "--wm-1": theme.wordmark[0], "--wm-2": theme.wordmark[1], "--wm-3": theme.wordmark[2] };
-  const cls = ["frame", "nf", "fx", "re", "theme-moonlight", settings.navCollapsed && "nav-collapsed", isDesktop && "desktop", max && "maximized", settings.reduceMotion && "reduce-motion no-anim", showPanel && "with-panel", bgUrl && "has-bg has-art", idle && "idle", nowPlaying && "playing"].filter(Boolean).join(" ");
+  const style = { "--win-r": `${settings.winRadius ?? 16}px`, ...theme.vars, ...FROST, "--accent": a, "--accent-2": b, ...paletteVars(activePalette(settings), settings.bgStyle && settings.bgStyle !== "auto" ? settings.bgStyle : undefined), "--amb-1": theme.ambient[0], "--amb-2": theme.ambient[1], "--amb-3": theme.ambient[2], "--wm-1": theme.wordmark[0], "--wm-2": theme.wordmark[1], "--wm-3": theme.wordmark[2] };
+  const cls = ["frame", "nf", "fx", "re", "theme-moonlight", settings.navCollapsed && "nav-collapsed", isDesktop && "desktop", max && "maximized", settings.reduceMotion && "reduce-motion no-anim", settings.lite && "lite", showPanel && "with-panel", bgUrl && "has-bg has-art", idle && "idle", nowPlaying && "playing"].filter(Boolean).join(" ");
   const key = page + JSON.stringify(route.param?.id ?? route.param?.universeId ?? "");
   // Pages slide in from the side of the dock button you came from.
   const order = (p) => { const i = NAV.findIndex((n) => n.id === p); return i < 0 ? NAV.length : i; };
@@ -142,7 +172,7 @@ function Frame() {
 
   return (
     <div className={cls} style={style}>
-      
+      {!bgUrl && !settings.lite && <AppBackdrop />}
       {bgUrl && <div className={"custom-bg fit-" + (settings.bgFit || "cover")} aria-hidden style={{ "--bg-dim": (settings.bgDim ?? 55) / 100, "--bg-blur": `${settings.bgBlur ?? 0}px` }}>{bgKind === "video" ? <video src={bgUrl} autoPlay loop muted playsInline /> : <img src={bgUrl} alt="" />}</div>}
       <TitleBar />
       <OfflineBar />
@@ -157,10 +187,12 @@ function Frame() {
         {page === "news" && <News />}
         {page === "avatar" && <AvatarPage />}
         {page === "tweaks" && <Tweaks />}
+        {page === "themes" && <Themes />}
         {page === "versions" && <Versions />}
         {page === "chat" && <Chat />}
         {page === "hud" && <Hud />}
         {page === "performance" && <Performance />}
+        {page === "network" && <Network />}
         {page === "party" && <Party />}
         {page === "wrapped" && <Wrapped />}
         {page === "library" && <Library />}
@@ -185,6 +217,7 @@ function Frame() {
       <Toasts />
       <KeyHelp />
       <ResizeHandles />
+      <MomoBuddy />
       <Boot />
     </div>
   );

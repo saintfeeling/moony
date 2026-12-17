@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Award, BadgeCheck, CalendarClock, ChevronLeft, ChevronRight, ExternalLink, Eye, Heart, Lock, LogIn, Play, RotateCcw, Server, Star, ThumbsUp, UserRound, Users, X } from "lucide-react";
+import { ArrowLeft, Activity, Award, Clock3, Gauge, Loader2, BadgeCheck, CalendarClock, ChevronLeft, ChevronRight, ExternalLink, Eye, Heart, Lock, LogIn, Play, RotateCcw, Server, Star, ThumbsUp, UserRound, Users, X } from "lucide-react";
 import { useApp, useAsync } from "../lib/store";
 import { api, isDesktop } from "../lib/bridge";
 import { ago, cleanName, compact } from "../lib/format";
 import { ServerList } from "../components/ServerList";
+import { pickServer } from "../lib/servers";
 import { useDragScroll } from "../components/useDragScroll";
 import { GamePlaytime } from "../components/Playtime";
 import { RichStats } from "../components/Stats";
@@ -30,7 +31,7 @@ export default function Game({ seed }) {
     <div className={"game-page" + (tint ? " tinted" : "")} style={tint ? { "--gp-tint": tint.join(" ") } : undefined}>
       <Img src={(media.data && media.data[0]) || g.banner || g.icon} className="gp-ambient" />
       <div className="gp-hero">
-        <Img src={(media.data && media.data[0]) || g.banner || g.icon} className="gp-hero-art" />
+        <Reel shots={media.data?.length ? media.data : [g.banner || g.icon]} />
         <div className="gp-hero-shade" />
         <div className="gp-hero-content">
           <Img src={g.icon} className="gp-icon" />
@@ -46,6 +47,7 @@ export default function Game({ seed }) {
           <div className="gp-actions">
             <button className={"btn glass lg icon-only" + (fav ? " fav-on" : "")} onClick={() => toggleFavorite(g)} aria-label="Favorite"><Heart size={17} fill={fav ? "currentColor" : "none"} /></button>
             <button className="btn glass lg" onClick={() => setTab("servers")}><Server size={15} /> Servers</button>
+            <BestServer g={g} />
             <button className="btn primary lg" onClick={() => play(g)}><Play size={16} fill="currentColor" /> Play</button>
           </div>
         </div>
@@ -127,6 +129,11 @@ function Overview({ g, st, media }) {
   const desc = g.description || "";
   return (
     <>
+      <div className="gp-dash">
+        <Pulse g={g} />
+        <YouHere g={g} />
+        <FriendsHere g={g} />
+      </div>
       {media.status === "loading" ? <div className="shots"><Skeleton h={150} r={12} /><Skeleton h={150} r={12} /><Skeleton h={150} r={12} /></div>
         : shots.length > 0 && (
           <div className="shots" ref={shotsRef}>
@@ -239,5 +246,109 @@ function GameHistory({ universeId }) {
         ))}
       </div>
     </>
+  );
+}
+
+// Header art: the game's screenshots crossfade with a slow push-in, like a muted trailer.
+function Reel({ shots }) {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    setI(0);
+    if (shots.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => { if (!document.hidden) setI((n) => (n + 1) % shots.length); }, 5000);
+    return () => clearInterval(t);
+  }, [shots]);
+  return <div className="gp-reel">{shots.slice(0, 8).map((s, n) => <Img key={s + n} src={s} className={"gp-hero-art" + (n === i ? " on" : "")} />)}</div>;
+}
+
+function BestServer({ g }) {
+  const { play, toast, nowPlaying } = useApp();
+  const [busy, setBusy] = useState(false);
+  const go = async () => {
+    setBusy(true);
+    try { const s = await pickServer(g.placeId, "ping", nowPlaying?.jobId); if (s) play(g, { jobId: s.id }); else toast?.("No open server found right now"); }
+    catch (e) { toast?.(e.message); }
+    setBusy(false);
+  };
+  return <button className="btn glass lg" onClick={go} disabled={busy || !g.placeId} title="Join the open server with the lowest ping">{busy ? <Loader2 size={15} className="spin" /> : <Gauge size={15} />} Best server</button>;
+}
+
+// Player count over time. Roblox only gives the current number, so Moony keeps its own samples (24 h, per game).
+const PULSE_MS = 24 * 3600e3;
+function Pulse({ g }) {
+  const key = "moony:pulse:" + g.universeId;
+  const [pts, setPts] = useState(() => { try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; } });
+  useEffect(() => {
+    const add = (n) => setPts((old) => {
+      if (n == null) return old;
+      const now = Date.now(), list = old.filter((p) => now - p.t < PULSE_MS);
+      if (list.length && now - list[list.length - 1].t < 50e3) list[list.length - 1] = { t: now, n }; else list.push({ t: now, n });
+      try { localStorage.setItem(key, JSON.stringify(list)); } catch { /* storage full: keep in memory */ }
+      return list;
+    });
+    add(g.playing);
+    const t = setInterval(() => api("gameDetails", g.universeId).then((d) => add(d?.playing)).catch(() => {}), 60e3);
+    return () => clearInterval(t);
+  }, [g.universeId, g.playing, key]);
+  const n = pts.length, last = pts[n - 1]?.n ?? g.playing, first = pts[0]?.n;
+  const diff = n > 1 && first ? Math.round(((last - first) / first) * 100) : null;
+  const W = 260, H = 64, max = Math.max(...pts.map((p) => p.n), 1), min = Math.min(...pts.map((p) => p.n), max);
+  const t0 = pts[0]?.t ?? 0, span = Math.max((pts[n - 1]?.t ?? 1) - t0, 1);
+  const xy = pts.map((p) => [((p.t - t0) / span) * W, H - 4 - ((p.n - min) / Math.max(max - min, 1)) * (H - 10)]);
+  const line = xy.map(([x, y], k) => (k ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1)).join(" ");
+  return (
+    <section className="gp-card gp-pulse">
+      <header><Activity size={14} /> Live players {diff != null && <span className={"gp-diff " + (diff >= 0 ? "up" : "down")}>{diff >= 0 ? "+" : ""}{diff}%</span>}</header>
+      <b className="gp-big">{last != null ? compact(last) : "—"}</b>
+      {n > 1 ? (
+        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="gp-spark" aria-label={`Player count over the last ${ago(t0).replace(" ago", "")}`}>
+          <path d={line + ` L${W} ${H} L0 ${H} Z`} className="fill" /><path d={line} className="stroke" />
+        </svg>
+      ) : <small className="gp-note">Moony samples this every minute while the page is open. The graph fills in as you come back.</small>}
+      {n > 1 && <small className="gp-note">Since {new Date(t0).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</small>}
+    </section>
+  );
+}
+
+function YouHere({ g }) {
+  const { playtime } = useApp();
+  const games = playtime.games || {}, mine = games[g.universeId];
+  const rank = mine?.seconds ? Object.values(games).filter((x) => (x.seconds || 0) > mine.seconds).length + 1 : null;
+  const h = (mine?.seconds || 0) / 3600;
+  return (
+    <section className="gp-card gp-you">
+      <header><Clock3 size={14} /> You in this game</header>
+      {!mine?.seconds ? <><b className="gp-big">New</b><small className="gp-note">You haven't played this with Moony yet. Your hours and sessions show up here.</small></> : (
+        <>
+          <b className="gp-big">{h >= 1 ? h.toFixed(h < 10 ? 1 : 0) + "h" : Math.max(1, Math.round(h * 60)) + "m"}</b>
+          <div className="gp-you-row">
+            <span><i>{mine.sessions || 0}</i> sessions</span>
+            {mine.lastPlayed ? <span><i>{ago(mine.lastPlayed)}</i> last played</span> : null}
+            {rank && <span><i>#{rank}</i> of your games</span>}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+function FriendsHere({ g }) {
+  const { launchAs, friends, joinFriend, openProfile } = useApp();
+  const here = launchAs ? (friends.data || []).filter((f) => f.presence?.type === 2 && (Number(f.presence.placeId) === Number(g.placeId) || (g.name && f.presence.lastLocation && cleanName(f.presence.lastLocation) === cleanName(g.name)))) : [];
+  return (
+    <section className="gp-card gp-fr">
+      <header><Users size={14} /> Friends here now</header>
+      {!here.length ? <><b className="gp-big">0</b><small className="gp-note">{launchAs ? "When friends join this game they show up here with a Join button." : "Sign in to see friends in this game."}</small></> : (
+        <div className="gp-fr-list">
+          {here.slice(0, 3).map((f) => (
+            <div key={f.id} className="gp-fr-row">
+              <button className="gp-fr-who" onClick={() => openProfile(f)}><Avatar src={f.avatar} size={30} alt={f.name} status={2} /><b>{f.displayName}</b></button>
+              <button className="btn primary sm" onClick={() => joinFriend(f)}><LogIn size={12} /> Join</button>
+            </div>
+          ))}
+          {here.length > 3 && <small className="gp-note">+{here.length - 3} more in the Friends tab</small>}
+        </div>
+      )}
+    </section>
   );
 }

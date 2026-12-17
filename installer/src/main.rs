@@ -227,7 +227,7 @@ async fn install(app: tauri::AppHandle, opts: Opts) -> Result<String, String> {
 #[tauri::command]
 fn launch(app: tauri::AppHandle, dir: String) {
     let exe = PathBuf::from(&dir).join("moony.exe");
-    let _ = Command::new(&exe).current_dir(&dir).creation_flags(DETACHED).spawn();
+    let _ = Command::new(&exe).current_dir(&dir).env_remove("WEBVIEW2_USER_DATA_FOLDER").creation_flags(DETACHED).spawn(); // keep the setup's WebView2 folder to the setup
     app.exit(0);
 }
 
@@ -277,7 +277,7 @@ fn run_uninstall(t: &Tasks, keep_data: bool) -> PathBuf {
 
 fn self_destruct(dir: &Path) {
     let un = dir.join("uninstall.exe");
-    let cmd = format!("ping -n 3 127.0.0.1 >nul & del /f /q \"{}\" & rmdir \"{}\" & rmdir /s /q \"{}\"", un.display(), dir.display(), std::env::temp_dir().join("moony-setup-webview").display());
+    let cmd = format!("ping -n 3 127.0.0.1 >nul & del /f /q \"{}\" & rmdir \"{}\" & rmdir /s /q \"{}\" & rmdir /s /q \"{}\"", un.display(), dir.display(), std::env::temp_dir().join("moony-setup-webview").display(), std::env::temp_dir().join("moony-setup-webview2").display());
     let _ = Command::new("cmd").raw_arg(format!("/c {cmd}")).creation_flags(NO_WINDOW | DETACHED).spawn();
 }
 
@@ -313,7 +313,7 @@ fn main() {
         let rt = tokio::runtime::Runtime::new().unwrap();
         let opts = Opts { dir: default_dir().display().to_string(), desktop: existing().is_none() || desktop_lnk().exists(), start_menu: true, roblox: false };
         if let Ok(dir) = rt.block_on(run_install(Tasks(None), opts)) {
-            let _ = Command::new(dir.join("moony.exe")).current_dir(&dir).creation_flags(DETACHED).spawn();
+            let _ = Command::new(dir.join("moony.exe")).current_dir(&dir).env_remove("WEBVIEW2_USER_DATA_FOLDER").creation_flags(DETACHED).spawn();
         }
         return;
     }
@@ -323,7 +323,8 @@ fn main() {
         webview2::State::Broken => { message(webview2::REPAIR); return; }
         webview2::State::Missing => { message("Moony needs the Microsoft WebView2 runtime, and it couldn't be installed.\n\nCheck your internet connection and run Moony Setup again."); return; }
     }
-    std::env::set_var("WEBVIEW2_USER_DATA_FOLDER", std::env::temp_dir().join("moony-setup-webview"));
+    // New folder name: Moony copies started by older setups may still hold "moony-setup-webview".
+    std::env::set_var("WEBVIEW2_USER_DATA_FOLDER", std::env::temp_dir().join("moony-setup-webview2"));
 
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())

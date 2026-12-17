@@ -3,7 +3,7 @@ import { Gamepad2, LayoutDashboard, Magnet, RotateCcw, Sparkles } from "lucide-r
 import { DEFAULT_SETTINGS, useApp } from "../lib/store";
 import { HUD_STYLES, HudWidget, WIDGETS, WIDGET_GROUPS } from "../components/HudWidgets";
 import { CROSSHAIRS, CROSSHAIR_DEFAULT, CROSSHAIR_PRESETS, Crosshair } from "../components/Crosshair";
-import { Empty, Slider, Toggle } from "../components/ui";
+import { Empty, Select, Slider, Toggle } from "../components/ui";
 import "../hud.css";
 
 const SNAP = 1.4;
@@ -24,6 +24,7 @@ export default function Hud() {
   const [drag, setDrag] = useState(null);
   const [snap, setSnap] = useState(true);
   const [tab, setTab] = useState("widgets");
+  const [xhFor, setXhFor] = useState(() => (nowPlaying?.universeId && hud.crosshairs?.[nowPlaying.universeId] ? String(nowPlaying.universeId) : "all"));
   const [boxW, setBoxW] = useState(800);
   const box = useRef(null);
   const [tick, setTick] = useState(Date.now());
@@ -37,7 +38,7 @@ export default function Hud() {
   }, []);
   useEffect(() => { const ro = new ResizeObserver(([e]) => setBoxW(e.contentRect.width)); if (box.current) ro.observe(box.current); return () => ro.disconnect(); }, []);
 
-  if (!window.orbit) return <div className="page"><div className="page-head"><h1>HUD</h1><p>Widgets that sit on top of Roblox while you play.</p></div><Empty icon={LayoutDashboard} title="Desktop app only" text="The in-game HUD works in the desktop app." /></div>;
+  if (!window.orbit) return <div className="page"><div className="page-head"><h1>In-game overlay</h1><p>Widgets that sit on top of Roblox while you play.</p></div><Empty icon={LayoutDashboard} title="Desktop app only" text="The in-game HUD works in the desktop app." /></div>;
 
   const size = status?.size?.width > 0 ? status.size : { width: window.screen.width || 1920, height: window.screen.height || 1080 };
   const k = boxW / size.width;
@@ -77,8 +78,13 @@ export default function Hud() {
 
   const state = { now: nowPlaying || { name: null, startedAt: tick - 754000, region: null }, media, time: tick, prefs: { friendsOnline: friends.data.filter((f) => f.presence?.type > 0).length, widgets: hud.widgets }, system: { cpu: 23, ram: 61 } };
   const selW = sel && hud.widgets[sel];
-  const xh = { ...CROSSHAIR_DEFAULT, ...hud.crosshair };
-  const setXh = (p) => save({ crosshair: { ...xh, ...p } });
+  // Crosshair for all games, or its own one for a game; a game without its own uses the all-games one.
+  const own = xhFor !== "all" ? hud.crosshairs?.[xhFor] : null;
+  const xh = { ...CROSSHAIR_DEFAULT, ...hud.crosshair, ...own };
+  const setXh = (p) => (xhFor === "all" ? save({ crosshair: { ...xh, ...p } }) : save({ crosshairs: { ...hud.crosshairs, [xhFor]: { ...xh, ...p } } }));
+  const dropOwn = () => { const { [xhFor]: _, ...rest } = hud.crosshairs || {}; save({ crosshairs: rest }); };
+  const xhGames = [...recent, ...favorites].filter((g, i, a) => g.universeId && a.findIndex((x) => x.universeId === g.universeId) === i).slice(0, 15);
+  const xhOptions = [{ value: "all", label: "All games" }, ...xhGames.map((g) => ({ value: String(g.universeId), label: (hud.crosshairs?.[g.universeId] ? "● " : "") + g.name }))];
   const style = HUD_STYLES.some(([v]) => v === hud.style) ? hud.style : "chip";
   const live = !hud.enabled ? { cls: "off", text: "HUD is off" } : status?.editing ? { cls: "on", text: "Editing in game" } : status?.showing ? { cls: "on", text: "Showing in Roblox" } : status?.roblox ? { cls: "wait", text: "Roblox is in front" } : { cls: "wait", text: "Waiting for Roblox" };
   const onCount = Object.values(hud.widgets).filter((w) => w.on).length;
@@ -87,7 +93,7 @@ export default function Hud() {
   return (
     <div className="page hud-page hx2">
       <div className="page-head row">
-        <div><h1>HUD</h1><p>Widgets on top of Roblox. Drag them here, or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd> in game to move them right on screen.</p></div>
+        <div><h1>In-game overlay</h1><p>FPS, ping and other info shown on top of Roblox. Drag them here, or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd> in game to move them right on screen.</p></div>
         <div className="hx2-power">
           <span className={"hx2-live " + live.cls}><i />{live.text}</span>
           <button className="btn secondary sm" onClick={editInGame}><Gamepad2 size={14} /> Edit in game</button>
@@ -107,7 +113,7 @@ export default function Hud() {
                   if (!WIDGETS[id]) return null;
                   const w = drag?.id === id ? { ...w0, x: drag.x, y: drag.y } : w0;
                   return (
-                    <div key={id} className={"hud-widget-pos hx2-w" + (sel === id ? " sel" : "") + (drag?.id === id ? " dragging" : "")} style={{ left: `${w.x}%`, top: `${w.y}%`, "--w-scale": w.scale || 1, pointerEvents: "auto" }} onPointerDown={startDrag(id)}>
+                    <div key={id} className={"hud-widget-pos hx2-w" + (sel === id ? " sel" : "") + (drag?.id === id ? " dragging" : "")} style={{ left: `${w.x}%`, top: `${w.y}%`, "--w-scale": w.scale || 1, opacity: w.opacity ?? 1, pointerEvents: "auto" }} onPointerDown={startDrag(id)}>
                       <HudWidget id={id} state={state} opts={w} demo />
                     </div>
                   );
@@ -139,6 +145,7 @@ export default function Hud() {
                 <div className="hx2-insp">
                   <header><b>{WIDGETS[sel].label}</b><button className="link" onClick={() => setSel(null)}>Done</button></header>
                   <div className="hx2-row"><span>Size</span><Slider value={Math.round((selW.scale || 1) * 100)} min={60} max={200} step={5} onChange={(v) => setWidget(sel, { scale: v / 100 })} format={(v) => v + "%"} /></div>
+                  <div className="hx2-row"><span>Opacity</span><Slider value={Math.round((selW.opacity ?? 1) * 100)} min={20} max={100} step={5} onChange={(v) => setWidget(sel, { opacity: v / 100 })} format={(v) => v + "%"} /></div>
                   <div className="hx2-row"><span>Show labels</span><Toggle checked={selW.labels !== false} onChange={(v) => setWidget(sel, { labels: v })} label="Show labels" /></div>
                   {sel === "text" && <input className="input" maxLength={40} placeholder="Your text" value={selW.label || ""} onChange={(e) => setWidget("text", { label: e.target.value })} />}
                 </div>
@@ -179,6 +186,8 @@ export default function Hud() {
 
           {tab === "crosshair" && (
             <div className="hx2-xh">
+              <div className="hx2-row"><span>Crosshair for<small>{xhFor === "all" ? "Used in every game without its own" : own ? "This game has its own crosshair" : "Change anything to give this game its own"}</small></span><Select value={xhFor} options={xhOptions} onChange={setXhFor} width={190} /></div>
+              {own && <button className="hx2-reset" onClick={dropOwn}>Use the all-games crosshair here</button>}
               <div className="hx2-row"><span>Crosshair<small>Works even with the HUD off</small></span><Toggle checked={xh.on} onChange={(v) => setXh({ on: v })} label="Crosshair" /></div>
               <h4><Sparkles size={12} /> Presets</h4>
               <div className="hx2-presets">
@@ -189,7 +198,7 @@ export default function Hud() {
               <h4>Shape</h4>
               <div className="hx2-shapes">{CROSSHAIRS.map((c) => <button key={c.id} className={xh.style === c.id ? "on" : ""} title={c.label} onClick={() => setXh({ style: c.id, on: true })}><Crosshair c={{ ...xh, style: c.id, size: 18, opacity: 1, rotate: 0 }} /></button>)}</div>
               <h4>Colour</h4>
-              <div className="hx2-cols">{["#00ff88", "#ffffff", "#ff3b4e", "#3ff0ff", "#ffe14d", "#ff5ad8", "#8fd8ff"].map((col) => <button key={col} className={xh.color === col ? "on" : ""} style={{ background: col }} onClick={() => setXh({ color: col })} aria-label={col} />)}<input type="color" value={xh.color} onChange={(e) => setXh({ color: e.target.value })} aria-label="Custom colour" /></div>
+              <div className="hx2-cols">{["#00ff88", "#ffffff", "#ff3b4e", "#3ff0ff", "#ffe14d", "#ff5ad8", "#8fd8ff", "#ff8a1f", "#b69cff", "#000000"].map((col) => <button key={col} className={xh.color === col ? "on" : ""} style={{ background: col }} onClick={() => setXh({ color: col })} aria-label={col} />)}<input type="color" value={xh.color} onChange={(e) => setXh({ color: e.target.value })} aria-label="Custom colour" /></div>
               <div className="hx2-row"><span>Size</span><Slider value={xh.size} min={6} max={60} step={1} onChange={(v) => setXh({ size: v })} format={(v) => v + "px"} /></div>
               <div className="hx2-row"><span>Thickness</span><Slider value={xh.thickness} min={1} max={6} step={0.5} onChange={(v) => setXh({ thickness: v })} format={(v) => v + "px"} /></div>
               <div className="hx2-row"><span>Gap</span><Slider value={xh.gap} min={0} max={20} step={1} onChange={(v) => setXh({ gap: v })} format={(v) => v + "px"} /></div>

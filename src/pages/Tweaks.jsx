@@ -14,7 +14,7 @@ export default function Tweaks() {
   return (
     <div className="page tweaks twx">
       <div className="page-head row">
-        <div><h1>Tweaks</h1><p>Change Roblox's cursors and font, or set engine flags. Changes show the next time Roblox starts.</p></div>
+        <div><h1>Game tweaks</h1><p>Extra Roblox options: cursors, font, FPS cap and graphics. Changes apply the next time Roblox starts.</p></div>
         <div className="twx-tabs" role="tablist">
           <button role="tab" aria-selected={tab === "mods"} className={tab === "mods" ? "on" : ""} onClick={() => setTab("mods")}><Brush size={14} />Mods</button>
           <button role="tab" aria-selected={tab === "fflags"} className={tab === "fflags" ? "on" : ""} onClick={() => setTab("fflags")}><Sliders size={14} />FFlags</button>
@@ -41,7 +41,7 @@ function Mods() {
   };
   const kinds = useMemo(() => (st ? Object.entries(st.kinds).filter(([, v]) => v.available && GROUPS.includes(v.group)) : []), [st]);
   if (!st) return null;
-  if (!st.installed) return <Empty icon={Wand2} title="Roblox isn't installed" text="Install Roblox, then come back to mod it." />;
+  if (!st.installed) return <Empty icon={Wand2} title="Roblox isn't installed" text="Install Roblox, then come back to mod it." action={<a className="btn primary" href="https://www.roblox.com/download" target="_blank" rel="noreferrer">Get Roblox</a>} />;
   const key = kinds.some(([k]) => k === sel) ? sel : kinds[0]?.[0];
   const cur = key && st.kinds[key];
   if (!cur) return <Empty icon={Wand2} title="Nothing to change here yet" text="This Roblox version has no cursor or font files Moony can swap." />;
@@ -164,7 +164,7 @@ function FFlags() {
   const [err, setErr] = useState("");
   useEffect(() => { fflagsApi.get().then((s) => { setSt(s); setRaw(JSON.stringify(s.flags, null, 2)); }); }, []);
   if (!st) return null;
-  if (!st.installed) return <Empty icon={Code2} title="Roblox isn't installed" text="Install Roblox, then come back." />;
+  if (!st.installed) return <Empty icon={Code2} title="Roblox isn't installed" text="Install Roblox, then come back." action={<a className="btn primary" href="https://www.roblox.com/download" target="_blank" rel="noreferrer">Get Roblox</a>} />;
   const saved = JSON.stringify(st.flags, null, 2);
   let parsed = null; try { parsed = JSON.parse(raw || "{}"); } catch { /* shown below */ }
   const valid = parsed && typeof parsed === "object" && !Array.isArray(parsed);

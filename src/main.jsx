@@ -33,6 +33,7 @@ import './design/overhaul.css'
 import './design/frost-app.css'
 import './design/re-app.css'
 import './design/momo.css'
+import './design/glow-up.css'
 import App from './App.jsx'
 
 createRoot(document.getElementById('root')).render(

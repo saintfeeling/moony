@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { themeById } from "./themes";
+import { REGIONS, findRegionServer } from "./regions";
 import { api, auth, discordApi, launchGame, notifyApi, playtimeApi, win, cachedCopy } from "./bridge";
 
 const read = (key, fallback) => {
@@ -18,6 +19,18 @@ export const DEFAULT_SETTINGS = {
   rightPanel: true,
   accent: "theme",
   theme: "moonlight",
+  palette: "frost",
+  seasonal: true,
+  themeArt: "auto",
+  momoBuddy: true,
+  momoHat: "auto",
+  regionLock: "any",
+  miniPlayer: true,
+  uiSounds: true,
+  startupSound: true,
+  soundVolume: 50,
+  soundVoice: "auto",
+  customTheme: { bg: "#0c0d10", ac: "#8fd8ff" },
   navCollapsed: false,
   reduceMotion: false,
   ambience: true,
@@ -52,6 +65,12 @@ export const DEFAULT_SETTINGS = {
       breaks: { on: false, x: 50, y: 6 },
       crosshair: { on: false, x: 50, y: 50 },
       text: { on: false, x: 50, y: 97, label: "" },
+      card: { on: false, x: 12, y: 6 },
+      bigclock: { on: false, x: 91, y: 8 },
+      gauges: { on: false, x: 93, y: 42 },
+      signal: { on: false, x: 4, y: 32 },
+      pinggraph: { on: false, x: 7, y: 39 },
+      music: { on: false, x: 14, y: 93 },
     },
   },
   christmas: true,
@@ -221,9 +240,13 @@ export function AppProvider({ children }) {
 
   const launchAs = activeAccount && isSignedIn(activeAccount.id) ? activeAccount : null;
   const handleLaunchError = useCallback((r) => {
-    if (r?.expired) { refreshSessions(); toast("Your Roblox session expired. Sign in again on the Accounts page.", "error"); }
-    else toast(r?.error || "Couldn't launch Roblox", "error");
-  }, [refreshSessions, toast]);
+    // Every launch error offers the one button that fixes it.
+    if (r?.expired) { refreshSessions(); return toast("Roblox signed you out. Sign in again to play.", "error", { action: { label: "Sign in", run: () => setPage("accounts") } }); }
+    const msg = r?.error || "Couldn't start Roblox. Try again in a moment.";
+    if (/not installed|couldn't find roblox|no roblox/i.test(msg)) return toast("Roblox isn't installed on this PC yet.", "error", { action: { label: "Get Roblox", run: () => window.open("https://www.roblox.com/download", "_blank") } });
+    if (/sign in|no account|not signed/i.test(msg)) return toast(msg, "error", { action: { label: "Sign in", run: () => setPage("accounts") } });
+    toast(msg, "error", { action: { label: "Network check", run: () => setPage("network") } });
+  }, [refreshSessions, toast, setPage]);
 
   const [friends, setFriends] = useState({ status: "idle", data: [], error: null });
   const launchAsId = launchAs?.id ?? null;
@@ -246,6 +269,17 @@ export function AppProvider({ children }) {
   const play = useCallback(async (game, opts = {}) => {
     if (!game?.placeId) return;
     if (s.confirmLaunch && !window.confirm(`Launch ${game.name}${launchAs ? ` as ${launchAs.displayName}` : ""}?`)) return;
+    // Region lock: find a server in the chosen region first (needs a signed-in account to look servers up).
+    if (s.regionLock && s.regionLock !== "any" && !opts.jobId && !opts.linkCode && launchAs && auth?.region) {
+      const label = REGIONS.find((x) => x.value === s.regionLock)?.label;
+      toast(`Looking for a server in ${label}…`, "info");
+      const jobId = await findRegionServer(game.placeId, s.regionLock, {
+        list: (pid) => api("servers", pid, { order: "Desc", hideFull: true }).then((x) => x.servers || []),
+        region: (job) => auth.region(launchAs.id, game.placeId, job),
+      }).catch(() => null);
+      if (jobId) opts = { ...opts, jobId };
+      else toast(`No open ${label} server found, joining the best one instead`, "info");
+    }
     const r = await launchGame(game.placeId, { accountId: launchAs?.id, jobId: opts.jobId, linkCode: opts.linkCode, name: game.name, icon: game.icon });
     if (!r?.ok) return handleLaunchError(r);
     setLaunching({ name: game.name, icon: game.icon, at: Date.now() });
@@ -254,15 +288,15 @@ export function AppProvider({ children }) {
     if (!window.orbit) toast(r.as ? `Opening ${game.name}${where} as ${launchAs.displayName}…` : `Opening ${game.name}${where} in Roblox…`, "success");
     if (s.keepHistory) setRecent((list) => [{ ...slim(game), playedAt: Date.now() }, ...list.filter((g) => g.universeId !== game.universeId)].slice(0, 20));
     afterLaunch();
-  }, [s.confirmLaunch, s.keepHistory, launchAs, handleLaunchError, afterLaunch, setRecent, toast, playtime.games, recent]);
+  }, [s.confirmLaunch, s.keepHistory, s.regionLock, launchAs, handleLaunchError, afterLaunch, setRecent, toast, playtime.games, recent]);
 
   const joinFriend = useCallback(async (friend) => {
-    if (!launchAs) return toast("Sign in to join friends", "error");
+    if (!launchAs) return toast("Sign in to join friends.", "error", { action: { label: "Sign in", run: () => setPage("accounts") } });
     const r = await launchGame(null, { accountId: launchAs.id, followUserId: friend.id, name: friend.displayName, icon: friend.avatar });
     if (!r?.ok) return handleLaunchError(r);
     if (!window.orbit) toast(`Joining ${friend.displayName}…`, "success");
     afterLaunch();
-  }, [launchAs, handleLaunchError, afterLaunch, toast]);
+  }, [launchAs, handleLaunchError, afterLaunch, toast, setPage]);
 
   const lastPresence = useRef(null);
   useEffect(() => {
@@ -352,11 +386,23 @@ export function AppProvider({ children }) {
     return () => offs.forEach((off) => off());
   }, [play, openGame]);
 
+  // Live and upcoming Roblox events for favourite games, checked every 10 minutes.
+  const [gameEvents, setGameEvents] = useState({});
+  const favIds = favorites.map((f) => f.universeId).filter(Boolean).join();
+  useEffect(() => {
+    if (!favIds) return setGameEvents({});
+    let alive = true;
+    const load = () => api("gameEvents", favIds.split(",")).then((e) => alive && setGameEvents(e || {})).catch(() => {});
+    load();
+    const t = setInterval(load, 10 * 60e3);
+    return () => { alive = false; clearInterval(t); };
+  }, [favIds]);
+
   const friendsOnline = friends.data.filter((f) => f.presence?.type > 0).length;
   useEffect(() => {
     const accent = themeById("moonlight").accent[0];
-    window.orbit?.setPrefs?.({ loading: s.loading, boost: !!s.boost, autoCloseRoblox: s.autoCloseRoblox, closeToTray: !!s.closeToTray, hud: { ...s.hud, friendsOnline, theme: "moonlight", accent }, activeAccountId: launchAs?.id ?? null, accent });
-  }, [s.loading, s.boost, s.autoCloseRoblox, s.closeToTray, s.hud, friendsOnline, launchAs?.id]);
+    window.orbit?.setPrefs?.({ loading: s.loading, boost: !!s.boost, stretchRes: s.stretchRes || "", lite: !!s.lite, autoCloseRoblox: s.autoCloseRoblox, closeToTray: !!s.closeToTray, hud: { ...s.hud, crosshair: { ...s.hud?.crosshair, ...s.hud?.crosshairs?.[nowPlaying?.universeId] }, friendsOnline, theme: "moonlight", accent }, activeAccountId: launchAs?.id ?? null, accent });
+  }, [s.loading, s.boost, s.stretchRes, s.lite, s.autoCloseRoblox, s.closeToTray, s.hud, friendsOnline, launchAs?.id, nowPlaying?.universeId]);
 
   useEffect(() => {
     window.orbit?.game?.watchUpdates(favorites.map((f) => f.universeId), s.alertsUpdates);
@@ -370,8 +416,8 @@ export function AppProvider({ children }) {
     favorites, setFavorites, isFavorite, toggleFavorite,
     recent, setRecent, tracked, setTracked,
     sorts, loadSorts, play, joinFriend, toast, toasts,
-    isSignedIn, signIn, signOut, launchAs, friends, loadFriends, playtime, nowPlaying, discordState, launching, setLaunching, offline, prevRoute,
-  }), [launching, offline, prevRoute, party, rejoinOffer, route, back, canGoBack, openGame, openProfile, robux, refreshRobux, privateServers, setPrivateServers, playtime, nowPlaying, discordState, friends, loadFriends, s, updateSettings, page, gameOpen, accounts, setAccounts, activeAccount, setActiveId, favorites, setFavorites, isFavorite, toggleFavorite, recent, setRecent, tracked, setTracked, sorts, loadSorts, play, joinFriend, toast, toasts, isSignedIn, signIn, signOut, launchAs]);
+    isSignedIn, signIn, signOut, launchAs, friends, loadFriends, playtime, nowPlaying, discordState, launching, setLaunching, offline, prevRoute, gameEvents,
+  }), [gameEvents, launching, offline, prevRoute, party, rejoinOffer, route, back, canGoBack, openGame, openProfile, robux, refreshRobux, privateServers, setPrivateServers, playtime, nowPlaying, discordState, friends, loadFriends, s, updateSettings, page, gameOpen, accounts, setAccounts, activeAccount, setActiveId, favorites, setFavorites, isFavorite, toggleFavorite, recent, setRecent, tracked, setTracked, sorts, loadSorts, play, joinFriend, toast, toasts, isSignedIn, signIn, signOut, launchAs]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
