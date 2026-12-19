@@ -8,7 +8,10 @@ $ver = (Get-Content "$root\src-tauri\tauri.conf.json" -Raw | ConvertFrom-Json).v
 
 Push-Location $root
 $env:VITE_MOONY_BETA = if ($Beta) { "1" } else { "" }
-npx tauri build
+# The app is built with MSVC too: Rust programs built with the GNU toolchain get flagged by Windows Defender far more often.
+$env:RUSTUP_TOOLCHAIN = "stable-x86_64-pc-windows-msvc"
+npx tauri build --target x86_64-pc-windows-msvc
+$env:RUSTUP_TOOLCHAIN = ""
 $failed = $LASTEXITCODE
 $env:VITE_MOONY_BETA = ""
 if ($failed) { throw "Moony build failed" }
@@ -17,6 +20,7 @@ Pop-Location
 # Build the setup with the MSVC toolchain so the WebView2 loader is linked in statically.
 # The GNU build imports WebView2Loader.dll, which most PCs do not have, and the setup then fails to start.
 Push-Location $PSScriptRoot
+$env:MOONY_EXE = "$root\src-tauri\target\x86_64-pc-windows-msvc\release\moony.exe"
 cargo +stable-x86_64-pc-windows-msvc build --release --target x86_64-pc-windows-msvc
 if ($LASTEXITCODE) { throw "Setup build failed" }
 Pop-Location

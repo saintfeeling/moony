@@ -1,5 +1,13 @@
 export const CHANGELOG = [
   {
+    version: "5.0.2",
+    title: "Black and white",
+    items: [
+      "Moony's own theme is now black and white, like the website. The blue look is still there as Electric blue in Themes.",
+      "Moony is now built with Microsoft's own compiler, which Windows Defender trusts more, so it should stop flagging Moony as a virus.",
+    ],
+  },
+  {
     version: "5.0.1",
     title: "A new Settings page",
     items: [

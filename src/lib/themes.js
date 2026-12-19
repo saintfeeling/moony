@@ -97,7 +97,8 @@ export const THEME_FONTS = { moonlight: "Bricolage Grotesque", midnight: "Fredok
 // Each theme has two accents: ac for buttons and the active page, ac2 for the glow at the top of the window frame.
 // group sorts them on the Themes page. Old ids are kept so saved picks still work.
 export const PALETTES = [
-  { id: "frost", group: "Signature", sound: "chime", name: "Moony", desc: "Night black with electric blue, Moony's own look", bg: "#0e0f13", side: "#0e0f13", card: "#17191f", tx: "#f3f4f7", mute: "#8b909c", ac: "#3a66f5", ac2: "#6f8fff" },
+  { id: "frost", group: "Signature", sound: "click", name: "Moony", desc: "Black and white, Moony's own look, like the website", bg: "#08080a", side: "#08080a", card: "#131316", tx: "#f4f4f5", mute: "#8b8b93", ac: "#ffffff", ac2: "#5a5a63" },
+  { id: "electric", group: "Signature", sound: "chime", name: "Electric blue", desc: "Night black with electric blue, Moony's look in 5.0", bg: "#0e0f13", side: "#0e0f13", card: "#17191f", tx: "#f3f4f7", mute: "#8b909c", ac: "#3a66f5", ac2: "#6f8fff" },
   { id: "ice", group: "Signature", sound: "chime", name: "Ice", desc: "Night blue with ice, Moony's look before 5.0", bg: "#0b0e14", side: "#080a0f", card: "#141924", tx: "#eef3fa", mute: "#7a8599", ac: "#8fd8ff", ac2: "#5b7cff" },
   { id: "midnight", group: "Signature", sound: "click", name: "OLED", desc: "Pure black and white, saves power on OLED", bg: "#000000", side: "#000000", card: "#0d0d0e", tx: "#f5f5f5", mute: "#6f6f74", ac: "#ffffff", ac2: "#3a3a40" },
   { id: "graphite", group: "Signature", sound: "click", name: "Graphite", desc: "Quiet greys with no colour at all, for focus", bg: "#121214", side: "#0d0d0f", card: "#1b1b1e", tx: "#ededf0", mute: "#83838b", ac: "#c9c9d1", ac2: "#55555e" },
