@@ -1,4 +1,5 @@
-import { Check } from "lucide-react";
+import { Check, Lock } from "lucide-react";
+import { RedeemButton } from "../components/Community";
 import { useApp } from "../lib/store";
 import { BG_STYLES, PALETTES, PALETTE_GROUPS, activePalette, bgGradient, customPalette } from "../lib/themes";
 import { SOUND_VOICES, playSound } from "../lib/sounds";
@@ -23,15 +24,16 @@ function Preview({ big }) {
   );
 }
 
-function Card({ p, on, onPick }) {
+function Card({ p, on, onPick, locked }) {
   return (
-    <button role="radio" aria-checked={on} className={"th-card" + (on ? " on" : "")} onClick={onPick} style={vars(p)}>
+    <button role="radio" aria-checked={on} aria-disabled={locked || undefined} className={"th-card" + (on ? " on" : "") + (locked ? " locked" : "")} onClick={locked ? undefined : onPick} style={vars(p)} title={locked ? "Unlock with a code from the Moony Discord" : undefined}>
       <Preview />
       <span className="th-info">
         <span className="th-dots"><i style={{ background: p.ac }} /><i style={{ background: p.ac2 || p.ac }} /></span>
         <span><b>{p.name}</b><small>{p.desc}</small></span>
       </span>
       {on && <span className="th-check"><Check size={13} strokeWidth={3} /></span>}
+      {locked && <span className="th-lock"><Lock size={11} /> Code</span>}
     </button>
   );
 }
@@ -69,9 +71,11 @@ export default function Themes() {
 
       {PALETTE_GROUPS.map(([g, sub]) => (
         <div key={g}>
-          <h2 className="th-h">{g}<small>{sub}</small></h2>
+          {g === "Rewards"
+            ? <div className="th-h-row"><h2 className="th-h">{g}<small>{sub}</small></h2><RedeemButton /></div>
+            : <h2 className="th-h">{g}<small>{sub}</small></h2>}
           <div className="th-grid" role="radiogroup" aria-label={g + " themes"}>
-            {PALETTES.filter((p) => p.group === g).map((p) => <Card key={p.id} p={p} on={current === p.id} onPick={() => updateSettings({ palette: p.id })} />)}
+            {PALETTES.filter((p) => p.group === g).map((p) => <Card key={p.id} p={p} on={current === p.id} locked={p.reward && !(settings.unlocked || []).includes(p.id)} onPick={() => updateSettings({ palette: p.id })} />)}
           </div>
         </div>
       ))}
@@ -81,8 +85,8 @@ export default function Themes() {
         <Card p={{ ...custom, desc: "Your own colours" }} on={current === "custom"} onPick={() => updateSettings({ palette: "custom" })} />
         <div className="th-pickers">
           <label className="th-pick"><input type="color" value={settings.customTheme?.bg || "#0c0d10"} onChange={(e) => setCustom({ bg: e.target.value })} /><span><b>Background</b><small>Keep it dark so text stays readable</small></span></label>
-          <label className="th-pick"><input type="color" value={settings.customTheme?.ac || "#8fd8ff"} onChange={(e) => setCustom({ ac: e.target.value })} /><span><b>Accent</b><small>Buttons, the active page and the logo</small></span></label>
-          <label className="th-pick"><input type="color" value={settings.customTheme?.ac2 || settings.customTheme?.ac || "#8fd8ff"} onChange={(e) => setCustom({ ac2: e.target.value })} /><span><b>Glow</b><small>The colour at the top of the window frame</small></span></label>
+          <label className="th-pick"><input type="color" value={settings.customTheme?.ac || "#3a66f5"} onChange={(e) => setCustom({ ac: e.target.value })} /><span><b>Accent</b><small>Buttons, the active page and the logo</small></span></label>
+          <label className="th-pick"><input type="color" value={settings.customTheme?.ac2 || settings.customTheme?.ac || "#3a66f5"} onChange={(e) => setCustom({ ac2: e.target.value })} /><span><b>Glow</b><small>The colour at the top of the window frame</small></span></label>
         </div>
       </div>
 

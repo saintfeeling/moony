@@ -1,3 +1,4 @@
+import { REWARD_PALETTES } from "./rewards";
 const dark = (o = {}) => ({
   "--bg-0": "#0a0b0e", "--bg-1": "#0f1014", "--surface": "#14151a", "--surface-2": "#1a1b21", "--surface-3": "#22232b",
   "--text": "#ececf1", "--text-2": "#a4a6b3", "--text-3": "#6c6e7b", ...o,
@@ -96,7 +97,8 @@ export const THEME_FONTS = { moonlight: "Bricolage Grotesque", midnight: "Fredok
 // Each theme has two accents: ac for buttons and the active page, ac2 for the glow at the top of the window frame.
 // group sorts them on the Themes page. Old ids are kept so saved picks still work.
 export const PALETTES = [
-  { id: "frost", group: "Signature", sound: "chime", name: "Moony", desc: "Night blue with ice, the original", bg: "#0b0e14", side: "#080a0f", card: "#141924", tx: "#eef3fa", mute: "#7a8599", ac: "#8fd8ff", ac2: "#5b7cff" },
+  { id: "frost", group: "Signature", sound: "chime", name: "Moony", desc: "Night black with electric blue, Moony's own look", bg: "#0e0f13", side: "#0e0f13", card: "#17191f", tx: "#f3f4f7", mute: "#8b909c", ac: "#3a66f5", ac2: "#6f8fff" },
+  { id: "ice", group: "Signature", sound: "chime", name: "Ice", desc: "Night blue with ice, Moony's look before 5.0", bg: "#0b0e14", side: "#080a0f", card: "#141924", tx: "#eef3fa", mute: "#7a8599", ac: "#8fd8ff", ac2: "#5b7cff" },
   { id: "midnight", group: "Signature", sound: "click", name: "OLED", desc: "Pure black and white, saves power on OLED", bg: "#000000", side: "#000000", card: "#0d0d0e", tx: "#f5f5f5", mute: "#6f6f74", ac: "#ffffff", ac2: "#3a3a40" },
   { id: "graphite", group: "Signature", sound: "click", name: "Graphite", desc: "Quiet greys with no colour at all, for focus", bg: "#121214", side: "#0d0d0f", card: "#1b1b1e", tx: "#ededf0", mute: "#83838b", ac: "#c9c9d1", ac2: "#55555e" },
   { id: "synthwave", group: "Vivid", sound: "sparkle", name: "Synthwave", desc: "Purple night, hot pink and a cyan horizon", bg: "#110a1f", side: "#0b0616", card: "#1c1130", tx: "#fbf0ff", mute: "#9a83b3", ac: "#ff4fd8", ac2: "#25e0ff" },
@@ -118,8 +120,9 @@ export const PALETTES = [
   { id: "citrus", group: "Friendly", glow: true, sound: "coin", name: "Citrus", desc: "Warm grey with orange and lemon", bg: "#1d1916", side: "#181512", card: "#2a2420", tx: "#fff8ef", mute: "#a89a8b", ac: "#ffb35c", ac2: "#ffe06b" },
   { id: "meadow", group: "Friendly", glow: true, sound: "chime", name: "Meadow", desc: "Leafy green with a sunny glow", bg: "#0f1a14", side: "#0c1610", card: "#182a20", tx: "#f0fbf2", mute: "#8ea896", ac: "#8be08f", ac2: "#ffd36b" },
   { id: "berry", group: "Friendly", glow: true, sound: "sparkle", name: "Berry", desc: "Raspberry red into blueberry", bg: "#1a0f19", side: "#160c15", card: "#271726", tx: "#fff0f6", mute: "#a88b9f", ac: "#ff6b8b", ac2: "#7b8bff" },
+  ...REWARD_PALETTES, // unlocked with codes from the Discord
 ];
-export const PALETTE_GROUPS = [["Friendly", "Softer colours with a gradient glow"], ["Signature", "Calm and clean, Moony's own"], ["Vivid", "Bright colours with a lot of punch"], ["Soft", "Gentle, warm and easy on the eyes"]];
+export const PALETTE_GROUPS = [["Friendly", "Softer colours with a gradient glow"], ["Signature", "Calm and clean, Moony's own"], ["Vivid", "Bright colours with a lot of punch"], ["Soft", "Gentle, warm and easy on the eyes"], ["Rewards", "Holiday themes unlocked with codes from the Moony Discord"]];
 // Seasonal looks: with seasonal themes on, these replace your pick between the dates (month 1-12, day inclusive).
 export const SEASONS = [
   { id: "newyear", sound: "sparkle", art: "stars", name: "New Year", desc: "Midnight navy and gold, Dec 31 to Jan 2", from: [12, 31], to: [1, 2], bg: "#090b14", side: "#0d101b", card: "#131724", tx: "#f5f2e8", mute: "#87857c", ac: "#ffd166" },
@@ -167,16 +170,19 @@ export function bgGradient(id, p) {
   }
 }
 // CSS variables for one palette: the re-app layer's own plus the older layers' names underneath.
+// Text on the accent: white on dark accents, a dark shade of the accent on light ones (whichever has more contrast).
+const lum = (hex) => { const n = parseInt(hex.slice(1, 7), 16); return [n >> 16, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0); };
+export const onAccent = (ac) => { if (!/^#[0-9a-f]{6}$/i.test(ac || "")) return undefined; const L = lum(ac); return 1.05 / (L + 0.05) >= (L + 0.05) / 0.055 ? "#ffffff" : `color-mix(in srgb, ${ac}, #000 86%)`; };
 export const paletteVars = (p, bg) => {
   const mix = (n) => `color-mix(in srgb, ${p.card}, ${p.tx} ${n}%)`;
-  const logo = p.id === "frost" ? {} : { "--logo-1": `color-mix(in srgb, ${p.ac}, #000 12%)`, "--logo-2": `color-mix(in srgb, ${p.ac}, #fff 30%)`, "--logo-3": `color-mix(in srgb, ${p.ac}, #fff 88%)`, "--logo-sh": `color-mix(in srgb, ${p.ac}, #000 55%)` };
+  const logo = { "--logo-1": `color-mix(in srgb, ${p.ac}, #000 12%)`, "--logo-2": `color-mix(in srgb, ${p.ac}, #fff 30%)`, "--logo-3": `color-mix(in srgb, ${p.ac}, #fff 88%)`, "--logo-sh": `color-mix(in srgb, ${p.ac}, #000 55%)` };
   return {
     ...logo,
-    "--re-bg": p.bg, "--re-side": p.side, "--re-card": p.card, "--re-tx": p.tx, "--re-tx-3": p.mute, "--re-ac": p.ac, "--re-ac2": p.ac2 || p.ac,
+    "--re-on": onAccent(p.ac), "--re-bg": p.bg, "--re-side": p.side, "--re-card": p.card, "--re-tx": p.tx, "--re-tx-3": p.mute, "--re-ac": p.ac, "--re-ac2": p.ac2 || p.ac,
     "--bg-0": p.bg, "--bg-1": p.side, "--surface": p.card, "--surface-2": mix(3), "--surface-3": mix(6), "--text": p.tx, "--text-3": p.mute,
     "--o-surface": p.card, "--o-surface-2": mix(3), "--o-surface-3": mix(6), "--o-ink": p.bg, "--o-light": p.tx, "--o-line-hi": `color-mix(in srgb, ${p.ac} 40%, transparent)`,
     "--accent": p.ac, "--accent-2": `color-mix(in srgb, ${p.ac}, #000 18%)`,
-    "--re-glow": bgGradient(bg ?? (p.glow ? "glow" : "top"), p),
+    "--re-glow": bgGradient(bg ?? (p.glow ? "glow" : "none"), p), // plain themes stay flat; the old top light turned muddy on warm accents
     "--re-acg": `linear-gradient(${p.ac}, ${p.ac})`, // solid: buttons stay flat
   };
 };

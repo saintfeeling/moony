@@ -34,6 +34,9 @@ import './design/frost-app.css'
 import './design/re-app.css'
 import './design/momo.css'
 import './design/glow-up.css'
+import '@fontsource/unbounded/latin-700.css'
+import '@fontsource/unbounded/latin-800.css'
+import './design/v5.css'
 import App from './App.jsx'
 
 createRoot(document.getElementById('root')).render(

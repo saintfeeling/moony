@@ -1,34 +1,34 @@
 import { useEffect, useMemo, useState } from "react";
-import { Compass, Gauge, Play, Server, TrendingUp, Users } from "lucide-react";
-import { useApp } from "../lib/store";
-import { cleanName, compact } from "../lib/format";
-import { Carousel } from "../components/Carousel";
-import { GameCard, GameCardSkeleton } from "../components/GameCard";
-import { NowPlaying } from "../components/Playtime";
-import { Avatar, ErrorState, Img, Odo, Skeleton } from "../components/ui";
-import { Scroller } from "../components/Scroller";
-import { ForYou } from "./Discover";
+import { Gauge, Heart, History, Play, Server, TrendingUp, Users } from "lucide-react";
 import { DiscordIcon } from "../components/DiscordIcon";
 import { DISCORD_URL } from "../lib/links";
-import { Avatar3D } from "../components/Avatar3D";
-import { Momo } from "../components/Momo";
+import { useApp, useAsync } from "../lib/store";
+import { api } from "../lib/bridge";
+import { cleanName, compact } from "../lib/format";
+import { Carousel } from "../components/Carousel";
+import { inGame } from "../components/GameCard";
+import { NowPlaying } from "../components/Playtime";
+import { Avatar, ErrorState, Img, Skeleton } from "../components/ui";
+import { Scroller } from "../components/Scroller";
+import { ForYou } from "./Discover";
+import { NewsBanner } from "../components/Community";
 
 const pick = (sorts, id) => (sorts.find((s) => s.id === id)?.games ?? []).slice(0, 30);
 
 export default function Home() {
-  const { sorts, loadSorts, recent } = useApp();
+  const { sorts, loadSorts, recent, favorites } = useApp();
   const loading = sorts.status === "loading";
   const popular = pick(sorts.data, "top-playing-now");
 
   return (
-    <div className="page home nf-home">
-      <PlayBar />
-      <div className="re-duo">
-        <Hero />
-        <DiscordFrame />
-      </div>
+    <div className="page home v5-home">
+      <NewsBanner />
+      <Spotlight fallback={popular[0]} loading={loading} />
       <NowPlaying />
       <FriendsStrip />
+      {recent.length > 1 && <Carousel title="Jump back in" icon={History} games={recent.slice(1, 16)} />}
+      {favorites.length > 0 && <Carousel title="Favorites" icon={Heart} games={favorites.slice(0, 20)} />}
+      <DiscordRow />
       {sorts.status === "error" && !recent.length && <ErrorState message={sorts.error} onRetry={loadSorts} />}
       <ForYou allGames={[...new Map(sorts.data.flatMap((s) => s.games).map((g) => [g.universeId, g])).values()]} />
       <Ranked games={popular.slice(0, 10)} loading={loading} />
@@ -37,27 +37,53 @@ export default function Home() {
   );
 }
 
-
-// The one thing most people open Moony for: play the last game, pick its server, or turn Boost on.
-function PlayBar() {
-  const { recent, play, openGame, setPage, settings, updateSettings, toast, nowPlaying } = useApp();
-  const g = recent[0];
+// The first thing on Home: the game you'll most likely play next, big, with Play one click away.
+// Your last game if you have one, otherwise the most played game on Roblox right now.
+function Spotlight({ fallback, loading }) {
+  const { recent, play, openGame, settings, updateSettings, toast, nowPlaying, playtime, friends } = useApp();
+  const g = recent[0] || fallback;
+  const media = useAsync(() => (g?.universeId ? api("gameMedia", g.universeId) : Promise.resolve([])), [g?.universeId]);
+  if (!g) return <section className="spot skeleton-spot" aria-busy={loading}><Skeleton w="100%" h="100%" r={20} /></section>;
+  const mine = !!recent[0];
+  const playing = nowPlaying?.universeId === g.universeId;
+  const hours = Math.round((playtime.games?.[g.universeId]?.seconds || 0) / 360) / 10;
+  const here = (friends.data || []).filter((f) => inGame(f.presence, g, cleanName(g.name)));
   const boost = () => { updateSettings({ boost: !settings.boost }); toast(settings.boost ? "Boost off." : "Boost on. Roblox gets priority next time it starts.", "success"); };
-  if (!g) return (
-    <section className="playbar empty">
-      <div><b>Find something to play</b><small>Search all of Roblox or browse what's popular right now.</small></div>
-      <button className="btn primary lg" onClick={() => setPage("discover")}><Compass size={17} /> Discover games</button>
+  const art = media.data?.[0] || g.banner || g.icon;
+  return (
+    <section className="spot" aria-label={cleanName(g.name)}>
+      <Img key={art} src={art} className="spot-art" alt="" />
+      <div className="spot-body">
+        <span className="spot-kicker">{playing ? "Playing now" : mine ? "Jump back in" : "Most played right now"}</span>
+        <h1 className="spot-title" title={g.name}>{cleanName(g.name)}</h1>
+        <p className="spot-meta">
+          {g.playing != null && <span><i className="live-dot" />{compact(g.playing)} playing</span>}
+          {hours > 0 && <span>{hours} h played</span>}
+          {here.length > 0 && <span className="spot-friends">{here.slice(0, 3).map((f) => <Avatar key={f.id} src={f.avatar} size={20} alt={f.name} />)}{here.length === 1 ? here[0].displayName + " is here" : here.length + " friends here"}</span>}
+        </p>
+        <div className="spot-actions">
+          <button className="btn primary lg" onClick={() => play(g)} disabled={playing}><Play size={17} fill="currentColor" /> {playing ? "Playing" : "Play"}</button>
+          <button className="btn secondary lg" onClick={() => openGame({ ...g, tab: "servers" })}><Server size={16} /> Pick a server</button>
+          <button className={"btn ghost lg spot-boost" + (settings.boost ? " on" : "")} aria-pressed={!!settings.boost} onClick={boost} title="Give Roblox priority on your PC while you play"><Gauge size={16} /> Boost {settings.boost ? "on" : "off"}</button>
+        </div>
+      </div>
     </section>
   );
-  const playing = nowPlaying?.universeId === g.universeId;
+}
+
+// One slim line for the Discord, with how many people are online there right now.
+function DiscordRow() {
+  const [online, setOnline] = useState(null);
+  useEffect(() => {
+    const code = DISCORD_URL.split("/").pop();
+    fetch(`https://discord.com/api/v9/invites/${code}?with_counts=true`).then((r) => r.json()).then((d) => setOnline(d.approximate_presence_count ?? null)).catch(() => {});
+  }, []);
   return (
-    <section className="playbar">
-      <Img className="playbar-ic" src={g.icon} alt="" />
-      <div className="playbar-txt"><small>{playing ? "Playing now" : "Last played"}</small><b className="ellipsis">{cleanName(g.name)}</b></div>
-      <button className={"playbar-boost" + (settings.boost ? " on" : "")} aria-pressed={!!settings.boost} onClick={boost} title="Give Roblox priority on your PC while you play"><Gauge size={15} /> Boost {settings.boost ? "on" : "off"}</button>
-      <button className="btn ghost lg" onClick={() => openGame({ ...g, tab: "servers" })}><Server size={16} /> Pick server</button>
-      <button className="btn primary lg playbar-go" onClick={() => play(g)} disabled={playing}><Play size={17} fill="currentColor" /> {playing ? "Playing" : "Play"}</button>
-    </section>
+    <a className="dc-row" href={DISCORD_URL} target="_blank" rel="noreferrer">
+      <span className="dc-ic" aria-hidden><DiscordIcon size={22} /></span>
+      <span className="grow"><b>Moony on Discord</b><small>Daily codes, giveaways and new builds before anyone else.{online > 0 && <> <i className="live-dot" /> {online} online now</>}</small></span>
+      <span className="btn secondary">Join</span>
+    </a>
   );
 }
 
@@ -86,72 +112,6 @@ function FriendsStrip() {
         })}
       </Scroller>
     </section>
-  );
-}
-
-const M_PATH = "M0 1 H1 V0 H3 V1 H4 V2 H6 V1 H7 V0 H9 V1 H10 V10 H7 V5 H6 V6 H4 V5 H3 V10 H0 Z";
-
-// Icons falling slowly behind a frame, mixed small and big. Positions are fixed per index so they don't jump on re-render.
-function Rain({ kind, n = 10 }) {
-  const { settings } = useApp();
-  if (settings.reduceMotion) return null;
-  return (
-    <div className="re-rain" aria-hidden>
-      {Array.from({ length: n }, (_, i) => {
-        const big = i % 4 === 0, s = big ? 34 + (i % 3) * 8 : 12 + (i % 5) * 3;
-        const style = { left: ((i * 37.7) % 96) + "%", width: s, height: s, "--r": ((i * 23) % 50) - 25 + "deg", opacity: big ? 0.09 : 0.16, animationDuration: 9 + (i % 6) * 1.7 + "s", animationDelay: -((i * 1.9) % 12) + "s" };
-        return kind === "m"
-          ? <svg key={i} className="re-drop" style={style} viewBox="0 0 10 10" shapeRendering="crispEdges"><path d={M_PATH} fill="currentColor" /></svg>
-          : <span key={i} className="re-drop" style={style}><DiscordIcon size={s} /></span>;
-      })}
-    </div>
-  );
-}
-
-function DiscordFrame() {
-  return (
-    <a className="re-discord" href={DISCORD_URL} target="_blank" rel="noreferrer">
-      <Rain kind="discord" n={7} />
-      <span className="re-discord-ic"><DiscordIcon size={30} /></span>
-      <b>Join the Moony Discord</b>
-      <small>Updates first, help from the team and other players.</small>
-      <span className="btn primary">Join server</span>
-    </a>
-  );
-}
-
-const WORDS = ["the best Roblox launcher", "free, forever", "open source", "ad-free", "faster to join", "made for players"];
-
-// "Moony is" with the ending swapping from bottom to top every few seconds.
-function Hero() {
-  const { settings, launchAs } = useApp();
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    if (settings.reduceMotion) return;
-    const t = setInterval(() => setI((n) => (n + 1) % WORDS.length), 2600);
-    return () => clearInterval(t);
-  }, [settings.reduceMotion]);
-  return (
-    <header className="re-hero re-head">
-      <svg className="re-corner-m" viewBox="0 0 10 10" shapeRendering="crispEdges" aria-hidden><path d={M_PATH} fill="currentColor" /></svg>
-      <h1 className="re-is" aria-label={"Moony is " + WORDS.join(", ")}>
-        <span className="re-is-lead" aria-hidden>Moony is</span>
-        <span className="re-is-slot" aria-hidden><span key={i} className="re-is-word">{WORDS[i]}</span></span>
-      </h1>
-      <p className="re-is-sub">A free launcher for Roblox on Windows. Pick your server, follow friends and boost your FPS.</p>
-      <div className="re-stage" aria-hidden>
-        <span className="re-stage-floor" />
-        {/* Moony orbit aura: two tilted rings with little moons and Moony Ms circling the avatar. */}
-        {!settings.reduceMotion && (
-          <span className="re-orbit">
-            <span className="re-orbit-ring r1"><i className="moon" /><i className="m" /></span>
-            <span className="re-orbit-ring r2"><i className="moon" /><i className="m" /></span>
-            <span className="re-orbit-glow" />
-          </span>
-        )}
-        {launchAs && !settings.lite ? <Avatar3D userId={launchAs.id} stage height="100%" /> : <Momo pose="happy" size={120} className="re-stage-momo" />}
-      </div>
-    </header>
   );
 }
 

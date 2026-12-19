@@ -126,18 +126,18 @@ h2 { font: 900 30px/1.05 Rubik; letter-spacing: -.025em; }
 
 @font-face { font-family: "Inter"; src: url(fonts/inter-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; }
 /* ===== Matches the app: flat charcoal, M in the center, everything stacked below it ===== */
-:root { --navy: #f2f4f7; --navy-2: #9aa1ac; --navy-3: #6b717c; --paper: #16181d; --paper-2: #1c1f25; --line: rgba(255, 255, 255, .08); --ice: #8fd8ff; --ice-deep: #8fd8ff; --good: #8fd8ff; }
+:root { --navy: #f2f4f7; --navy-2: #9aa1ac; --navy-3: #6b717c; --paper: #16181d; --paper-2: #1c1f25; --line: rgba(255, 255, 255, .08); --ice: #3a66f5; --ice-deep: #3a66f5; --good: #3a66f5; }
 body { background: #0c0d10; color: #f2f4f7; font-family: Inter, Rubik, system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; padding-top: 26px; }
 .world { display: none; }
-.rain { position: fixed; inset: 0; overflow: hidden; pointer-events: none; color: #8fd8ff; }
+.rain { position: fixed; inset: 0; overflow: hidden; pointer-events: none; color: #3a66f5; }
 .rain svg { position: absolute; top: -50px; animation: drop linear infinite; }
 @keyframes drop { to { transform: translateY(640px) rotate(40deg); } }
-.corner-m { position: fixed; right: -50px; bottom: -70px; width: 260px; height: 260px; color: #8fd8ff; opacity: .06; transform: rotate(-16deg); pointer-events: none; }
+.corner-m { position: fixed; right: -50px; bottom: -70px; width: 260px; height: 260px; color: #3a66f5; opacity: .06; transform: rotate(-16deg); pointer-events: none; }
 .winbtns button { background: #16181d; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); border-radius: 6px; }
 .winbtns button:hover { background: #23262d; }
 .hero { position: relative; left: auto; right: auto; top: auto; bottom: auto; display: block; z-index: 2; }
 .hero .stack { transform: none; }
-.hero .mk { width: 74px; height: 74px; filter: drop-shadow(0 5px 0 #2e74b0); }
+.hero .mk { width: 74px; height: 74px; filter: none; }
 .hero .word, .hero .ver { display: none; }
 .hero .pct { font: 700 13px Inter, sans-serif; color: #9aa1ac; text-shadow: none; margin-top: 8px; }
 .hero .pct.on { margin-top: 8px; }
@@ -146,13 +146,13 @@ body { background: #0c0d10; color: #f2f4f7; font-family: Inter, Rubik, system-ui
 .card-top .logo { display: none; }
 .card-top b { font: 600 13px Inter, sans-serif; color: #9aa1ac; }
 .dots i { background: rgba(255, 255, 255, .1); }
-.dots i.past { background: rgba(143, 216, 255, .5); }
-.dots i.on { background: #8fd8ff; }
+.dots i.past { background: rgba(58, 102, 245, .5); }
+.dots i.on { background: #3a66f5; }
 .page { padding: 14px 22px 20px; }
 h1 { font: 700 26px/1.15 Inter, sans-serif; letter-spacing: -.02em; }
 h2 { font: 700 22px/1.2 Inter, sans-serif; letter-spacing: -.02em; }
 .lead { font-size: 14px; margin-top: 8px; }
-.note { background: rgba(143, 216, 255, .1); color: #8fd8ff; border-radius: 6px; }
+.note { background: rgba(58, 102, 245, .1); color: #3a66f5; border-radius: 6px; }
 .perks { margin-top: 16px; gap: 6px; }
 .perk { padding: 9px 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .05); }
 .perk .pi { width: 32px; height: 32px; border-radius: 6px; box-shadow: none; }
@@ -169,23 +169,23 @@ h2 { font: 700 22px/1.2 Inter, sans-serif; letter-spacing: -.02em; }
 /* Checkbox with a checkmark, like the app */
 .sw { width: 20px; height: 20px; border-radius: 5px; background: transparent; border: 1.5px solid rgba(255, 255, 255, .2); display: grid; place-items: center; }
 .sw::after { content: ""; position: static; width: 9px; height: 5px; border: solid #0c0d10; border-width: 0 0 2.2px 2.2px; border-radius: 0; background: none; box-shadow: none; transform: translateY(-1px) rotate(-45deg) scale(0); transition: transform .2s cubic-bezier(.34, 1.4, .5, 1); }
-.toggle[aria-checked="true"] .sw { background: #8fd8ff; border-color: #8fd8ff; }
+.toggle[aria-checked="true"] .sw { background: #3a66f5; border-color: #3a66f5; }
 .toggle[aria-checked="true"] .sw::after { transform: translateY(-1px) rotate(-45deg) scale(1); background: none; }
 .tasks { margin-top: 12px; gap: 5px; }
 .task { padding: 7px 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .05); }
 .task .ic { width: 20px; height: 20px; border-radius: 5px; background: transparent; border: 1.5px solid rgba(255, 255, 255, .18); }
-.task.run .ic { background: transparent; border-color: #8fd8ff; }
-.task.done .ic { background: #8fd8ff; border-color: #8fd8ff; transform: none; }
+.task.run .ic { background: transparent; border-color: #3a66f5; }
+.task.done .ic { background: #3a66f5; border-color: #3a66f5; transform: none; }
 .task .ic svg { stroke: #0c0d10; width: 12px; height: 12px; }
 .task b { font: 600 13px Inter, sans-serif; }
-.task.run { background: rgba(143, 216, 255, .06); }
+.task.run { background: rgba(58, 102, 245, .06); }
 .task .mini { left: 44px; }
-.task .mini i { background: #8fd8ff; }
+.task .mini i { background: #3a66f5; }
 .err { background: rgba(214, 75, 95, .12); color: #ff9aa8; border-radius: 8px; }
 .btn { height: 40px; padding: 0 20px; border-radius: 6px; font: 600 14px Inter, sans-serif; box-shadow: none !important; }
 .btn:active { transform: translateY(1px); }
-.btn.primary { background: #8fd8ff; color: #0c0d10; }
-.btn.primary:hover { background: #b4e6ff; }
+.btn.primary { background: #3a66f5; color: #fff; }
+.btn.primary:hover { background: #4d76ff; }
 .btn.ghost { background: #1c1f25; color: #f2f4f7; border: 1px solid rgba(255, 255, 255, .08); }
 .btn.danger { background: #d64b5f; }
 .actions .grow { color: #6b717c; }
@@ -199,8 +199,29 @@ body { padding: 18px 0 16px; height: 100vh; }
 .task .ic { grid-row: auto; }
 .task small { grid-column: 3; text-align: right; max-width: 220px; }
 .task .mini { left: 44px; bottom: 3px; }
-button:focus-visible { outline: 2px solid rgba(143, 216, 255, .45); outline-offset: 2px; }
+button:focus-visible { outline: 2px solid rgba(58, 102, 245, .45); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .rain { display: none; } *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; } }
+
+/* ===== Moony 5: night black + electric blue, Unbounded headings, real switches, no falling Ms ===== */
+@font-face { font-family: "Unbounded"; src: url(fonts/unbounded-latin-800-normal.woff2) format("woff2"); font-weight: 800; }
+body { background: #0e0f13; }
+.rain, .corner-m { display: none !important; }
+.hero .mk { width: 72px; height: 72px; animation: none; filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .45)); }
+.card { background: #17191f; border-color: rgba(255, 255, 255, .07); border-radius: 16px; }
+h1, h2 { font-family: Unbounded, Inter, sans-serif; font-weight: 800; letter-spacing: -.02em; }
+h1 { font-size: 25px; line-height: 1.15; } h2 { font-size: 21px; }
+.perk .pi { background: rgba(58, 102, 245, .13) !important; color: #3a66f5; border-radius: 9px; }
+.perk, .toggle, .task { border-radius: 10px; background: #1d1f26; }
+.path { border-radius: 10px; } .path button { border-radius: 7px; }
+.btn { border-radius: 10px; transition: background-color .15s ease-out, scale .15s ease-out; }
+.btn:active { transform: none; scale: .96; }
+.btn.primary { color: #fff; }
+.sw { width: 40px; height: 24px; border-radius: 999px; border: 0; background: rgba(255, 255, 255, .16); display: block; position: relative; }
+.sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border: 0; border-radius: 50%; background: #fff; transform: none; transition: transform .2s cubic-bezier(.2, 0, 0, 1); }
+.toggle[aria-checked="true"] .sw { background: #3a66f5; border: 0; }
+.toggle[aria-checked="true"] .sw::after { transform: translateX(16px); background: #fff; }
+.task .ic { border-radius: 50%; } .task.done .ic { background: #3ddc84; border-color: #3ddc84; }
+.dots i.on { background: #3a66f5; }
 </style>
 </head>
 <body>
@@ -235,9 +256,11 @@ button:focus-visible { outline: 2px solid rgba(143, 216, 255, .45); outline-offs
 
 <div class="hero" id="hero" data-tauri-drag-region>
   <div class="stack">
-    <svg class="mk" viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges">
-      <path d="M0 1H1V0H3V1H4V2H6V1H7V0H9V1H10V10H7V5H6V6H4V5H3V10H0Z" fill="#163a63" stroke="rgba(168,228,255,.5)" stroke-width=".12"/>
-      <g clip-path="url(#mclip)"><rect class="fb" x="0" y="0" width="10" height="10" fill="url(#mg)" style="transform-origin:0 10px"/></g>
+    <svg class="mk" viewBox="0 0 1000 1000" aria-hidden="true">
+      <defs><clipPath id="fillclip"><rect class="fb" width="1000" height="1000" style="transform-origin:0 1000px"/></clipPath></defs>
+      <rect x="4" y="4" width="992" height="992" rx="220" fill="#16181d" stroke="rgba(255,255,255,.1)" stroke-width="8"/>
+      <path d="M276.0 180.0H724.0A96 96 0 0 1 820.0 276.0V724.0A96 96 0 0 1 724.0 820.0H276.0A96 96 0 0 1 180.0 724.0V276.0A96 96 0 0 1 276.0 180.0ZM459.6 323.8A205 205 0 1 0 668.2 566.3A160 160 0 0 1 459.6 323.8Z" fill="rgba(255,255,255,.13)" fill-rule="evenodd" transform="translate(90 90) scale(.82) rotate(-12 500 500)"/>
+      <g clip-path="url(#fillclip)"><path d="M276.0 180.0H724.0A96 96 0 0 1 820.0 276.0V724.0A96 96 0 0 1 724.0 820.0H276.0A96 96 0 0 1 180.0 724.0V276.0A96 96 0 0 1 276.0 180.0ZM459.6 323.8A205 205 0 1 0 668.2 566.3A160 160 0 0 1 459.6 323.8Z" fill="#f2f3f7" fill-rule="evenodd" transform="translate(90 90) scale(.82) rotate(-12 500 500)"/></g>
     </svg>
     <div class="word">Moony</div>
     <div class="ver" id="ver"></div>
@@ -334,7 +357,7 @@ const svgOk = '<svg class="ok" viewBox="0 0 12 12"><path d="M2.5 6.5l2.3 2.3 4.7
 
 let info, mode, step = 0, pages = [], opts = {}, installedDir = null;
 const FLOW = {
-  install: { pages: ["t-welcome", "t-options", "t-install", "t-done"], phases: [0.08, 0.2, null, 1] },
+  install: { pages: ["t-welcome", "t-options", "t-install", "t-done"], phases: [0, 0.12, null, 1] },
   uninstall: { pages: ["t-uconfirm", "t-uremove", "t-udone"], phases: [1, null, 0.02] },
 };
 const TASKS = {

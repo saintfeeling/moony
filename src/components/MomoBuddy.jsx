@@ -14,7 +14,7 @@ export function MomoBuddy() {
   const [say, setSay] = useState(null);
   const timer = useRef(0);
   const show = (pose, text, prop = null, buddy = null) => { clearTimeout(timer.current); setSay({ pose, text, prop, buddy, id: Date.now() }); timer.current = setTimeout(() => setSay(null), 7000); };
-  const on = settings.momoBuddy !== false;
+  const on = !!settings.momoPops; // off by default since 5.0: the pop-ups covered game tiles
 
   // Holiday hello, once per season per year.
   useEffect(() => {

@@ -5,7 +5,7 @@ import { api, auth } from "../lib/bridge";
 import { Avatar, Empty, Modal, Toggle } from "../components/ui";
 
 export default function Accounts() {
-  const { accounts, setAccounts, activeAccount, setActiveId, toast, isSignedIn, signIn, signOut, openProfile } = useApp();
+  const { accounts, setAccounts, activeAccount, setActiveId, toast, isSignedIn, signIn, signOut, openProfile, settings, updateSettings } = useApp();
   const [adding, setAdding] = useState(false);
   const [selected, setSelected] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -50,7 +50,7 @@ export default function Accounts() {
               return (
                 <div key={a.id} className={"acx-card" + (sel?.id === a.id ? " sel" : "") + (on ? " active" : "")} onClick={() => setSelected(a.id)} role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && setSelected(a.id)}>
                   <div className="acx-band" aria-hidden>
-                    <svg viewBox="0 0 10 10" shapeRendering="crispEdges"><path d="M0 1 H1 V0 H3 V1 H4 V2 H6 V1 H7 V0 H9 V1 H10 V10 H7 V5 H6 V6 H4 V5 H3 V10 H0 Z" fill="currentColor" /></svg>
+                    <svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="currentColor" /></svg>
                   </div>
                   <Avatar src={a.avatar} size={64} alt={a.name} />
                   <b className="acx-name">{a.label || a.displayName}{a.verified && <BadgeCheck size={13} className="verified" />}</b>
@@ -66,6 +66,13 @@ export default function Accounts() {
             })}
             <button className="acx-card acx-add" onClick={() => setAdding(true)}><span><Plus size={20} /></span><b>Add account</b><small>Sign in or link by username</small></button>
           </div>
+
+          {window.orbit?.multi && (
+            <section className="acx-multi">
+              <div className="grow"><b>Play on two accounts at once</b><small>Multi-launch keeps each Roblox open. Pick an account, press Play, then pick another and press Play again. Close Roblox before you turn this on.</small></div>
+              <Toggle checked={!!settings.multiLaunch} onChange={(v) => { updateSettings({ multiLaunch: v }); toast(v ? "Multi-launch is on" : "Multi-launch is off", "success"); }} />
+            </section>
+          )}
 
           {sel && (
             <section className="acx-detail" key={sel.id}>

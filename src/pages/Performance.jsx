@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Activity, AppWindow, Cpu, Gauge, MemoryStick, Plus, Rocket, Signal, Trash2, Wand2, X } from "lucide-react";
 import { useApp } from "../lib/store";
 import { cleanName, duration } from "../lib/format";
-import { Empty, Toggle } from "../components/ui";
+import { Empty } from "../components/ui";
+import { fflagsApi } from "../lib/bridge";
 
 const avg = (a) => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : null);
 const col = (samples, i) => samples.map((s) => s[i]).filter((v) => v != null && v >= 0);
@@ -54,23 +55,28 @@ export default function Performance() {
     <div className="page perf-page">
       <div className="page-head"><h1>Boost FPS</h1><p>Make Roblox run smoother while you play, and see how your FPS and ping held up in each game.</p></div>
 
-      <div className="perf-boost settings-group">
-        <div className="perf-boost-icon"><Rocket size={22} /></div>
+      <section className={"boost-hero" + (settings.boost ? " on" : "")}>
+        <span className="boost-hero-ic" aria-hidden><Rocket size={26} /></span>
         <div className="grow">
-          <b>Boost mode</b>
-          <small>While a game runs, Roblox gets high CPU priority and Windows switches to the High performance power plan. Everything goes back to normal when you leave.</small>
+          <h2>{settings.boost ? "Boost is on" : "Boost is off"}</h2>
+          <p>While a game runs, Roblox gets high CPU priority and Windows switches to the High performance power plan. Everything goes back to normal when you leave.</p>
         </div>
-        <Toggle checked={!!settings.boost} onChange={(v) => { updateSettings({ boost: v }); if (v && nowPlaying) window.orbit?.perf?.boostNow(); toast(v ? "Boost on. Roblox gets priority next time it starts." : "Boost off.", "success"); }} label="Boost mode" />
-      </div>
+        <button className={"btn lg " + (settings.boost ? "ghost" : "primary")} aria-pressed={!!settings.boost}
+          onClick={() => { const v = !settings.boost; updateSettings({ boost: v }); if (v && nowPlaying) window.orbit?.perf?.boostNow(); toast(v ? "Boost on. Roblox gets priority next time it starts." : "Boost off.", "success"); }}>
+          <Rocket size={16} /> {settings.boost ? "Turn off" : "Turn on Boost"}
+        </button>
+      </section>
+
+      <FpsLimit />
 
       {settings.boost && <CloseApps />}
 
-      <div className="perf-tiles">
+      {(last || compare) && <div className="perf-tiles">
         <div className="perf-tile"><Signal size={15} /><small>Ping now</small><b className={pingClass(last?.[1] > 0 ? last[1] : null)}>{last?.[1] > 0 ? `${last[1]} ms` : "—"}</b>{!(last?.[1] > 0) && <small>Shows while you play</small>}</div>
         <div className="perf-tile"><Cpu size={15} /><small>CPU</small><b>{last?.[2] != null ? `${last[2]}%` : "—"}</b>{last?.[2] == null && <small>Shows while you play</small>}</div>
         <div className="perf-tile"><MemoryStick size={15} /><small>RAM</small><b>{last?.[3] != null ? `${last[3]}%` : "—"}</b>{last?.[3] == null && <small>Shows while you play</small>}</div>
         <div className="perf-tile"><Gauge size={15} /><small>Boost effect</small><b>{compare ? `${compare.off - compare.on >= 0 ? "−" : "+"}${Math.abs(compare.off - compare.on)} ms` : "—"}</b><small>{compare ? `avg ping ${compare.on} vs ${compare.off} ms` : "Play with and without Boost"}</small></div>
-      </div>
+      </div>}
 
       {live && (
         <div className="settings-group perf-live">
@@ -152,5 +158,33 @@ function CloseApps() {
         </div>
       )}
     </div>
+  );
+}
+
+// The FPS limit players look for first. Same flag as Tweaks (DFIntTaskSchedulerTargetFps), so the two always agree.
+const FPS_OPTS = [[0, "Default"], [60, "60"], [144, "144"], [240, "240"], [360, "360"]];
+function FpsLimit() {
+  const { toast } = useApp();
+  const [st, setSt] = useState(null);
+  useEffect(() => { fflagsApi?.get().then(setSt).catch(() => {}); }, []);
+  if (!fflagsApi || !st) return null;
+  const cur = Number(st.flags?.DFIntTaskSchedulerTargetFps) || 0;
+  const custom = cur && !FPS_OPTS.some(([n]) => n === cur);
+  const pick = async (n) => {
+    const flags = { ...st.flags };
+    if (n) flags.DFIntTaskSchedulerTargetFps = n; else delete flags.DFIntTaskSchedulerTargetFps;
+    try { setSt(await fflagsApi.set(flags)); toast(n ? `FPS limit set to ${n}. It applies the next time Roblox starts.` : "FPS limit back to Roblox's default. It applies the next time Roblox starts.", "success"); }
+    catch (e) { toast(String(e.message || e).replace(/^.*Error: /, ""), "error"); }
+  };
+  return (
+    <section className="fps-limit">
+      <div className="grow">
+        <h2>FPS limit</h2>
+        <p>{!st.installed ? "Install Roblox to change this." : custom ? `Set to ${cur} in Tweaks. Pick one here to change it.` : "Roblox runs at 60 FPS unless you change it. Pick the refresh rate of your monitor."}</p>
+      </div>
+      <div className="segmented" role="radiogroup" aria-label="FPS limit">
+        {FPS_OPTS.map(([n, l]) => <button key={n} role="radio" aria-checked={cur === n} className={cur === n ? "on" : ""} disabled={!st.installed} onClick={() => cur !== n && pick(n)}>{l}</button>)}
+      </div>
+    </section>
   );
 }

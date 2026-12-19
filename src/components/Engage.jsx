@@ -3,6 +3,7 @@ import { MessageSquareHeart, Sparkles, X, Send, Bug, Lightbulb, Heart } from "lu
 import { useApp } from "../lib/store";
 import { CHANGELOG } from "../lib/changelog";
 import pkg from "../../package.json";
+import { Logo } from "./Logo";
 
 const VERSION = pkg.version;
 const send = (payload) => window.orbit?.feedback?.send({ ...payload, version: VERSION }) ?? Promise.reject(new Error("Desktop app only"));
@@ -33,7 +34,7 @@ export function WhatsNew() {
   return (
     <Modal onClose={close} className="eng-new">
       <header className="rn-head">
-        <svg className="rn-mark" viewBox="0 0 32 32" aria-hidden="true"><path fill="#a8e4ff" transform="translate(3 3) scale(2.6)" d="M0 1H1V0H3V1H4V2H6V1H7V0H9V1H10V10H7V5H6V6H4V5H3V10H0Z" /></svg>
+        <span className="rn-mark" aria-hidden="true"><Logo size={28} /></span>
         <p>You're on</p>
         <h2>Moony {VERSION}</h2>
       </header>

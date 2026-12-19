@@ -124,7 +124,7 @@ function tiltWatch(el) {
 }
 
 /** A friend is in this game right now (Roblox may hide the ids, so the game name is the last resort). */
-const inGame = (p, g, name) => p?.type === 2 && ((g.placeId && (Number(p.placeId) === Number(g.placeId) || Number(p.rootPlaceId) === Number(g.placeId))) || (p.universeId && Number(p.universeId) === Number(g.universeId)) || (!!p.lastLocation && cleanName(p.lastLocation) === name));
+export const inGame = (p, g, name) => p?.type === 2 && ((g.placeId && (Number(p.placeId) === Number(g.placeId) || Number(p.rootPlaceId) === Number(g.placeId))) || (p.universeId && Number(p.universeId) === Number(g.universeId)) || (!!p.lastLocation && cleanName(p.lastLocation) === name));
 
 function CardMenu({ at, game, onClose }) {
   const { play, openGame, isFavorite, toggleFavorite, toast } = useApp();

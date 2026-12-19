@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { PixelIcon } from "./PixelIcon";
-import { Momo } from "./Momo";
 import { createPortal } from "react-dom";
 import { Check, ChevronDown, UserRound, X } from "lucide-react";
 
@@ -161,7 +159,7 @@ function EmptyScene({ seed = "", children }) {
 export function Empty({ icon: Icon, title, text, action }) {
   return (
     <div className="empty-state">
-      {Icon && <><PixelIcon icon={Icon} size={44} className="empty-pix" /><Momo pose="sleep" size={96} className="empty-momo" /></>}
+      {Icon && <span className="empty-ic" aria-hidden><Icon size={22} /></span>}
       <h3>{title}</h3>
       {text && <p>{text}</p>}
       {action}

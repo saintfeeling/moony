@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useApp } from "../lib/store";
+import { Wordmark } from "./Logo";
 
 const STEPS = [
   { id: "ui", label: "Starting up" },
@@ -7,9 +8,7 @@ const STEPS = [
   { id: "games", label: "Fetching games" },
   { id: "art", label: "Loading artwork" },
 ];
-const M = "M0 1 H1 V0 H3 V1 H4 V2 H6 V1 H7 V0 H9 V1 H10 V10 H7 V5 H6 V6 H4 V5 H3 V10 H0 Z";
-
-// Splash: the Moony M cut on the diagonal. The halves drift apart while loading and snap together when ready.
+// Splash: the wordmark over a thin progress line.
 export function Boot() {
   const { sorts, settings, recent } = useApp();
   const [art, setArt] = useState(false);
@@ -20,7 +19,7 @@ export function Boot() {
 
   useEffect(() => {
     (document.fonts?.ready || Promise.resolve()).then(() => setFonts(true));
-    const a = setTimeout(() => setMinDone(true), 1600);
+    const a = setTimeout(() => setMinDone(true), 600);
     const b = setTimeout(() => setTimedOut(true), 7000);
     return () => { clearTimeout(a); clearTimeout(b); };
   }, []);
@@ -53,13 +52,9 @@ export function Boot() {
   const current = STEPS.find((s) => !done[s.id]);
   const pct = ready ? 100 : (count / STEPS.length) * 100;
   return (
-    <div className={"boot2 " + phase + (ready ? " ready" : "")} role="status" aria-live="polite" aria-label={ready ? "Moony is ready" : current?.label || "Loading"}>
-      <div className="boot2-logo" aria-hidden>
-        <svg className="boot2-half a" viewBox="0 0 10 10" shapeRendering="crispEdges"><path d={M} fill="currentColor" /></svg>
-        <svg className="boot2-half b" viewBox="0 0 10 10" shapeRendering="crispEdges"><path d={M} fill="currentColor" /></svg>
-        <i className="boot2-cut" style={{ "--p": pct / 100 }} />
-        <i className="boot2-flash" />
-      </div>
+    <div className={"boot2 v5boot " + phase + (ready ? " ready" : "")} role="status" aria-live="polite" aria-label={ready ? "Moony is ready" : current?.label || "Loading"}>
+      <div className="v5boot-logo" aria-hidden><Wordmark height={44} /></div>
+      <div className="v5boot-bar" aria-hidden><i style={{ transform: `scaleX(${pct / 100})` }} /></div>
       <p className="boot2-label">{ready ? "Ready" : current?.label}<span className="boot2-ver">{window.orbit?.version ? " · v" + window.orbit.version : ""}</span></p>
     </div>
   );

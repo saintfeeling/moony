@@ -290,6 +290,7 @@ function Appearance() {
               <Slider value={s.scale} min={75} max={150} step={5} onChange={(v) => u({ scale: v })} format={(v) => v + "%"} />
             </div>
           </Row>
+          <Row title="Momo pop-ups" desc="Momo, Moony's snow sprite, pops up in the corner to say hi when a game starts or ends."><Toggle checked={!!s.momoPops} onChange={(v) => u({ momoPops: v })} /></Row>
           <Row title="Reduce motion" desc="Turns off most animations. Also saves CPU." preview={<i className={"sp-motion" + (s.reduceMotion ? " still" : "")}><b /></i>}><Toggle checked={s.reduceMotion} onChange={(v) => u({ reduceMotion: v })} /></Row>
           {isDesktop && <Row title="Music player in the sidebar" desc="Shows what's playing in Spotify, YouTube or any other app, with play, pause and skip."><Toggle checked={s.miniPlayer !== false} onChange={(v) => u({ miniPlayer: v })} /></Row>}
         </div>
@@ -308,8 +309,8 @@ function Performance() {
         <Row title="Roblox Player" desc={!isDesktop ? "Install detection works in the desktop app." : install === undefined ? "Checking…" : install?.installed ? `Installed · ${install.version}` : "Not found. Install Roblox from roblox.com first."}>
           <span className={"pill " + (install?.installed ? "active" : "")}>{install?.installed ? "Detected" : isDesktop ? "Not found" : "Desktop only"}</span>
         </Row>
-        <Row title="Frame rate limit" desc="Set with Roblox's other engine flags in Tweaks, so the two never overwrite each other.">
-          <button className="btn ghost sm" onClick={() => setPage("tweaks")}>Open Tweaks <ChevronRight size={14} /></button>
+        <Row title="FPS limit" desc="Pick 60, 144, 240 or 360 FPS on the Boost FPS page.">
+          <button className="btn ghost sm" onClick={() => setPage("performance")}>Open Boost FPS <ChevronRight size={14} /></button>
         </Row>
       </div>
     </>

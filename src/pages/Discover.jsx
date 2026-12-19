@@ -85,7 +85,7 @@ export default function Discover({ focusKey }) {
   const [shown, setShown] = useState(PAGE);
   const input = useRef(null);
 
-  useEffect(() => { input.current?.focus(); }, [focusKey]);
+  useEffect(() => { if (focusKey) input.current?.focus(); }, [focusKey]); // no focus on open: the trending list covered the page
   useEffect(() => { const t = setTimeout(() => setDebounced(query.trim()), 350); return () => clearTimeout(t); }, [query]);
   useEffect(() => setShown(PAGE), [debounced, sortId, genre]);
 

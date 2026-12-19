@@ -1,37 +1,25 @@
-export function Logo({ size = 26, variant = null, festive = false }) {
-  const v = variant || (festive ? "hat" : null);
+// Moony's logo (brand/logo-6): the tilted Roblox-style tile with a crescent moon cut into it, and the plain "moony" wordmark.
+// The colour comes from --logo (set by the brand layer), else the text colour, so it works on every theme.
+const MARK = "M276.0 180.0H724.0A96 96 0 0 1 820.0 276.0V724.0A96 96 0 0 1 724.0 820.0H276.0A96 96 0 0 1 180.0 724.0V276.0A96 96 0 0 1 276.0 180.0ZM459.6 323.8A205 205 0 1 0 668.2 566.3A160 160 0 0 1 459.6 323.8Z";
+const WORD = "M25 247H254L272 359Q273 357 275 355Q312 293 367.0 261.5Q422 230 486 230Q566 230 622.0 263.0Q678 296 708 356Q710 361 712 366Q715 361 719 355Q756 293 810.5 261.5Q865 230 929 230Q1009 230 1065.5 263.0Q1122 296 1151.5 356.5Q1181 417 1181 498V820H952V531Q952 475 925.5 445.0Q899 415 850 415Q815 415 789.5 431.0Q764 447 750.5 476.0Q737 505 737 546V820H508V531Q508 475 481.5 445.0Q455 415 406 415Q371 415 345.5 431.0Q320 447 306.5 476.0Q293 505 293 546V820H64V449ZM1596 837Q1485 837 1401.0 799.0Q1317 761 1270.0 692.5Q1223 624 1223 534Q1223 442 1270.0 373.5Q1317 305 1401.0 267.5Q1485 230 1597 230Q1708 230 1792.0 267.5Q1876 305 1922.5 373.5Q1969 442 1969 534Q1969 624 1922.5 692.5Q1876 761 1792.0 799.0Q1708 837 1596 837ZM1597 669Q1642 669 1673.5 653.0Q1705 637 1721.5 606.5Q1738 576 1738 534Q1738 491 1721.5 460.5Q1705 430 1673.5 414.0Q1642 398 1597 398Q1552 398 1520.0 414.0Q1488 430 1471.5 460.5Q1455 491 1455 533Q1455 576 1471.5 606.5Q1488 637 1520.0 653.0Q1552 669 1597 669ZM2367 837Q2256 837 2172.0 799.0Q2088 761 2041.0 692.5Q1994 624 1994 534Q1994 442 2041.0 373.5Q2088 305 2172.0 267.5Q2256 230 2368 230Q2479 230 2563.0 267.5Q2647 305 2693.5 373.5Q2740 442 2740 534Q2740 624 2693.5 692.5Q2647 761 2563.0 799.0Q2479 837 2367 837ZM2368 669Q2413 669 2444.5 653.0Q2476 637 2492.5 606.5Q2509 576 2509 534Q2509 491 2492.5 460.5Q2476 430 2444.5 414.0Q2413 398 2368 398Q2323 398 2291.0 414.0Q2259 430 2242.5 460.5Q2226 491 2226 533Q2226 576 2242.5 606.5Q2259 637 2291.0 653.0Q2323 669 2368 669ZM2763 247H2992L3011 361Q3013 358 3015 355Q3054 293 3111.0 261.5Q3168 230 3235 230Q3319 230 3377.0 263.0Q3435 296 3466.5 356.5Q3498 417 3498 498V820H3268V531Q3268 475 3238.5 445.0Q3209 415 3155 415Q3117 415 3089.0 431.0Q3061 447 3046.0 476.0Q3031 505 3031 546V820H2802V449ZM3770 1002Q3702 1002 3650.5 985.5Q3599 969 3549 933V777Q3599 809 3642.0 823.0Q3685 837 3736 837Q3778 837 3810 819Q3840 802 3861 755H3757L3521 247H3773L3919 612L4069 247H4312L4044 822Q4013 889 3968.5 929.0Q3924 969 3873.0 985.5Q3822 1002 3770 1002Z";
+
+const mark = <path d={MARK} fill="var(--logo, currentColor)" fillRule="evenodd" transform="rotate(-12 500 500)" />;
+
+// The mark alone.
+export function Logo({ size = 26, title }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden style={{ overflow: "visible" }}>
-      <defs>
-        <linearGradient id="moony-g" x1="0" y1="3" x2="0" y2="29" gradientUnits="userSpaceOnUse">
-          <stop offset="0.18" style={{ stopColor: "var(--logo-1, #6cc4f5)" }} />
-          <stop offset="0.55" style={{ stopColor: "var(--logo-2, #a8e4ff)" }} />
-          <stop offset="1" style={{ stopColor: "var(--logo-3, #f2fbff)" }} />
-        </linearGradient>
-      </defs>
-      {/* The blocky Moony M */}
-      <path fill="url(#moony-g)" transform="translate(3 3) scale(2.6)" shapeRendering="crispEdges" d="M0 1H1V0H3V1H4V2H6V1H7V0H9V1H10V10H7V5H6V6H4V5H3V10H0Z" />
-      {v === "hat" && (
-        <g transform="rotate(-28 9 7)">
-          <path d="M2.5 9.5 C4 3 9 0.5 15 3.5 L12.5 6 C10 5 7 6.5 6 9.5 Z" fill="#e5384a" />
-          <rect x="1.5" y="8.6" width="6.6" height="2.6" rx="1.3" fill="#f4f8ff" />
-          <circle cx="15.2" cy="3.4" r="1.7" fill="#f4f8ff" />
-        </g>
-      )}
-      {v === "bow" && (
-        <g transform="translate(5 5) rotate(-18)">
-          <path d="M0 0 C-4 -4 -7 -1 -6 2 C-5 5 -2 3 0 0 Z" fill="#ff7eb6" />
-          <path d="M0 0 C4 -4 7 -1 6 2 C5 5 2 3 0 0 Z" fill="#ff7eb6" />
-          <circle cx="0" cy="0.4" r="1.6" fill="#ffd1e6" />
-        </g>
-      )}
-      {v === "witch" && (
-        <g transform="rotate(-22 8 8)">
-          <path d="M2 10 L9 -2 L13 9 Z" fill="#3b1f5c" />
-          <rect x="-0.5" y="8.6" width="16" height="2.4" rx="1.2" fill="#2a1542" />
-          <rect x="6" y="6.4" width="5" height="1.6" fill="#ff8a1f" />
-        </g>
-      )}
+    <svg width={size} height={size} viewBox="138 138 724 724" aria-hidden={!title} role={title ? "img" : undefined} aria-label={title}>
+      {mark}
+    </svg>
+  );
+}
+
+// Mark + "moony", for the sidebar and the boot screen.
+export function Wordmark({ height = 22 }) {
+  return (
+    <svg height={height} viewBox="0 161 5174 859" role="img" aria-label="Moony">
+      <g transform="translate(0 165) scale(0.9942) translate(-138 -138)">{mark}</g>
+      <path d={WORD} fill="currentColor" transform="translate(864 0)" />
     </svg>
   );
 }

@@ -108,7 +108,7 @@ export default function Hud() {
             {drag?.gx != null && <i className="hud-guide v" style={{ left: `${drag.gx}%` }} />}
             {drag?.gy != null && <i className="hud-guide h" style={{ top: `${drag.gy}%` }} />}
             <div className="hx2-real" style={{ width: size.width, height: size.height, transform: `scale(${k})`, opacity: hud.enabled ? hud.opacity : hud.opacity * 0.5 }}>
-              <div className={"hud-root s-" + style} style={{ position: "absolute", "--hud-scale": hud.scale, "--hud-acc": "#8fd8ff" }}>
+              <div className={"hud-root s-" + style} style={{ position: "absolute", "--hud-scale": hud.scale, "--hud-acc": "#3a66f5" }}>
                 {Object.entries(hud.widgets).filter(([, w]) => w.on && WIDGETS[w.id || ""] !== null).map(([id, w0]) => {
                   if (!WIDGETS[id]) return null;
                   const w = drag?.id === id ? { ...w0, x: drag.x, y: drag.y } : w0;
@@ -174,7 +174,7 @@ export default function Hud() {
               <div className="hx2-styles">
                 {HUD_STYLES.map(([v, label, d]) => (
                   <button key={v} className={"hx2-style" + (style === v ? " on" : "")} onClick={() => save({ style: v })}>
-                    <span className={"hud-root s-" + v} style={{ position: "relative", inset: "auto", "--hud-acc": "#8fd8ff" }}><span className="hw"><small>Ping</small><b>38 ms</b></span></span>
+                    <span className={"hud-root s-" + v} style={{ position: "relative", inset: "auto", "--hud-acc": "#3a66f5" }}><span className="hw"><small>Ping</small><b>38 ms</b></span></span>
                     <b>{label}</b><small>{d}</small>
                   </button>
                 ))}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Logo } from "./Logo";
 
 export const WIDGETS = {
   game: { label: "Current game", desc: "Game icon and name", group: "Game" },
@@ -32,7 +33,6 @@ export const HUD_STYLES = [
 ];
 
 const fmt = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); const h = Math.floor(s / 3600); return `${h ? h + ":" : ""}${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
-const M = "M0 1H1V0H3V1H4V2H6V1H7V0H9V1H10V10H7V5H6V6H4V5H3V10H0Z";
 // Small line icons, one per widget, drawn at 14px.
 const ICON = {
   clock: "M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z", timer: "M10 2h4M12 9v4l2 2M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z",
@@ -100,7 +100,7 @@ export function HudWidget({ id, state, demo, opts = {} }) {
       );
     }
     case "watermark":
-      return <div className="hw hw-mark"><svg viewBox="0 0 10 10" width="13" height="13" shapeRendering="crispEdges"><path d={M} fill="#8fd8ff" /></svg><span>Made with <b>Moony</b></span></div>;
+      return <div className="hw hw-mark"><Logo size={15} /><span>Made with <b>Moony</b></span></div>;
     case "date":
       return <Tile label={L ? new Date(t).toLocaleDateString(undefined, { weekday: "long" }) : null} icon="cal" showLabel={L}><b>{new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</b></Tile>;
     case "ping":
@@ -145,7 +145,7 @@ export function Visualizer({ bars = 36, media, demo }) {
         const W = (c.width = c.clientWidth * devicePixelRatio), H = (c.height = c.clientHeight * devicePixelRatio);
         g.clearRect(0, 0, W, H);
         const bw = W / bars;
-        const col = getComputedStyle(c).getPropertyValue("--viz").trim() || "#8fd8ff";
+        const col = getComputedStyle(c).getPropertyValue("--viz").trim() || "#3a66f5";
         for (let i = 0; i < bars; i++) {
           let v;
           if (tauriLevel != null) {

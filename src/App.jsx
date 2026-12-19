@@ -83,8 +83,7 @@ function Frame() {
   });
 
   const theme = themeById("moonlight");
-  // Frost: ice blue unless the user picked another accent.
-  const [a, b] = ["#8fd8ff", "#5fb8ec"]; // one accent in the redENGINE look
+    const [a, b] = ["#3a66f5", "#6f8fff"]; // fallback accent; the palette sets the real one
   useEffect(() => {
     const z = Math.min(1.5, Math.max(0.75, (settings.scale || 100) / 100));
     document.documentElement.style.setProperty("--ui-scale", String(z));
@@ -163,7 +162,7 @@ function Frame() {
     return () => { window.removeEventListener("mousemove", onMove); cancelAnimationFrame(raf); };
   }, [settings.reduceMotion]);
   const style = { "--win-r": `${settings.winRadius ?? 16}px`, ...theme.vars, ...FROST, "--accent": a, "--accent-2": b, ...paletteVars(activePalette(settings), settings.bgStyle && settings.bgStyle !== "auto" ? settings.bgStyle : undefined), "--amb-1": theme.ambient[0], "--amb-2": theme.ambient[1], "--amb-3": theme.ambient[2], "--wm-1": theme.wordmark[0], "--wm-2": theme.wordmark[1], "--wm-3": theme.wordmark[2] };
-  const cls = ["frame", "nf", "fx", "re", "theme-moonlight", settings.navCollapsed && "nav-collapsed", isDesktop && "desktop", max && "maximized", settings.reduceMotion && "reduce-motion no-anim", settings.lite && "lite", showPanel && "with-panel", bgUrl && "has-bg has-art", idle && "idle", nowPlaying && "playing"].filter(Boolean).join(" ");
+  const cls = ["frame", "nf", "fx", "re", "v5", "theme-moonlight", settings.navCollapsed && "nav-collapsed", isDesktop && "desktop", max && "maximized", settings.reduceMotion && "reduce-motion no-anim", settings.lite && "lite", showPanel && "with-panel", bgUrl && "has-bg has-art", idle && "idle", nowPlaying && "playing"].filter(Boolean).join(" ");
   const key = page + JSON.stringify(route.param?.id ?? route.param?.universeId ?? "");
   // Pages slide in from the side of the dock button you came from.
   const order = (p) => { const i = NAV.findIndex((n) => n.id === p); return i < 0 ? NAV.length : i; };
@@ -231,7 +230,7 @@ const FROST = {
   "--bg-0": "#0c0d10", "--bg-1": "#111216", "--surface": "#16181d", "--surface-2": "#1c1f25", "--surface-3": "#23262d",
   "--line": "rgba(255, 255, 255, 0.06)", "--line-2": "rgba(255, 255, 255, 0.12)",
   "--text": "#f2f4f7", "--text-2": "#b4bac4", "--text-3": "#7c838f",
-  "--o-surface": "#16181d", "--o-surface-2": "#1c1f25", "--o-surface-3": "#23262d", "--o-line": "rgba(255, 255, 255, 0.06)", "--o-line-hi": "rgba(143, 216, 255, 0.4)", "--o-ink": "#0c0d10", "--o-light": "#f2f4f7",
+  "--o-surface": "#16181d", "--o-surface-2": "#1c1f25", "--o-surface-3": "#23262d", "--o-line": "rgba(255, 255, 255, 0.06)", "--o-line-hi": "rgba(58, 102, 245, 0.4)", "--o-ink": "#0c0d10", "--o-light": "#f2f4f7",
 };
 
 function BgMode({ mode }) {

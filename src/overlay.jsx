@@ -5,6 +5,7 @@ import "./hud.css";
 import { HUD_STYLES, HudWidget } from "./components/HudWidgets";
 import { Crosshair } from "./components/Crosshair";
 import { listen } from "@tauri-apps/api/event";
+import { Logo } from "./components/Logo";
 
 const ipc = (channel, ...args) => window.__TAURI_INTERNALS__?.invoke("ipc", { channel, args }).catch(() => null);
 if (window.__TAURI_INTERNALS__ && !window.moonyOverlay) window.moonyOverlay = {
@@ -12,7 +13,6 @@ if (window.__TAURI_INTERNALS__ && !window.moonyOverlay) window.moonyOverlay = {
   onEdit: (cb) => { listen("overlay:edit", (e) => cb(!!e.payload)); },
 };
 const SNAP = 1.2, GUIDES = [3, 50, 97];
-const M = "M0 1H1V0H3V1H4V2H6V1H7V0H9V1H10V10H7V5H6V6H4V5H3V10H0Z";
 
 function Hud() {
   const [state, setState] = useState(null);
@@ -68,7 +68,7 @@ function Hud() {
   if (!p.enabled && !editing) return xhair ? <div className="hud-root">{xhair}</div> : null;
   const selW = sel && widgets[sel];
   return (
-    <div className={"hud-root s-" + (p.style || "chip") + (editing ? " editing" : "")} style={{ opacity: editing ? 1 : opacity, "--hud-scale": scale, "--hud-acc": p.accent || "#8fd8ff" }} onPointerDown={(e) => editing && e.target === e.currentTarget && setSel(null)}>
+    <div className={"hud-root s-" + (p.style || "chip") + (editing ? " editing" : "")} style={{ opacity: editing ? 1 : opacity, "--hud-scale": scale, "--hud-acc": p.accent || "#3a66f5" }} onPointerDown={(e) => editing && e.target === e.currentTarget && setSel(null)}>
       {drag?.gx != null && <i className="hud-guide v" style={{ left: `${drag.gx}%` }} />}
       {drag?.gy != null && <i className="hud-guide h" style={{ top: `${drag.gy}%` }} />}
       {Object.entries(widgets).filter(([, w]) => w.on).map(([id, w0]) => {
@@ -83,7 +83,7 @@ function Hud() {
       {editing && (
         <>
           <div className="hx-ingame" onPointerDown={(e) => e.stopPropagation()}>
-            <b><svg viewBox="0 0 10 10" shapeRendering="crispEdges"><path d={M} fill="#8fd8ff" /></svg>Edit HUD</b>
+            <b><Logo size={14} />Edit HUD</b>
             <span className="sep" />
             {HUD_STYLES.map(([v, l]) => <button key={v} className={(p.style || "chip") === v ? "on" : ""} onClick={() => set({ style: v })}>{l}</button>)}
             <span className="sep" />

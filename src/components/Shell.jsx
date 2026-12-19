@@ -9,7 +9,7 @@ import { win, openStudio, hasStudio } from "../lib/bridge";
 import { cleanName } from "../lib/format";
 import { prefetch } from "../lib/pages";
 import { Avatar, Img, Odo } from "./ui";
-import { Logo } from "./Logo";
+import { Logo, Wordmark } from "./Logo";
 import { Momo } from "./Momo";
 import { petStats } from "../lib/pet";
 import { NowPlaying, RecentServers } from "./Playtime";
@@ -19,21 +19,21 @@ export const NAV = [
   { id: "home", label: "Home", icon: IcHome, group: 0, desc: "Pick up where you left off and launch Roblox" },
   { id: "discover", label: "Discover", icon: IcDiscover, group: 0, desc: "Search Roblox and browse by genre" },
   { id: "library", label: "Library", icon: IcLibrary, group: 0, desc: "Every game you've played, with hours" },
-  { id: "favorites", label: "Favorites", icon: IcFavorites, group: 0, desc: "Games you've saved" },
+  { id: "favorites", label: "Favorites", icon: IcFavorites, group: 0, more: true, desc: "Games you've saved" },
   { id: "friends", label: "Friends", icon: IcFriends, group: 1, desc: "Who's online and what they're playing" },
   { id: "party", label: "Party", icon: IcParty, group: 1, more: true, desc: "Follow a friend into every server they join" },
-  { id: "servers", label: "Servers", icon: IcServers, group: 2, desc: "Pick a server, rejoin old ones, private links" },
-  { id: "performance", label: "Boost FPS", icon: IcPerformance, group: 3, desc: "Make Roblox run smoother and see your FPS and ping" },
+  { id: "servers", label: "Servers", icon: IcServers, group: 1, desc: "Pick a server, rejoin old ones, private links" },
+  { id: "performance", label: "Boost FPS", icon: IcPerformance, group: 1, desc: "Make Roblox run smoother and see your FPS and ping" },
   { id: "network", label: "Lag check", icon: IcNetwork, group: 3, more: true, desc: "Find out if lag is your Wi-Fi, your internet or the server" },
   { id: "hud", label: "In-game overlay", icon: IcHud, group: 3, more: true, desc: "FPS, ping and a crosshair shown on top of Roblox" },
   { id: "tweaks", label: "Game tweaks", icon: IcTweaks, group: 3, more: true, desc: "Extra Roblox settings, like an FPS cap and graphics options" },
-  { id: "themes", label: "Themes", icon: IcThemes, group: 3, desc: "Change Moony's colours" },
-  { id: "avatar", label: "Avatar", icon: IcAvatar, group: 3, desc: "Change your avatar and make pictures with auras" },
+  { id: "themes", label: "Themes", icon: IcThemes, group: 2, desc: "Change Moony's colours" },
+  { id: "avatar", label: "Avatar", icon: IcAvatar, group: 2, desc: "Change your avatar and make pictures with auras" },
   { id: "versions", label: "Roblox version", icon: IcVersions, group: 3, more: true, desc: "Use an older Roblox version or keep the one you have" },
   { id: "accounts", label: "Accounts", icon: IcAccounts, group: 4, desc: "Sign in and switch accounts" },
   { id: "settings", label: "Settings", icon: IcSettings, group: 4, desc: "Theme, launching, notifications, Discord" },
 ];
-export const NAV_GROUPS = ["Play", "Together", "Roblox", "Tools"];
+export const NAV_GROUPS = ["Play", "Play better", "Style"];
 const MORE_KEY = "moony:sb-more";
 
 // First-run setup: sign in, pick a few favourite games, choose Boost. Any step can be skipped.
@@ -271,23 +271,22 @@ export function Sidebar() {
   return (
     <aside className="sidebar sb" aria-label="Main">
       <button className="sb-brand" onClick={() => go("home")} aria-label="Moony home">
-        <svg viewBox="0 0 10 10" shapeRendering="crispEdges" width="26" height="27" aria-hidden="true"><defs><linearGradient id="sbm" x1="0" y1="0" x2="0" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0.18" style={{ stopColor: "var(--logo-1, #6cc4f5)" }} /><stop offset="0.55" style={{ stopColor: "var(--logo-2, #a8e4ff)" }} /><stop offset="1" style={{ stopColor: "var(--logo-3, #f2fbff)" }} /></linearGradient></defs><path fill="url(#sbm)" d="M0 1 H1 V0 H3 V1 H4 V2 H6 V1 H7 V0 H9 V1 H10 V10 H7 V5 H6 V6 H4 V5 H3 V10 H0 Z" /></svg>
+        <Wordmark height={24} />
       </button>
       <nav className="sb-nav">
         {found ? (found.length ? found.map(item) : <p className="sb-none">No page called “{q}”.</p>)
           : <>
             {NAV_GROUPS.map((g, gi) => (
-              <div key={g} className="sb-group"><span className="sb-h">{g}</span>{NAV.filter((n) => n.group === gi && !n.more).map(item)}</div>
+              <div key={g} className="sb-group" role="group" aria-label={g}>{NAV.filter((n) => n.group === gi && !n.more).map(item)}</div>
             ))}
             <div className="sb-group sb-more">
               <button className="sb-item sb-more-btn" aria-expanded={showMore} onClick={() => toggleMore()}><ChevronDown size={17} className={showMore ? "open" : ""} /><span>{showMore ? "Less" : "More"}</span></button>
-              {showMore && NAV.filter((n) => n.more).map(item)}
+              {showMore && <>{NAV.filter((n) => n.more).map(item)}<StudioButton /></>}
             </div>
           </>}
       </nav>
       {!found && <div className="sb-foot">{NAV.filter((n) => n.group === 4).map(item)}</div>}
       <SideNowPlaying />
-      <StudioButton />
       <AccountMenu />
     </aside>
   );
@@ -504,7 +503,7 @@ function PromoFrame() {
     <section className="rp-section">
       <div className="rp-head"><h3>Community</h3></div>
       <a className="rp-community" href={DISCORD_URL} target="_blank" rel="noreferrer">
-        <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden><path fill="#a8e4ff" transform="translate(3 3) scale(2.6)" d="M0 1H1V0H3V1H4V2H6V1H7V0H9V1H10V10H7V5H6V6H4V5H3V10H0Z" /></svg>
+        <Logo size={30} />
         <b>Join the Moony Discord</b>
         <small>Get help, share ideas and hear about updates first.</small>
         <span className="btn primary sm"><DiscordIcon size={14} /> Join</span>

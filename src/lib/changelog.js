@@ -1,5 +1,21 @@
 export const CHANGELOG = [
   {
+    version: "5.0.0",
+    title: "A new Moony",
+    items: [
+      "A new logo and a new look: night black with electric blue, a bolder font, flat buttons and real switches.",
+      "Home opens on one big game: the one you're playing, the one you played last, or what's popular right now, with Play, Pick a server and Boost.",
+      "FPS limit on the Boost FPS page: pick 60, 144, 240 or 360 in one tap.",
+      "Boost is now one clear button, and the page only shows stats once you've played.",
+      "Redeem codes: daily codes in the Moony Discord unlock themes. The Christmas advent runs until the 25th.",
+      "News from Moony now shows up as a small banner on Home.",
+      "A simpler sidebar: Play, Play better and Style, with the extra tools under More.",
+      "The installer has the new look too.",
+      "Momo's pop-ups are now off by default. Turn them on in Settings.",
+      "The old ice-blue look is still there as the Ice theme.",
+    ],
+  },
+  {
     version: "4.5.0",
     title: "Gradient themes and a friendlier Moony",
     items: [
