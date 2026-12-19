@@ -1,0 +1,92 @@
+{
+ "banner": {
+  "id": "advent-2026",
+  "title": "The Moony advent is on",
+  "text": "A new code every day until Christmas, only in the Discord. Each one unlocks a holiday theme.",
+  "buttons": [
+   {
+    "label": "Get today's code",
+    "url": "https://discord.gg/launchy"
+   },
+   {
+    "label": "Redeem",
+    "action": "redeem"
+   }
+  ],
+  "until": "2026-12-26T00:00:00"
+ },
+ "advent": [
+  {
+   "date": "2026-12-19",
+   "item": "candycane"
+  },
+  {
+   "date": "2026-12-20",
+   "item": "gingerbread"
+  },
+  {
+   "date": "2026-12-21",
+   "item": "evergreen"
+  },
+  {
+   "date": "2026-12-22",
+   "item": "cocoa"
+  },
+  {
+   "date": "2026-12-23",
+   "item": "polar"
+  },
+  {
+   "date": "2026-12-24",
+   "item": "silver"
+  },
+  {
+   "date": "2026-12-25",
+   "item": "moonygold"
+  }
+ ],
+ "codes": [
+  {
+   "hash": "42fc80ae96d362c8d96e99a3ce7536ad0a3001d8842af2061e6d9f94f5a2207f",
+   "item": "candycane",
+   "from": "2026-12-19",
+   "until": "2026-12-19"
+  },
+  {
+   "hash": "a369b2c8df3215734cdd444e7ffb36828f689fa03a459a64516271a3fbaf2bea",
+   "item": "gingerbread",
+   "from": "2026-12-20",
+   "until": "2026-12-20"
+  },
+  {
+   "hash": "1602cd5ac1b4fd54e32ab5e38b2faa0ca40aeb8351a7f7dd39f0744531f84a70",
+   "item": "evergreen",
+   "from": "2026-12-21",
+   "until": "2026-12-21"
+  },
+  {
+   "hash": "ac38b53eb863cf9f2621991c1e8585a69db1b0c1fac213200cbd8cbf1ee696c9",
+   "item": "cocoa",
+   "from": "2026-12-22",
+   "until": "2026-12-22"
+  },
+  {
+   "hash": "2f21129e49ed404fc8fd61921ea1db633e86a98f8d8f163070dbe09a207e0bed",
+   "item": "polar",
+   "from": "2026-12-23",
+   "until": "2026-12-23"
+  },
+  {
+   "hash": "83fb7b8476cc1542a6fe1acad92d858f18c005b9b992d010c0b32f4542fe95e4",
+   "item": "silver",
+   "from": "2026-12-24",
+   "until": "2026-12-24"
+  },
+  {
+   "hash": "5c2583b3e3c741d9039c5b9e9c98c63977d46d83d26cac06b6e4e9634cf0c906",
+   "item": "moonygold",
+   "from": "2026-12-25",
+   "until": "2026-12-25"
+  }
+ ]
+}
