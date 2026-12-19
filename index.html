@@ -13,15 +13,16 @@
 <meta property="og:description" content="Moony is a free, open-source Roblox launcher for Windows. Pick the server you join, see your FPS and ping in game, and follow your friends between servers.">
 <meta property="og:image" content="https://moonylauncher.xyz/img/og.jpg?v=6">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0e0f13">
+<meta name="theme-color" content="#08080a">
 <link rel="icon" href="img/mark.svg?v=6" type="image/svg+xml"><link rel="icon" href="img/icon.png?v=6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=6">
 <link rel="stylesheet" href="brand.css?v=2">
+<link rel="stylesheet" href="bw.css?v=1">
 </head>
-<body>
+<body class="bw">
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav">
   <a class="nav-logo" href="index.html" aria-label="Moony home"><svg class="wm" viewBox="0 161 5174 859" fill="currentColor" role="img" aria-label="Moony"><g transform="translate(0 165) scale(0.9942) translate(-138 -138)"><path d="M276.0 180.0H724.0A96 96 0 0 1 820.0 276.0V724.0A96 96 0 0 1 724.0 820.0H276.0A96 96 0 0 1 180.0 724.0V276.0A96 96 0 0 1 276.0 180.0ZM459.6 323.8A205 205 0 1 0 668.2 566.3A160 160 0 0 1 459.6 323.8Z" fill-rule="evenodd" transform="rotate(-12 500 500)"/></g><path d="M25 247H254L272 359Q273 357 275 355Q312 293 367.0 261.5Q422 230 486 230Q566 230 622.0 263.0Q678 296 708 356Q710 361 712 366Q715 361 719 355Q756 293 810.5 261.5Q865 230 929 230Q1009 230 1065.5 263.0Q1122 296 1151.5 356.5Q1181 417 1181 498V820H952V531Q952 475 925.5 445.0Q899 415 850 415Q815 415 789.5 431.0Q764 447 750.5 476.0Q737 505 737 546V820H508V531Q508 475 481.5 445.0Q455 415 406 415Q371 415 345.5 431.0Q320 447 306.5 476.0Q293 505 293 546V820H64V449ZM1596 837Q1485 837 1401.0 799.0Q1317 761 1270.0 692.5Q1223 624 1223 534Q1223 442 1270.0 373.5Q1317 305 1401.0 267.5Q1485 230 1597 230Q1708 230 1792.0 267.5Q1876 305 1922.5 373.5Q1969 442 1969 534Q1969 624 1922.5 692.5Q1876 761 1792.0 799.0Q1708 837 1596 837ZM1597 669Q1642 669 1673.5 653.0Q1705 637 1721.5 606.5Q1738 576 1738 534Q1738 491 1721.5 460.5Q1705 430 1673.5 414.0Q1642 398 1597 398Q1552 398 1520.0 414.0Q1488 430 1471.5 460.5Q1455 491 1455 533Q1455 576 1471.5 606.5Q1488 637 1520.0 653.0Q1552 669 1597 669ZM2367 837Q2256 837 2172.0 799.0Q2088 761 2041.0 692.5Q1994 624 1994 534Q1994 442 2041.0 373.5Q2088 305 2172.0 267.5Q2256 230 2368 230Q2479 230 2563.0 267.5Q2647 305 2693.5 373.5Q2740 442 2740 534Q2740 624 2693.5 692.5Q2647 761 2563.0 799.0Q2479 837 2367 837ZM2368 669Q2413 669 2444.5 653.0Q2476 637 2492.5 606.5Q2509 576 2509 534Q2509 491 2492.5 460.5Q2476 430 2444.5 414.0Q2413 398 2368 398Q2323 398 2291.0 414.0Q2259 430 2242.5 460.5Q2226 491 2226 533Q2226 576 2242.5 606.5Q2259 637 2291.0 653.0Q2323 669 2368 669ZM2763 247H2992L3011 361Q3013 358 3015 355Q3054 293 3111.0 261.5Q3168 230 3235 230Q3319 230 3377.0 263.0Q3435 296 3466.5 356.5Q3498 417 3498 498V820H3268V531Q3268 475 3238.5 445.0Q3209 415 3155 415Q3117 415 3089.0 431.0Q3061 447 3046.0 476.0Q3031 505 3031 546V820H2802V449ZM3770 1002Q3702 1002 3650.5 985.5Q3599 969 3549 933V777Q3599 809 3642.0 823.0Q3685 837 3736 837Q3778 837 3810 819Q3840 802 3861 755H3757L3521 247H3773L3919 612L4069 247H4312L4044 822Q4013 889 3968.5 929.0Q3924 969 3873.0 985.5Q3822 1002 3770 1002Z" transform="translate(864 0)"/></svg></a>
@@ -32,28 +33,60 @@
   <button class="menu-btn" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
 </header>
 <main id="main">
-<div class="wrap">
-  <section class="h5">
-    <div>
-      <a class="h5-ver" href="changelog.html">Moony <span data-version>4.5.0</span>: see what's new</a>
-      <h1>Pick your server. Keep your frames.</h1>
-      <p class="lede">Moony is a free Roblox launcher for Windows. See every server's ping before you join, follow friends into their game, and turn on Boost while you play.</p>
+  <section class="m-hero">
+    <div class="m-mosaic" aria-hidden="true"><div><img src="img/games/g111958650.webp" alt="" loading="eager"><img src="img/games/g1686885941.webp" alt="" loading="eager"><img src="img/games/g2440500124.webp" alt="" loading="eager"><img src="img/games/g245662005.webp" alt="" loading="eager"><img src="img/games/g3317771874.webp" alt="" loading="eager"><img src="img/games/g383310974.webp" alt="" loading="eager"><img src="img/games/g5203828273.webp" alt="" loading="eager"><img src="img/games/g601130232.webp" alt="" loading="eager"><img src="img/games/g6035872082.webp" alt="" loading="eager"><img src="img/games/g66654135.webp" alt="" loading="eager"><img src="img/games/g111958650.webp" alt="" loading="eager"><img src="img/games/g1686885941.webp" alt="" loading="eager"><img src="img/games/g2440500124.webp" alt="" loading="eager"><img src="img/games/g245662005.webp" alt="" loading="eager"><img src="img/games/g3317771874.webp" alt="" loading="eager"><img src="img/games/g383310974.webp" alt="" loading="eager"><img src="img/games/g5203828273.webp" alt="" loading="eager"><img src="img/games/g601130232.webp" alt="" loading="eager"><img src="img/games/g6035872082.webp" alt="" loading="eager"><img src="img/games/g66654135.webp" alt="" loading="eager"></div></div>
+    <div class="m-hero-in">
+      <a class="m-proof" href="#" data-discord><span class="m-faces" aria-hidden="true"><i>F</i><i>N</i><i>L</i></span><span><b data-dls>123</b> downloads</span><span class="m-dot"></span><span><b data-members>51</b> on Discord</span></a>
+      <h1>The Roblox launcher<br><b>that picks your server.</b></h1>
+      <p class="lede">See every server's ping before you join, follow friends into their game, and set your FPS cap. Free, open source, for Windows.</p>
       <div class="hero-cta">
         <a class="btn btn-light lg" href="download.html" data-download><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zm0 13L10.5 19.6v-7.1H3zm8.5 1.2L21 21v-8.5h-9.5zm0-15.4V11.5H21V3z"/></svg>Download for Windows</a>
         <a class="btn btn-ghost lg" href="#" data-discord>Join the Discord</a>
       </div>
-      <p class="h5-note">Free and open source. <span data-size>12 MB</span>, for Windows 10 and 11. No ads.</p>
+      <p class="h5-note">Moony <span data-version>5.0.1</span> · <span data-size>12 MB</span> · Windows 10 and 11 · No ads</p>
     </div>
-    <div class="h5-shot"><div class="window"><img src="img/v5/home.webp" alt="Moony's Home page: the game you'll play next with Play, Pick a server and Boost, and your friends below" width="1440" height="900" fetchpriority="high"></div></div>
+    <div class="m-shot"><img src="img/v5/home.webp" alt="Moony's Home page: the game you'll play next with Play, Pick a server and Boost, and your friends below" width="1440" height="900" fetchpriority="high"></div>
+  </section>
+<div class="wrap">
+  <section class="m-sec" id="showcase">
+    <div class="m-head"><h2>See it <b>in action.</b></h2><p>Real recordings of Moony. Tap a clip for sound.</p></div>
+    <div class="m-clips"><figure class="m-clip"><video src="video/clip-fps.mp4" poster="video/clip-fps.webp" muted loop playsinline preload="none" width="540" height="960"></video><button class="m-sound" aria-label="Play Boost FPS with sound"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button><figcaption><b>Boost FPS</b><span>Set your FPS cap and give Roblox your CPU first.</span></figcaption></figure><figure class="m-clip"><video src="video/clip-ping.mp4" poster="video/clip-ping.webp" muted loop playsinline preload="none" width="540" height="960"></video><button class="m-sound" aria-label="Play Server picker with sound"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button><figcaption><b>Server picker</b><span>Every server's ping before you join.</span></figcaption></figure><figure class="m-clip"><video src="video/clip-friends.mp4" poster="video/clip-friends.webp" muted loop playsinline preload="none" width="540" height="960"></video><button class="m-sound" aria-label="Play Friends with sound"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button><figcaption><b>Friends</b><span>Join friends in one click, same server.</span></figcaption></figure><figure class="m-clip"><video src="video/clip-looks.mp4" poster="video/clip-looks.webp" muted loop playsinline preload="none" width="540" height="960"></video><button class="m-sound" aria-label="Play Looks with sound"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button><figcaption><b>Looks</b><span>22 themes, cursors and crosshairs.</span></figcaption></figure></div>
+    <div class="m-wide"><video src="video/moony5-showcase.mp4" poster="video/moony5-showcase.webp" controls preload="none" playsinline width="1920" height="1080"></video><p><b>The full tour.</b> The ten pages you will use most, in under a minute.</p></div>
   </section>
 
-  <section class="s5" id="showcase">
-    <div class="s5-head"><h2>Moony 5 in under a minute.</h2><p>The ten pages you will use most. Sound on.</p></div>
-    <div class="window showcase"><video src="video/moony5-showcase.mp4" poster="video/moony5-showcase.webp" controls preload="none" playsinline width="1920" height="1080"></video></div>
+  <section class="m-sec">
+    <div class="m-head"><h2>Built for <b>how you play.</b></h2><p>Four things Moony does before Roblox even opens.</p></div>
+    <div class="m-bento">
+      <article class="m-card big">
+        <div class="m-ui m-servers" aria-hidden="true">
+          <div><span>Frankfurt, DE</span><span>24 / 30</span><b class="g">35 ms</b></div>
+          <div class="on"><span>London, GB</span><span>27 / 30</span><b class="g">41 ms</b><em>Fast join</em></div>
+          <div><span>Ashburn, US</span><span>18 / 30</span><b class="y">107 ms</b></div>
+          <div><span>Singapore, SG</span><span>30 / 30</span><b class="r">189 ms</b></div>
+        </div>
+        <h3>Every server's ping</h3><p>See ping, players and city for each server. Fast join takes the lowest ping with room.</p>
+      </article>
+      <article class="m-card">
+        <div class="m-ui m-friends" aria-hidden="true">
+          <div><i>F</i><span><b>frostbyte</b>Brookhaven</span><em>Join</em></div>
+          <div><i>N</i><span><b>nxva_09</b>Murder Mystery 2</span><em>Join</em></div>
+          <div class="off"><i>J</i><span><b>Juno</b>Offline</span></div>
+        </div>
+        <h3>Follow friends</h3><p>Join the exact server a friend is in, in one click.</p>
+      </article>
+      <article class="m-card">
+        <div class="m-ui m-fps" aria-hidden="true"><span>60</span><span>144</span><span class="on">240</span><span>360</span></div>
+        <h3>Your FPS cap</h3><p>Pick 60, 144, 240 or 360 in one tap, and Boost gives Roblox your CPU first.</p>
+      </article>
+      <article class="m-card wide">
+        <div class="m-ui m-lag" aria-hidden="true"><div><small>Your Wi-Fi</small><b>2 ms</b></div><div><small>Your internet</small><b>14 ms</b></div><div class="bad"><small>Roblox server</small><b>189 ms</b></div></div>
+        <h3>Find where lag comes from</h3><p>Lag check tells you if it's your Wi-Fi, your internet or the Roblox server, so you know whether to switch.</p>
+      </article>
+    </div>
   </section>
 
   <section class="s5" id="features">
-    <div class="s5-head"><h2>See every page before you install.</h2><p>These are real screenshots of Moony. Pick a page to look around.</p></div>
+    <div class="s5-head m-head"><h2>Every page, <b>before you install.</b></h2><p>These are real screenshots of Moony. Pick a page to look around.</p></div>
     <div class="explorer">
       <div class="ex-tabs" role="tablist" aria-label="Moony pages">
         <button class="ex-tab" role="tab" id="ex-home" aria-selected="true" aria-controls="ex-panel" data-ex="home">Home</button>
@@ -74,7 +107,7 @@
   </section>
 
   <section class="s5">
-    <div class="s5-head"><h2>Small things you'll use every day.</h2></div>
+    <div class="s5-head m-head"><h2>Small things <b>you'll use every day.</b></h2></div>
     <ul class="small5">
       <li><b>Discord status</b><span>Shows the game you're in, with a Join button for friends.</span></li>
       <li><b>Auto-rejoin</b><span>Disconnected? Moony puts you back in the same server.</span></li>
@@ -140,6 +173,25 @@
     t.addEventListener("click", () => show(t));
     t.addEventListener("keydown", (e) => { const d = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0; if (!d) return; e.preventDefault(); const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); show(n); });
   });
+})();
+</script>
+<script>
+// Clips: muted preview on hover, the play button restarts it with sound. One clip plays at a time.
+(() => {
+  const clips = [...document.querySelectorAll(".m-clip")];
+  const stop = (c) => { const v = c.querySelector("video"); v.pause(); v.muted = true; c.classList.remove("playing"); };
+  clips.forEach((c) => {
+    const v = c.querySelector("video");
+    if (matchMedia("(hover: hover)").matches) { c.addEventListener("mouseenter", () => { if (!c.classList.contains("playing")) v.play().catch(() => {}); }); c.addEventListener("mouseleave", () => { if (!c.classList.contains("playing")) v.pause(); }); }
+    c.addEventListener("click", () => {
+      if (c.classList.contains("playing")) return stop(c);
+      clips.forEach((o) => o !== c && stop(o));
+      v.currentTime = 0; v.muted = false; v.loop = false; v.play().catch(() => {}); c.classList.add("playing");
+    });
+    v.addEventListener("ended", () => { stop(c); v.loop = true; });
+  });
+  // Live Discord member count from the public invite.
+  fetch("https://discord.com/api/v9/invites/launchy?with_counts=true").then((r) => r.json()).then((d) => { if (d.approximate_member_count) document.querySelectorAll("[data-members]").forEach((e) => (e.textContent = d.approximate_member_count)); }).catch(() => {});
 })();
 </script>
 </body>
