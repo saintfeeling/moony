@@ -194,7 +194,7 @@ async fn ipc(app: tauri::AppHandle, channel: String, args: Vec<Value>) -> Result
         }
         "discord:status" => Ok(json!(discord::status())),
         "discord:set" => { let v = a(0); let _ = tokio::task::spawn_blocking(move || discord::set(&v)).await; Ok(json!(true)) }
-        "splash:open" => splash::open(&app, a(0).as_str().unwrap_or("#8b7dff"), a(1).as_str().unwrap_or("")).map(|_| json!(true)),
+        "splash:open" => splash::open(&app, a(0).as_str().unwrap_or("#3a66f5"), a(1).as_str().unwrap_or("")).map(|_| json!(true)),
         "splash:set" => { splash::set(&app, &a(0)); Ok(json!(true)) }
         "splash:close" => { splash::close(&app, a(0).as_u64().unwrap_or(0)); Ok(json!(true)) }
         "splash:cancel" => { splash::cancel(&app); Ok(json!(true)) }

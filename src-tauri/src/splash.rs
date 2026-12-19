@@ -8,7 +8,7 @@ pub fn open(app: &tauri::AppHandle, accent: &str, opts: &str) -> Result<(), Stri
     let opts: String = opts.chars().filter(|c| c.is_ascii_alphanumeric() || "-_.~%=&".contains(*c)).take(600).collect();
     CANCELLED.store(false, Ordering::SeqCst);
     if let Some(w) = app.get_webview_window("splash") { let _ = w.close(); }
-    let accent = if accent.len() == 7 && accent.starts_with('#') && accent[1..].chars().all(|c| c.is_ascii_hexdigit()) { accent.to_string() } else { "#8b7dff".into() };
+    let accent = if accent.len() == 7 && accent.starts_with('#') && accent[1..].chars().all(|c| c.is_ascii_hexdigit()) { accent.to_string() } else { "#3a66f5".into() };
     WebviewWindowBuilder::new(app, "splash", WebviewUrl::App(format!("splash.html?accent={}&{}", accent.replace('#', "%23"), opts).into()))
         .title("Moony")
         .inner_size(440.0, 330.0)

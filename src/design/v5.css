@@ -205,3 +205,63 @@
 /* Old pixel-M leftovers become the moon */
 .frame.nf.fx.re.v5 .re-orbit-ring .m { -webkit-mask: none !important; mask: none !important; border-radius: 50% !important; }
 .frame.nf.fx.re.v5 .rn-mark { display: inline-grid; place-items: center; color: var(--v5-tx); }
+
+/* Game cards: a hovered card grows over its neighbours, so its text needs a floor of its own (their titles and stats
+   showed through), and the stats row stays on one line: the date gives way first, the rating never does. */
+.frame.v5 .gc.wide .gc-body { background: var(--v5-bg); border-radius: 0 0 10px 10px; padding-bottom: 6px !important; }
+.frame.v5 .gc-meta { overflow: hidden; }
+.frame.v5 .gc-meta > span { flex-shrink: 0; }
+.frame.v5 .gc-meta > span:not(.gc-live):not(.gc-rate) { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; display: block; }
+
+/* ---------- Settings: one page, five sections ---------- */
+.frame.v5 .set5 .settings-layout { grid-template-columns: 200px minmax(0, 760px) !important; gap: 48px !important; }
+.frame.v5 .set5 .settings-nav { gap: 2px !important; padding-top: 30px !important; }
+.frame.v5 .set5 .settings-title { font: 800 26px/1 var(--v5-display) !important; letter-spacing: -.03em; margin: 0 0 16px !important; color: var(--v5-tx); }
+.frame.v5 .set5 .set-search { margin-bottom: 14px !important; }
+.frame.v5 .set5 .settings-nav > button { position: relative; height: 36px; padding: 0 12px !important; gap: 10px; border-radius: 8px !important; background: none !important; box-shadow: none !important; color: var(--v5-mute) !important; font-weight: 600; transition: color .15s, background-color .15s; }
+.frame.v5 .set5 .settings-nav > button:hover { color: var(--v5-tx) !important; background: rgba(255, 255, 255, .04) !important; }
+.frame.v5 .set5 .settings-nav > button.on { color: var(--v5-tx) !important; background: rgba(255, 255, 255, .06) !important; }
+.frame.v5 .set5 .settings-nav > button.on::before { content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 3px; border-radius: 2px; background: var(--v5-ac); }
+.frame.v5 .set5 .settings-nav > button.on svg { color: var(--v5-ac) !important; }
+.frame.v5 .set5 .settings-nav > .set-reset-all { margin-top: 18px; height: 32px; font-size: 12.5px; color: var(--v5-mute) !important; opacity: .8; }
+.frame.v5 .set5 .settings-nav > .set-reset-all:hover { color: #ff6b7d !important; opacity: 1; }
+.frame.v5 .set5 .settings-panel { padding: 30px 0 120px !important; animation: none !important; }
+
+.frame.v5 .set-status { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--v5-line); border-radius: 12px; background: var(--v5-card); margin-bottom: 36px; overflow: hidden; }
+.frame.v5 .set-status > div { padding: 14px 16px; min-width: 0; }
+.frame.v5 .set-status > div + div { border-left: 1px solid var(--v5-line); }
+.frame.v5 .set-status small { display: block; font-size: 11.5px; color: var(--v5-mute); margin-bottom: 5px; }
+.frame.v5 .set-status b { display: flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 650; color: var(--v5-tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.frame.v5 .set-status i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--v5-mute); opacity: .5; }
+.frame.v5 .set-status .ok i { background: #3ddc84; opacity: 1; }
+.frame.v5 .set-status .warn i { background: var(--v5-ac); opacity: 1; }
+
+.frame.v5 .set5 .set-sec { scroll-margin-top: 64px; margin: 0 0 44px; }
+.frame.v5 .set5 .set-sec-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 16px; }
+.frame.v5 .set5 .set-ic { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: color-mix(in srgb, var(--v5-ac) 16%, transparent); color: var(--v5-ac); }
+.frame.v5 .set5 .set-sec-head h2 { margin: 0; font: 800 19px/1.15 var(--v5-display); letter-spacing: -.02em; color: var(--v5-tx); }
+.frame.v5 .set5 .set-sec-head p { margin: 4px 0 0; font-size: 13.5px; color: var(--v5-mute); }
+.frame.v5 .set5 .set-sec .settings-group + .settings-group { margin-top: 12px; }
+.frame.v5 .set5 .ap-sec > header h3, .frame.v5 .set5 .sub-title { font: 650 12.5px/1 Inter, sans-serif !important; color: var(--v5-mute) !important; margin: 20px 0 10px !important; display: flex; align-items: center; gap: 7px; text-transform: none; letter-spacing: 0; }
+.frame.v5 .set5 .ap-sec:first-child > header h3 { margin-top: 0 !important; }
+.frame.v5 .set5 .set-none { padding: 40px 0; color: var(--v5-mute); }
+@media (max-width: 1240px) { .frame.v5 .set-status { grid-template-columns: repeat(2, minmax(0, 1fr)); } .frame.v5 .set-status > div:nth-child(3) { border-left: 0; } .frame.v5 .set-status > div:nth-child(n+3) { border-top: 1px solid var(--v5-line); } }
+
+/* ---------- Library cards: same shape as the game cards on Home ---------- */
+.frame.v5 .lib-grid:not(.list) .lib-card { padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; transform: none !important; cursor: pointer; min-width: 0; }
+.frame.v5 .lib-grid:not(.list) .lib-art { position: relative; border-radius: 12px !important; overflow: hidden; box-shadow: 0 0 0 1px var(--v5-line); transition: box-shadow .2s; }
+.frame.v5 .lib-grid:not(.list) .lib-card:hover .lib-art { box-shadow: 0 0 0 2px color-mix(in srgb, var(--v5-ac) 70%, transparent); }
+.frame.v5 .lib-grid:not(.list) .lib-art img { transition: scale .3s cubic-bezier(.2, 0, 0, 1); }
+.frame.v5 .lib-grid:not(.list) .lib-card:hover .lib-art img { scale: 1.04; }
+.frame.v5 .lib-grid:not(.list) .lib-card > b { display: block; margin: 10px 2px 0; font: 650 14px/1.25 Inter, sans-serif; color: var(--v5-tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.frame.v5 .lib-meta { display: flex; align-items: center; gap: 10px; min-width: 0; margin: 4px 2px 0 !important; font-size: 12px; color: var(--v5-mute) !important; overflow: hidden; }
+.frame.v5 .lib-meta > span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex: none; }
+.frame.v5 .lib-meta > .lib-when { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; display: block; }
+/* Heart and play sit on the art only on hover (always shown on a favorite's heart), clear of the picture's edges. */
+.frame.v5 .lib-grid:not(.list) .lib-art :is(.tile-fav, .tile-play) { position: absolute; opacity: 0; transition: opacity .15s, scale .15s; }
+.frame.v5 .lib-grid:not(.list) .lib-card:is(:hover, :focus-within) .lib-art :is(.tile-fav, .tile-play), .frame.v5 .lib-grid:not(.list) .lib-art .tile-fav.on { opacity: 1; }
+.frame.v5 .lib-grid:not(.list) .lib-art .tile-fav { top: 8px !important; right: 8px !important; left: auto !important; bottom: auto !important; width: 30px; height: 30px; border-radius: 8px !important; background: rgba(0, 0, 0, .55) !important; color: #fff !important; border: 0 !important; display: grid; place-items: center; backdrop-filter: none !important; }
+.frame.v5 .lib-grid:not(.list) .lib-art .tile-fav.on { color: #ff5a7a !important; }
+.frame.v5 .lib-grid:not(.list) .lib-art .tile-play { right: 8px !important; bottom: 8px !important; left: auto !important; top: auto !important; width: 38px; height: 38px; border-radius: 10px !important; background: var(--v5-ac) !important; color: var(--v5-on-ac) !important; border: 0 !important; box-shadow: 0 4px 14px rgba(0, 0, 0, .4) !important; display: grid; place-items: center; }
+.frame.v5 .lib-grid:not(.list) .lib-art .tile-play:active { scale: .96; }
+.frame.v5 .lib-bar { flex-wrap: wrap; row-gap: 10px; }

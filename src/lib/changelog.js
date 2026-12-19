@@ -1,5 +1,15 @@
 export const CHANGELOG = [
   {
+    version: "5.0.1",
+    title: "A new Settings page",
+    items: [
+      "Settings is one page with five sections, a status bar for Moony, Roblox, your account and Discord, and a menu that jumps between them.",
+      "Library cards look like the game cards on Home, and say \"Played 12 hours ago\" instead of \"Not played\".",
+      "The window that shows while Roblox opens has the new logo and look, wraps long messages, and turns red when something fails.",
+      "Hovering a game card no longer shows the next card's name and stats through it.",
+    ],
+  },
+  {
     version: "5.0.0",
     title: "A new Moony",
     items: [

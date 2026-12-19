@@ -88,8 +88,9 @@ export default function Library() {
                 </div>
                 <b title={g.name}>{cleanName(g.name || "Game")}</b>
                 <div className="lib-meta">
-                  <span><Clock size={11} /> {g.seconds ? duration(g.seconds) : "Not played"}</span>
-                  {g.lastPlayed > 0 && <span>{ago(g.lastPlayed)}</span>}
+                  {/* Launched but no tracked time used to read "Not played · 12 hours ago". */}
+                  {g.seconds ? <span><Clock size={11} /> {duration(g.seconds)}</span> : null}
+                  {g.lastPlayed > 0 ? <span className="lib-when">{g.seconds ? ago(g.lastPlayed) : `Played ${ago(g.lastPlayed)}`}</span> : !g.seconds && <span className="lib-when">Not played yet</span>}
                 </div>
               </div>
             );

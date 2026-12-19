@@ -79,7 +79,7 @@ let splashTimer = null, splashOff = null;
 const splash = (s) => rust("splash:set", s).catch(() => {});
 async function launch({ placeId, accountId, followUserId, jobId, linkCode, name, icon }) {
   const title = (followUserId ? `Joining ${name || "your friend"}` : name || "Roblox").slice(0, 80);
-  const opened = rust("splash:open", prefs.accent || "#8b7dff", splashOpts()).catch(() => {});
+  const opened = rust("splash:open", prefs.accent || "#3a66f5", splashOpts()).catch(() => {});
   opened.then(() => splash({ title, image: /^https:\/\/[a-z0-9.-]*rbxcdn\.com\//i.test(icon || "") ? icon : null, foot: "Moony" }));
   clearTimeout(splashTimer); splashTimer = setTimeout(() => rust("splash:close", 0), 45000);
   splashOff?.(); splashOff = on("launch:progress")((p) => splash(p.total ? { step: `${p.phase} ${mb(p.done)} / ${mb(p.total)} MB`, progress: 8 + (p.done / p.total) * 45, foot: "Updating Roblox" } : { step: p.phase, progress: null }));
@@ -138,9 +138,10 @@ tracker.on("start", async (s) => {
   rust("splash:close", 500).catch(() => {});
   nowPlaying = { universeId: s.universeId, placeId: s.placeId, jobId: s.jobId, name: null, icon: null, startedAt: s.startedAt };
   if (s.universeId) {
-    try { const g = await roblox.gameDetails(s.universeId); nowPlaying = { ...nowPlaying, name: g.name, icon: g.icon }; tracker.setMeta(s.universeId, { name: g.name, icon: g.icon, placeId: g.placeId }); } catch { /* best effort: ignore */ }
+    // The lookup can finish after you left; a stale answer used to bring back "playing" for good.
+    try { const g = await roblox.gameDetails(s.universeId); if (tracker.current?.jobId !== s.jobId) return; nowPlaying = { ...nowPlaying, name: g.name, icon: g.icon }; tracker.setMeta(s.universeId, { name: g.name, icon: g.icon, placeId: g.placeId }); } catch { /* best effort: ignore */ }
   }
-  emit("game:now", nowPlaying);
+  if (tracker.current?.jobId === s.jobId) emit("game:now", nowPlaying);
   updateDiscord();
 });
 let perf = null, perfLog = null, perfTimer = null, liteOn = false;
@@ -196,7 +197,7 @@ async function handleLink(uri) {
   if (!/^roblox(-player)?:/i.test(String(uri))) return;
   if (/^roblox-player:/i.test(uri)) {
     const parts = Object.fromEntries(uri.replace(/^roblox-player:/i, "").split("+").map((kv) => { const i = kv.indexOf(":"); return [kv.slice(0, i), kv.slice(i + 1)]; }));
-    await rust("splash:open", prefs.accent || "#8b7dff", splashOpts()).catch(() => {});
+    await rust("splash:open", prefs.accent || "#3a66f5", splashOpts()).catch(() => {});
     splash({ title: parts.launchmode === "app" ? "Roblox" : "Joining game", step: "Checking for Roblox updates…", progress: 8, foot: "Moony bootstrapper" });
     splashOff?.(); splashOff = on("launch:progress")((p) => splash(p.total ? { step: `${p.phase} ${mb(p.done)} / ${mb(p.total)} MB`, progress: 8 + (p.done / p.total) * 50 } : { step: p.phase, progress: null }));
     try {
@@ -269,7 +270,7 @@ if (window.__TAURI_INTERNALS__ && !window.orbit) {
     launch: (opts) => launch(typeof opts === "object" ? opts : { placeId: opts }),
     install: () => Promise.resolve(null),
     setFps: (fps) => setFps(fps),
-    splashPreview: async (loading) => { const keep = prefs.loading; prefs.loading = loading; await rust("splash:open", prefs.accent || "#8b7dff", splashOpts()).catch(() => {}); prefs.loading = keep; rust("splash:set", { title: "Preview", step: "Joining server…", progress: 62, foot: "This is how your loading screen looks", channel: "LIVE", version: "" }).catch(() => {}); rust("splash:close", 5000).catch(() => {}); },
+    splashPreview: async (loading) => { const keep = prefs.loading; prefs.loading = loading; await rust("splash:open", prefs.accent || "#3a66f5", splashOpts()).catch(() => {}); prefs.loading = keep; rust("splash:set", { title: "Preview", step: "Joining server…", progress: 62, foot: "This is how your loading screen looks", channel: "LIVE", version: "" }).catch(() => {}); rust("splash:close", 5000).catch(() => {}); },
     savePicture: (name, b64) => rust("fs:savePicture", name, b64),
     perf: { get: () => perfLoad(), live: () => Promise.resolve(perf), onLive: on("perf:live"), onUpdate: on("perf:update"), boostNow: () => rust("boost:on", prefs.boostClose || []), apps: () => rust("boost:apps"), clear: () => { perfLog = { sessions: [] }; return rust("store:set", "perf", perfLog); } },
     net: { probe: (host, count) => rust("net:probe", host, count) },

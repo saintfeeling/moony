@@ -56,11 +56,12 @@ import { displayApi, isDesktop, notifyApi, robloxInstall, startupApi } from "../
 import { Segmented, Select, Slider, Toggle } from "../components/ui";
 import { REGIONS } from "../lib/regions";
 import { useUpdate } from "../components/UpdateBanner";
+import { CHANGELOG } from "../lib/changelog";
 
 const UPD = { checking: "Checking…", downloading: "Downloading update…", latest: "You're up to date", ready: "Update ready", error: "Couldn't check", disabled: "Updates not set up in this build", idle: "" };
 function UpdateRow() {
   const s = useUpdate();
-  const desc = `Moony ${s?.current || "1.0.0"} · ${isDesktop ? "Desktop" : "Browser preview"}${s?.status && UPD[s.status] ? " · " + UPD[s.status] : ""}${s?.error ? ` (${s.error})` : ""}`;
+  const desc = `Moony ${s?.current || CHANGELOG[0].version} · ${isDesktop ? "Desktop" : "Browser preview"}${s?.status && UPD[s.status] ? " · " + UPD[s.status] : ""}${s?.error ? ` (${s.error})` : ""}`;
   return (
     <Row title="Version" desc={desc}>
       {s?.status === "ready"
@@ -70,44 +71,22 @@ function UpdateRow() {
   );
 }
 
+// Five sections on one scrolling page. Each section stacks the old panels, so every setting keeps its own code.
 const CATS = [
-  { id: "general", label: "General", icon: SlidersHorizontal, group: "App" },
-  { id: "appearance", label: "Display", icon: Palette, group: "App" },
-  { id: "updates", label: "Updates", icon: Download, group: "App" },
-  { id: "roblox", label: "Roblox", icon: Swords, group: "Roblox" },
-  { id: "launch", label: "Launching", icon: Gamepad2, group: "Roblox" },
-  { id: "hud", label: "HUD", icon: LayoutDashboard, group: "Roblox" },
-  { id: "performance", label: "Performance", icon: Rocket, group: "Roblox" },
-  { id: "accounts", label: "Accounts", icon: UsersRound, group: "You" },
-  { id: "discord", label: "Discord", icon: MessageCircle, group: "You" },
-  { id: "notifications", label: "Notifications", icon: Bell, group: "You" },
-  { id: "privacy", label: "Privacy", icon: Lock, group: "You" },
-  { id: "advanced", label: "Advanced", icon: Wrench, group: "You" },
+  { id: "general", label: "General", icon: SlidersHorizontal, desc: "How Moony starts, closes and updates.", parts: () => <><General /><Updates /></> },
+  { id: "look", label: "Look", icon: Palette, desc: "Your background, interface size and motion.", parts: () => <Appearance /> },
+  { id: "play", label: "Playing", icon: Gamepad2, desc: "What happens when you press Play, and while you're in a game.", parts: () => <><Launch /><BoostCat /><HudCat /></> },
+  { id: "social", label: "Discord and alerts", icon: MessageCircle, desc: "Your Discord status and Windows notifications.", parts: () => <><Discord /><Notifications /></> },
+  { id: "you", label: "Accounts and data", icon: UsersRound, desc: "Linked accounts, what Moony remembers, and resets.", parts: () => <><AccountsCat /><Privacy /><Advanced /></> },
 ];
-const CAT_DESC = {
-  general: "How Moony opens and lays itself out.",
-  appearance: "Your background, interface size and motion.",
-  updates: "Moony updates itself in the background and asks before restarting.",
-  roblox: "The Roblox Player on this PC and the engine settings Moony can change.",
-  launch: "What happens when you press Play.",
-  hud: "The overlay Moony shows on top of Roblox while you play.",
-  performance: "Boost mode, stretched resolution and session stats.",
-  accounts: "The Roblox accounts linked on this computer.",
-  discord: "Show what you're playing on your Discord profile.",
-  notifications: "Windows notifications about friends and games.",
-  privacy: "What Moony remembers, and how to clear it.",
-  advanced: "Resets and keyboard shortcuts.",
-};
+const OLD = { appearance: "look", updates: "general", roblox: "play", launch: "play", hud: "play", performance: "play", discord: "social", notifications: "social", accounts: "you", privacy: "you", advanced: "you" };
 
 const Row = ({ title, desc, children }) => (
   <div className="setting"><div><b>{title}</b>{desc && <small>{desc}</small>}</div><div className="setting-ctl">{children}</div></div>
 );
 
-const PANELS = { general: General, appearance: Appearance, updates: Updates, roblox: Performance, launch: Launch, hud: HudCat, performance: BoostCat, accounts: AccountsCat, notifications: Notifications, discord: Discord, privacy: Privacy, advanced: Advanced };
-
-// Search shows every section and hides the rows that don't match.
-function SearchResults({ q }) {
-  const ref = useRef(null);
+// Search hides the rows that don't match, in place.
+function useFilter(ref, q) {
   const [none, setNone] = useState(false);
   useEffect(() => {
     const root = ref.current; if (!root) return;
@@ -117,63 +96,64 @@ function SearchResults({ q }) {
       let any = false;
       sec.querySelectorAll(".setting").forEach((row) => {
         const label = [...row.querySelectorAll(":scope > div:not(.setting-ctl) > :is(b, small)")].map((x) => x.textContent).join(" ").toLowerCase();
-        const hit = !!label && words.every((w) => label.includes(w)); row.hidden = !hit; if (hit) { any = true; shown++; }
+        const hit = !words.length || (!!label && words.every((w) => label.includes(w))); row.hidden = !hit; if (hit) { any = true; shown++; }
       });
-      // Groups inside a section (like Display's Background, Look, Interface) hide when none of their rows match.
-      sec.querySelectorAll(".ap-sec").forEach((g) => { g.hidden = !g.querySelector(".setting:not([hidden])"); });
+      sec.querySelectorAll(".ap-sec, .settings-group, .sub-title, .steps").forEach((g) => { g.hidden = words.length > 0 && !g.querySelector?.(".setting:not([hidden])"); });
       sec.hidden = !any;
     });
-    setNone(!shown);
+    setNone(words.length > 0 && !shown);
   });
-  return (
-    <div ref={ref}>
-      {CATS.map((c) => { const P = PANELS[c.id]; return <section key={c.id} className="set-sec"><h3 className="set-sec-h"><c.icon size={14} /> {c.label}</h3><P /></section>; })}
-      {none && <p className="set-none">No settings match “{q}”.</p>}
-    </div>
-  );
+  return none;
+}
+
+function StatusStrip() {
+  const { settings: s, discordState, activeAccount } = useApp();
+  const up = useUpdate();
+  const [install, setInstall] = useState(undefined);
+  useEffect(() => { robloxInstall().then(setInstall); }, []);
+  const items = [
+    ["Moony", `${up?.current || CHANGELOG[0].version}${up?.status === "ready" ? ", update ready" : up?.status === "latest" ? ", up to date" : ""}`, up?.status === "ready" ? "warn" : "ok"],
+    ["Roblox", !isDesktop ? "Desktop app only" : install === undefined ? "Checking…" : install?.installed ? `Found, ${install.version}` : "Not installed", install?.installed ? "ok" : "off"],
+    ["Account", activeAccount ? (activeAccount.label || activeAccount.displayName) : "Not signed in", activeAccount ? "ok" : "off"],
+    ["Discord status", !s.discordEnabled ? "Off" : (DISCORD_STATE[discordState] || DISCORD_STATE.off)[0], s.discordEnabled && discordState === "connected" ? "ok" : "off"],
+  ];
+  return <div className="set-status">{items.map(([k, v, c]) => <div key={k} className={c}><small>{k}</small><b><i />{v}</b></div>)}</div>;
 }
 
 export default function Settings() {
-  const [cat, setCat] = useState(() => new URLSearchParams(location.search).get("settings") || "general");
   const [q, setQ] = useState("");
-  const groups = [...new Set(CATS.map((c) => c.group))];
-  const current = CATS.find((c) => c.id === cat) || CATS[0];
+  const [cat, setCat] = useState("general");
+  const ref = useRef(null);
+  const none = useFilter(ref, q.trim());
+  // Old links like ?settings=discord land on the section that holds it now.
+  useEffect(() => { const p = new URLSearchParams(location.search).get("settings"); const id = OLD[p] || p; if (id) document.getElementById("set-" + id)?.scrollIntoView(); }, []);
+  // Scroll-spy: the nav follows the section at the top of the view.
+  useEffect(() => {
+    const io = new IntersectionObserver((es) => { const e = es.filter((x) => x.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]; if (e) setCat(e.target.id.slice(4)); }, { rootMargin: "0px 0px -70% 0px" });
+    ref.current?.querySelectorAll(".set-sec").forEach((x) => io.observe(x));
+    return () => io.disconnect();
+  }, []);
   const { updateSettings, toast } = useApp();
-  const resetSection = (c) => {
-    if (!window.confirm(`Put every ${c.label} setting back to how Moony starts?`)) return;
-    updateSettings(Object.fromEntries(RESET_KEYS[c.id].map((k) => [k, DEFAULT_SETTINGS[k]])));
-    toast(`${c.label} settings reset.`, "success");
-  };
+  const go = (id) => { setQ(""); requestAnimationFrame(() => document.getElementById("set-" + id)?.scrollIntoView({ behavior: "smooth", block: "start" })); };
   return (
-    <div className="page settings nf-settings">
+    <div className="page settings nf-settings set5">
       <div className="settings-layout">
         <nav className="settings-nav" aria-label="Settings sections">
           <h1 className="settings-title">Settings</h1>
           <label className="set-search"><Search size={14} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search settings" aria-label="Search settings" />{q && <button onClick={() => setQ("")} aria-label="Clear"><X size={13} /></button>}</label>
-          {groups.map((g) => (
-            <div key={g} className="settings-nav-group">
-              <span className="settings-nav-h">{g}</span>
-              {CATS.filter((c) => c.group === g).map((c) => (
-                <button key={c.id} className={cat === c.id && !q ? "on" : ""} aria-current={cat === c.id ? "page" : undefined} onClick={() => { setQ(""); setCat(c.id); }}><c.icon size={15} /> {c.label}</button>
-              ))}
-            </div>
-          ))}
+          {CATS.map((c) => <button key={c.id} className={cat === c.id && !q ? "on" : ""} aria-current={cat === c.id ? "true" : undefined} onClick={() => go(c.id)}><c.icon size={15} /> {c.label}</button>)}
+          <button className="set-reset-all" onClick={() => { if (window.confirm("Put every setting back to how Moony starts? Accounts and favorites are kept.")) { updateSettings(DEFAULT_SETTINGS); toast("Settings reset", "success"); } }}>Reset all settings</button>
         </nav>
-        {q.trim() ? <div className="settings-panel" key="search"><header className="settings-head"><h2>Results</h2><p>Settings that mention “{q.trim()}”.</p></header><SearchResults q={q.trim()} /></div> : <div className="settings-panel" key={cat}>
-          <header className="settings-head"><h2>{current.label}</h2><p>{CAT_DESC[current.id]}</p>{RESET_KEYS[current.id] && <button className="btn ghost sm set-reset" onClick={() => resetSection(current)}>Reset this section</button>}</header>
-          {cat === "general" && <General />}
-          {cat === "appearance" && <Appearance />}
-          {cat === "updates" && <Updates />}
-          {cat === "roblox" && <Performance />}
-          {cat === "launch" && <Launch />}
-          {cat === "hud" && <HudCat />}
-          {cat === "performance" && <BoostCat />}
-          {cat === "accounts" && <AccountsCat />}
-          {cat === "notifications" && <Notifications />}
-          {cat === "discord" && <Discord />}
-          {cat === "privacy" && <Privacy />}
-          {cat === "advanced" && <Advanced />}
-        </div>}
+        <div className="settings-panel" ref={ref}>
+          {!q && <StatusStrip />}
+          {CATS.map((c) => (
+            <section key={c.id} id={"set-" + c.id} className="set-sec">
+              <header className="set-sec-head"><span className="set-ic"><c.icon size={16} /></span><div><h2>{c.label}</h2><p>{c.desc}</p></div></header>
+              <c.parts />
+            </section>
+          ))}
+          {none && <p className="set-none">No settings match “{q.trim()}”.</p>}
+        </div>
       </div>
     </div>
   );
@@ -299,24 +279,6 @@ function Appearance() {
   );
 }
 
-function Performance() {
-  const { setPage } = useApp();
-  const [install, setInstall] = useState(undefined);
-  useEffect(() => { robloxInstall().then(setInstall); }, []);
-  return (
-    <>
-      <div className="settings-group">
-        <Row title="Roblox Player" desc={!isDesktop ? "Install detection works in the desktop app." : install === undefined ? "Checking…" : install?.installed ? `Installed · ${install.version}` : "Not found. Install Roblox from roblox.com first."}>
-          <span className={"pill " + (install?.installed ? "active" : "")}>{install?.installed ? "Detected" : isDesktop ? "Not found" : "Desktop only"}</span>
-        </Row>
-        <Row title="FPS limit" desc="Pick 60, 144, 240 or 360 FPS on the Boost FPS page.">
-          <button className="btn ghost sm" onClick={() => setPage("performance")}>Open Boost FPS <ChevronRight size={14} /></button>
-        </Row>
-      </div>
-    </>
-  );
-}
-
 function Launch() {
   const { settings: s, updateSettings: u } = useApp();
   return (
@@ -342,9 +304,6 @@ function Launch() {
       </Row>}
       <Row title="Ask before launching" desc="Show a confirmation before opening Roblox.">
         <Toggle checked={s.confirmLaunch} onChange={(v) => u({ confirmLaunch: v })} />
-      </Row>
-      <Row title="Launch method" desc="Games open through the official Roblox app link (roblox://).">
-        <span className="pill">Roblox app</span>
       </Row>
     </div>
   );
@@ -479,15 +438,8 @@ function Privacy() {
 const SHORTCUTS = [["Ctrl 1 – 7", "Switch page"], ["Ctrl ,", "Settings"], ["Esc", "Close dialog"]];
 
 function Advanced() {
-  const { updateSettings, toast } = useApp();
   return (
     <>
-      <div className="settings-group">
-        <Row title="Reset settings" desc="Restore every setting to its default. Accounts and favorites are kept.">
-          <button className="btn danger sm" onClick={() => { if (window.confirm("Reset all settings?")) { updateSettings(DEFAULT_SETTINGS); toast("Settings reset"); } }}>Reset</button>
-        </Row>
-        <UpdateRow />
-      </div>
       <h3 className="sub-title"><Keyboard size={15} /> Keyboard shortcuts</h3>
       <div className="settings-group">
         {SHORTCUTS.map(([k, d]) => <Row key={k} title={d}><kbd className="key">{k}</kbd></Row>)}
