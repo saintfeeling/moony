@@ -18,6 +18,7 @@ export const WIDGETS = {
   signal: { label: "Connection", desc: "Signal bars from your ping, like a phone", group: "PC", isNew: true },
   battery: { label: "Battery", desc: "Laptop battery level and charging", group: "PC" },
   music: { label: "Now playing", desc: "The song your PC is playing, compact", group: "Music", isNew: true },
+  musicctl: { label: "Music controls", desc: "Player card with art, controls and synced lyrics. In game: Ctrl+Shift+Space, Ctrl+Shift+Left/Right", group: "Music", isNew: true },
   visualizer: { label: "Music visualiser", desc: "Bars that move to your music", group: "Music" },
   text: { label: "Custom text", desc: "Your own label, like your name or stream tag", group: "Extras" },
   watermark: { label: "Made with Moony", desc: "A small Moony tag for recordings and screenshots", group: "Extras" },
@@ -122,6 +123,8 @@ export function HudWidget({ id, state, demo, opts = {} }) {
       if (!m) return null;
       return <div className="hw hw-music"><span className={"viz-eq" + (m.playing ? " on" : "")}><i /><i /><i /></span><div><b>{m.title}</b>{L && <small>{m.artist || m.app || ""}</small>}</div></div>;
     }
+    case "musicctl":
+      return <MusicPlayer media={state?.media} lyrics={state?.lyrics} showLyrics={opts.lyrics !== false} demo={demo} />;
     case "visualizer":
       return <Visualizer media={state?.media} demo={demo} />;
     default:
@@ -224,6 +227,59 @@ function BatteryWidget({ demo }) {
     <div className={"hw hw-bat" + (pct <= 20 && !b.charging ? " low" : "")}>
       <span className="bat-ico"><i style={{ width: pct + "%" }} /></span>
       <b>{pct}%</b>{b.charging && <small>charging</small>}
+    </div>
+  );
+}
+
+const DEMO_SONG = { title: "Song name", artist: "Artist", playing: true, pos: 42000, len: 184000, at: 0, shuffle: false, repeat: 0 };
+const DEMO_LYRICS = [{ t: 0, text: "The line before this one" }, { t: 40000, text: "Lyrics show up here, in time" }, { t: 60000, text: "And the next line waits below" }];
+const mmss = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
+const P = { prev: "M6 5h2v14H6zM20 5v14L9 12z", next: "M16 5h2v14h-2zM4 5v14l11-7z", play: "M8 5v14l11-7z", pause: "M7 5h4v14H7zM13 5h4v14h-4z",
+  shuffle: "M16 3h5v5h-2V6.4l-4.3 4.3-1.4-1.4L17.6 5H16zM3 5.4 4.4 4l15.6 15.6V18h2v5h-5v-2h1.6zM9.3 13.3l1.4 1.4L4.4 21 3 19.6z",
+  repeat: "M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z" };
+
+function MusicPlayer({ media, lyrics, showLyrics, demo }) {
+  const m = media || (demo ? DEMO_SONG : null);
+  const [, tick] = useState(0);
+  useEffect(() => { if (!m?.playing) return; const t = setInterval(() => tick((x) => x + 1), 250); return () => clearInterval(t); }, [m?.playing]);
+  if (!m) return null;
+  const ctl = (a) => window.__TAURI_INTERNALS__?.invoke("ipc", { channel: "media:control", args: [a] }).catch(() => null);
+  // The app reports position as of its last update, so add the time since then while playing.
+  const pos = Math.min(m.len || Infinity, (m.pos || 0) + (m.playing && m.at ? Math.max(0, Date.now() - m.at) : 0));
+  const lines = lyrics || (demo ? DEMO_LYRICS : null);
+  let cur = -1;
+  if (lines?.length) for (let i = 0; i < lines.length; i++) { if (lines[i].t <= pos + 300) cur = i; else break; }
+  const B = ({ a, d, t, on, main }) => (
+    <button className={"mp-btn" + (main ? " main" : "") + (on ? " on" : "")} title={t} aria-pressed={on} onClick={(e) => { e.stopPropagation(); ctl(a); }}>
+      <svg viewBox="0 0 24 24" width={main ? 16 : 14} height={main ? 16 : 14} fill="currentColor"><path d={d} /></svg>
+    </button>
+  );
+  return (
+    <div className="hw hw-player">
+      <div className="mp-top">
+        {m.art ? <img className="mp-art" src={m.art} alt="" /> : <div className="mp-art blank"><span className={"viz-eq" + (m.playing ? " on" : "")}><i /><i /><i /></span></div>}
+        <div className="mp-info">
+          <b>{m.title}</b>
+          <small>{m.artist || m.app || ""}</small>
+          {m.len > 0 && (
+            <div className="mp-time"><span>{mmss(pos)}</span><i><em style={{ width: `${(pos / m.len) * 100}%` }} /></i><span>{mmss(m.len)}</span></div>
+          )}
+        </div>
+      </div>
+      <div className="mp-ctl">
+        <B a="shuffle" d={P.shuffle} t="Shuffle" on={!!m.shuffle} />
+        <B a="prev" d={P.prev} t="Previous (Ctrl+Shift+Left)" />
+        <B a="toggle" d={m.playing ? P.pause : P.play} t="Play or pause (Ctrl+Shift+Space)" main />
+        <B a="next" d={P.next} t="Next (Ctrl+Shift+Right)" />
+        <B a="repeat" d={P.repeat} t={m.repeat === 1 ? "Repeat this song" : "Repeat"} on={m.repeat > 0} />
+      </div>
+      {showLyrics && lines?.length > 0 && (
+        <div className="mp-lyrics" aria-live="off">
+          <p className="dim">{lines[cur - 1]?.text || "\u00a0"}</p>
+          <p className="now">{cur >= 0 ? lines[cur].text || "♪" : "♪"}</p>
+          <p className="dim">{lines[cur + 1]?.text || "\u00a0"}</p>
+        </div>
+      )}
     </div>
   );
 }

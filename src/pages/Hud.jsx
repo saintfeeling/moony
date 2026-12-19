@@ -147,6 +147,7 @@ export default function Hud() {
                   <div className="hx2-row"><span>Size</span><Slider value={Math.round((selW.scale || 1) * 100)} min={60} max={200} step={5} onChange={(v) => setWidget(sel, { scale: v / 100 })} format={(v) => v + "%"} /></div>
                   <div className="hx2-row"><span>Opacity</span><Slider value={Math.round((selW.opacity ?? 1) * 100)} min={20} max={100} step={5} onChange={(v) => setWidget(sel, { opacity: v / 100 })} format={(v) => v + "%"} /></div>
                   <div className="hx2-row"><span>Show labels</span><Toggle checked={selW.labels !== false} onChange={(v) => setWidget(sel, { labels: v })} label="Show labels" /></div>
+                  {sel === "musicctl" && <div className="hx2-row"><span>Lyrics</span><Toggle checked={selW.lyrics !== false} onChange={(v) => setWidget("musicctl", { lyrics: v })} label="Show lyrics" /></div>}
                   {sel === "text" && <input className="input" maxLength={40} placeholder="Your text" value={selW.label || ""} onChange={(e) => setWidget("text", { label: e.target.value })} />}
                 </div>
               )}

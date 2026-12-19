@@ -58,6 +58,7 @@ export const DEFAULT_SETTINGS = {
       friends: { on: false, x: 94, y: 11 },
       system: { on: false, x: 94, y: 18 },
       visualizer: { on: true, x: 50, y: 93 },
+      musicctl: { on: false, x: 85, y: 70, lyrics: true },
       watermark: { on: true, x: 93, y: 96 },
       date: { on: false, x: 94, y: 25 },
       ping: { on: false, x: 3, y: 25 },

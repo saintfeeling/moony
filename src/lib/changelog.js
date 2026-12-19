@@ -1,5 +1,13 @@
 export const CHANGELOG = [
   {
+    version: "5.0.3",
+    title: "A music player in game",
+    items: [
+      "A new music player for the in-game overlay: album art, a time bar, shuffle, back, play/pause, skip and repeat, with the song's lyrics in time underneath. In game, Ctrl+Shift+Space plays or pauses and Ctrl+Shift+Left/Right skips.",
+      "Private server links are checked when you paste them, so fake \"beaming\" links that steal accounts get caught.",
+    ],
+  },
+  {
     version: "5.0.2",
     title: "Black and white",
     items: [

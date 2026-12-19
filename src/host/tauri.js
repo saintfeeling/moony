@@ -226,7 +226,32 @@ let media = null;
 setInterval(async () => {
   const m = await rust("media:info").catch(() => null);
   if (JSON.stringify(m) !== JSON.stringify(media)) { media = m; emit("media:change", m); }
+  const key = m ? `${m.artist}\u0001${m.title}` : "";
+  if (key !== lyricsKey && prefs.hud?.widgets?.musicctl?.on && prefs.hud.widgets.musicctl.lyrics !== false) { lyricsKey = key; lyrics = null; if (m) loadLyrics(m, key); }
 }, 2000);
+// Synced lyrics from LRCLIB (free, no account). Only the song's title, artist and length are sent.
+let lyrics = null, lyricsKey = "";
+async function loadLyrics(m, key) {
+  try {
+    const q = new URLSearchParams({ track_name: m.title, artist_name: m.artist || "" });
+    if (m.len > 0) q.set("duration", String(Math.round(m.len / 1000)));
+    let r = await rustFetch(`https://lrclib.net/api/get?${q}`, { headers: { "User-Agent": "Moony launcher (moonylauncher.xyz)" } });
+    let j = r.ok ? await r.json() : null;
+    if (!j?.syncedLyrics) { // no exact match: search by name instead
+      r = await rustFetch(`https://lrclib.net/api/search?${new URLSearchParams({ track_name: m.title, artist_name: m.artist || "" })}`, { headers: { "User-Agent": "Moony launcher (moonylauncher.xyz)" } });
+      j = r.ok ? (await r.json()).find((x) => x.syncedLyrics) : null;
+    }
+    if (key === lyricsKey) lyrics = j?.syncedLyrics ? parseLrc(j.syncedLyrics) : [];
+  } catch { if (key === lyricsKey) lyrics = []; }
+}
+export function parseLrc(text) {
+  const out = [];
+  for (const line of text.split(/\r?\n/)) {
+    const m = line.match(/^\[(\d+):(\d+(?:\.\d+)?)\](.*)$/);
+    if (m) out.push({ t: (Number(m[1]) * 60 + Number(m[2])) * 1000, text: m[3].trim() });
+  }
+  return out;
+}
 let hudPing = null, hudPingAt = 0;
 async function hudTick() {
   const st = await rust("hud:status").catch(() => null);
@@ -234,7 +259,7 @@ async function hudTick() {
   const hp = prefs.hud || {};
   if (hp.widgets?.ping?.on && Date.now() - hudPingAt > 5000) { hudPingAt = Date.now(); rust("net:ping").then((ms) => { hudPing = ms; }).catch(() => {}); }
   const system = hp.widgets?.system?.on ? await rust("sys:usage").catch(() => null) : null;
-  rust("hud:push", { prefs: hp, now: nowPlaying, media, system, ping: hudPing, time: Date.now() }).catch(() => {});
+  rust("hud:push", { prefs: hp, now: nowPlaying, media, lyrics, system, ping: hudPing, time: Date.now() }).catch(() => {});
 }
 
 if (window.__TAURI_INTERNALS__ && !window.orbit) {

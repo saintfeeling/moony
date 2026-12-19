@@ -18,12 +18,20 @@ pub fn info() -> Value {
         let m = Mgr::RequestAsync()?.get()?;
         let s = m.GetCurrentSession()?;
         let p = s.TryGetMediaPropertiesAsync()?.get()?;
-        let playing = s.GetPlaybackInfo()?.PlaybackStatus()? == St::Playing;
+        let pb = s.GetPlaybackInfo()?;
+        let playing = pb.PlaybackStatus()? == St::Playing;
+        let shuffle = pb.IsShuffleActive().and_then(|v| v.Value()).ok();
+        let repeat = pb.AutoRepeatMode().and_then(|v| v.Value()).ok().map(|m| m.0); // 0 off, 1 track, 2 list
+        // Position as of the app's last update; the overlay adds the time since then while playing.
+        let tl = s.GetTimelineProperties()?;
+        let pos = tl.Position().map(|t| t.Duration / 10_000).unwrap_or(0);
+        let len = tl.EndTime().map(|t| t.Duration / 10_000).unwrap_or(0);
+        let at = tl.LastUpdatedTime().map(|t| t.UniversalTime / 10_000 - 11_644_473_600_000).unwrap_or(0);
         let title = p.Title()?.to_string();
         if title.is_empty() { return Ok(Value::Null); }
         let artist = p.Artist()?.to_string();
         let art = art_for(&p, &format!("{title}\u{1}{artist}"));
-        Ok(json!({ "title": title, "artist": artist, "app": pretty_app(&s.SourceAppUserModelId()?.to_string()), "playing": playing, "art": art }))
+        Ok(json!({ "title": title, "artist": artist, "app": pretty_app(&s.SourceAppUserModelId()?.to_string()), "playing": playing, "art": art, "pos": pos, "len": len, "at": at, "shuffle": shuffle, "repeat": repeat }))
     })();
     r.unwrap_or(Value::Null)
 }
@@ -65,6 +73,12 @@ pub fn control(action: &str) -> bool {
             "toggle" => s.TryTogglePlayPauseAsync()?.get()?,
             "next" => s.TrySkipNextAsync()?.get()?,
             "prev" => s.TrySkipPreviousAsync()?.get()?,
+            "shuffle" => { let on = s.GetPlaybackInfo()?.IsShuffleActive().and_then(|v| v.Value()).unwrap_or(false); s.TryChangeShuffleActiveAsync(!on)?.get()? }
+            "repeat" => {
+                use windows::Media::MediaPlaybackAutoRepeatMode as R;
+                let cur = s.GetPlaybackInfo()?.AutoRepeatMode().and_then(|v| v.Value()).unwrap_or(R::None);
+                s.TryChangeAutoRepeatModeAsync(if cur == R::None { R::List } else if cur == R::List { R::Track } else { R::None })?.get()?
+            }
             _ => false,
         })
     })().unwrap_or(false)

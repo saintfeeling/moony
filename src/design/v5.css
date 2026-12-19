@@ -268,3 +268,9 @@
 
 /* Loading placeholders follow the theme's card colour (an older layer hard-coded blue). */
 .frame.v5 .skeleton, .frame.v5 .img.pending { background: var(--v5-raise) !important; }
+
+/* Private server link check, shown while pasting */
+.ps-check { font-size: 12.5px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--v5-line); }
+.ps-check.safe { color: #4ade80; border-color: rgb(74 222 128 / .35); }
+.ps-check.warn { color: #fbbf24; border-color: rgb(251 191 36 / .35); }
+.ps-check.danger, .ps-check.invalid { color: #ff5a6e; border-color: rgb(255 90 110 / .4); }

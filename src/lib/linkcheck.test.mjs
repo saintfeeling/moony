@@ -1,0 +1,11 @@
+import assert from "node:assert";
+import { checkLink } from "./linkcheck.js";
+assert.equal(checkLink("https://www.roblox.com/share?code=abc123&type=Server").kind, "share");
+assert.equal(checkLink("https://www.roblox.com/games/920587237/x?privateServerLinkCode=XYZ_12").linkCode, "XYZ_12");
+assert.equal(checkLink("https://roblox.com.vip-servers.ru/share?code=a&type=Server").verdict, "danger");
+assert.equal(checkLink("https://rob1ox.com/games/1?privateServerLinkCode=a").verdict, "danger");
+assert.equal(checkLink("https://www.roblox.com@evil.com/games/1").verdict, "danger");
+assert.equal(checkLink("bit.ly/abc").verdict, "warn");
+assert.equal(checkLink("javascript:fetch('x')").verdict, "danger");
+assert.equal(checkLink("https://www.roblox.com/games/1").verdict, "warn");
+console.log("linkcheck ok");

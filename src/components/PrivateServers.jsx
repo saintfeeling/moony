@@ -3,18 +3,8 @@ import { KeyRound, Link2, LogIn, Pencil, Plus, Trash2 } from "lucide-react";
 import { useApp } from "../lib/store";
 import { api, auth } from "../lib/bridge";
 import { cleanName } from "../lib/format";
+import { checkLink } from "../lib/linkcheck";
 import { Img } from "./ui";
-
-function parseLink(text) {
-  let u;
-  try { u = new URL(text.trim()); } catch { return null; }
-  if (!/(^|\.)roblox\.com$/i.test(u.hostname)) return null;
-  const code = u.searchParams.get("privateServerLinkCode");
-  const place = u.pathname.match(/\/games\/(\d+)/)?.[1];
-  if (code && place) return { kind: "direct", placeId: Number(place), linkCode: code };
-  if (/\/share/i.test(u.pathname) && u.searchParams.get("code") && /server/i.test(u.searchParams.get("type") || "")) return { kind: "share", code: u.searchParams.get("code") };
-  return null;
-}
 
 export function PrivateServers({ placeId }) {
   const { privateServers, setPrivateServers, play, launchAs, toast } = useApp();
@@ -27,8 +17,8 @@ export function PrivateServers({ placeId }) {
   const add = async (e) => {
     e.preventDefault();
     setErr("");
-    const parsed = parseLink(link);
-    if (!parsed) return setErr("Paste a Roblox private server link (from the game's Servers tab, or a share link).");
+    const parsed = checkLink(link);
+    if (!parsed.ok) return setErr(parsed.why);
     setBusy(true);
     try {
       let target = parsed;
@@ -60,7 +50,7 @@ export function PrivateServers({ placeId }) {
       {list.length === 0 && !adding && (
         <div className="ps-empty">
           <KeyRound size={16} />
-          <span className="grow">Save your VIP or friends' private server links to join them in one click.</span>
+          <span className="grow">Save your VIP or friends' private server links to join them in one click. Moony checks every link first, so fake "beaming" links get caught.</span>
           <button className="btn secondary sm" onClick={() => setAdding(true)}><Plus size={13} /> Add a link</button>
         </div>
       )}
@@ -82,6 +72,7 @@ export function PrivateServers({ placeId }) {
           <label className="search-field"><Link2 size={15} /><input autoFocus value={link} onChange={(e) => { setLink(e.target.value); setErr(""); }} placeholder="https://www.roblox.com/share?code=…&type=Server" /></label>
           <button className="btn primary" disabled={!link.trim() || busy}>{busy ? "Checking…" : "Save"}</button>
           <button type="button" className="btn ghost" onClick={() => { setAdding(false); setErr(""); }}>Cancel</button>
+          {link.trim() && !err && (() => { const c = checkLink(link); return <div className={"ps-check " + c.verdict} style={{ flexBasis: "100%" }}>{c.ok ? "Real Roblox private server link" : c.why}</div>; })()}
           {err && <div className="form-error" style={{ flexBasis: "100%" }}>{err}</div>}
         </form>
       ) : list.length > 0 && <button className="btn ghost sm" style={{ marginTop: 10 }} onClick={() => setAdding(true)}><Plus size={13} /> Add a link</button>}

@@ -55,6 +55,21 @@ fn hotkey_down() -> bool {
 #[cfg(not(windows))]
 fn hotkey_down() -> bool { false }
 
+// Music hotkeys in game: Ctrl+Shift+Space play/pause, Ctrl+Shift+Left/Right previous/next.
+#[cfg(windows)]
+fn music_key() -> Option<&'static str> {
+    use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_CONTROL, VK_LEFT, VK_RIGHT, VK_SHIFT, VK_SPACE};
+    unsafe {
+        if GetAsyncKeyState(VK_CONTROL.0 as i32) >= 0 || GetAsyncKeyState(VK_SHIFT.0 as i32) >= 0 { return None; }
+        if GetAsyncKeyState(VK_SPACE.0 as i32) < 0 { Some("toggle") }
+        else if GetAsyncKeyState(VK_RIGHT.0 as i32) < 0 { Some("next") }
+        else if GetAsyncKeyState(VK_LEFT.0 as i32) < 0 { Some("prev") }
+        else { None }
+    }
+}
+#[cfg(not(windows))]
+fn music_key() -> Option<&'static str> { None }
+
 pub fn set_edit(app: &tauri::AppHandle, on: bool) {
     let Some(w) = app.get_webview_window("hud") else { return };
     if on && !w.is_visible().unwrap_or(false) { return; }
@@ -71,12 +86,17 @@ pub fn edited(app: &tauri::AppHandle, hud: Value) { let _ = app.emit_to("main", 
 pub fn start(app: tauri::AppHandle) {
     std::thread::spawn(move || {
         let mut held = false;
+        let mut music_held: Option<&str> = None;
         let mut n = 0u32;
         loop {
             std::thread::sleep(std::time::Duration::from_millis(50));
             let down = hotkey_down();
             if down && !held { set_edit(&app, !EDIT.load(Ordering::SeqCst)); }
             held = down;
+            // Only while Roblox is in front and the HUD is on, so the keys don't fire in other apps.
+            let mk = if STATE.lock().unwrap().1 { music_key() } else { None };
+            if let Some(a) = mk { if music_held != Some(a) { std::thread::spawn(move || crate::media::control(a)); } }
+            music_held = mk;
             n += 1;
             if n % 10 != 0 { continue; }
             let fg = foreground();
