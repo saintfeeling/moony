@@ -239,33 +239,59 @@ const P = { prev: "M6 5h2v14H6zM20 5v14L9 12z", next: "M16 5h2v14h-2zM4 5v14l11-
   repeat: "M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z" };
 
 function MusicPlayer({ media, lyrics, showLyrics, demo }) {
-  const m = media || (demo ? DEMO_SONG : null);
+  const m0 = media || (demo ? DEMO_SONG : null);
+  // Button presses show at once; the real state catches up on the next poll.
+  const [over, setOver] = useState(null);
+  useEffect(() => { setOver(null); }, [m0?.playing, m0?.shuffle, m0?.repeat, m0?.title]);
+  const m = m0 && over ? { ...m0, ...over } : m0;
+  const bar = useRef(null), clock = useRef(null);
+  // Smooth time bar: drawn every frame from the last known position instead of re-rendering.
+  useEffect(() => {
+    if (!m?.len) return;
+    let raf;
+    const step = () => {
+      const p = Math.min(m.len, (m.pos || 0) + (m.playing && m.at ? Math.max(0, Date.now() - m.at) : 0));
+      if (bar.current) bar.current.style.transform = `scaleX(${p / m.len})`;
+      if (clock.current) clock.current.textContent = mmss(p);
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [m?.pos, m?.at, m?.len, m?.playing]);
   const [, tick] = useState(0);
-  useEffect(() => { if (!m?.playing) return; const t = setInterval(() => tick((x) => x + 1), 250); return () => clearInterval(t); }, [m?.playing]);
+  useEffect(() => { if (!m?.playing || !showLyrics) return; const t = setInterval(() => tick((x) => x + 1), 200); return () => clearInterval(t); }, [m?.playing, showLyrics]);
   if (!m) return null;
-  const ctl = (a) => window.__TAURI_INTERNALS__?.invoke("ipc", { channel: "media:control", args: [a] }).catch(() => null);
-  // The app reports position as of its last update, so add the time since then while playing.
+  const ctl = (a) => {
+    if (a === "toggle") setOver((o) => ({ ...o, playing: !m.playing }));
+    if (a === "shuffle") setOver((o) => ({ ...o, shuffle: !m.shuffle }));
+    if (a === "repeat") setOver((o) => ({ ...o, repeat: m.repeat === 0 ? 2 : m.repeat === 2 ? 1 : 0 }));
+    window.__TAURI_INTERNALS__?.invoke("ipc", { channel: "media:control", args: [a] }).catch(() => null);
+  };
   const pos = Math.min(m.len || Infinity, (m.pos || 0) + (m.playing && m.at ? Math.max(0, Date.now() - m.at) : 0));
   const lines = lyrics || (demo ? DEMO_LYRICS : null);
   let cur = -1;
   if (lines?.length) for (let i = 0; i < lines.length; i++) { if (lines[i].t <= pos + 300) cur = i; else break; }
   const B = ({ a, d, t, on, main }) => (
     <button className={"mp-btn" + (main ? " main" : "") + (on ? " on" : "")} title={t} aria-pressed={on} onClick={(e) => { e.stopPropagation(); ctl(a); }}>
-      <svg viewBox="0 0 24 24" width={main ? 16 : 14} height={main ? 16 : 14} fill="currentColor"><path d={d} /></svg>
+      <svg viewBox="0 0 24 24" width={main ? 18 : 15} height={main ? 18 : 15} fill="currentColor"><path d={d} /></svg>
     </button>
   );
   return (
-    <div className="hw hw-player">
+    <div className={"hw hw-player" + (m.playing ? " is-playing" : "")}>
+      {m.art && <div className="mp-glow" style={{ backgroundImage: `url(${m.art})` }} />}
       <div className="mp-top">
-        {m.art ? <img className="mp-art" src={m.art} alt="" /> : <div className="mp-art blank"><span className={"viz-eq" + (m.playing ? " on" : "")}><i /><i /><i /></span></div>}
-        <div className="mp-info">
+        <div className="mp-art-wrap">
+          {m.art ? <img key={m.art} className="mp-art" src={m.art} alt="" /> : <div className="mp-art blank"><span className={"viz-eq" + (m.playing ? " on" : "")}><i /><i /><i /></span></div>}
+        </div>
+        <div className="mp-info" key={m.title}>
           <b>{m.title}</b>
           <small>{m.artist || m.app || ""}</small>
-          {m.len > 0 && (
-            <div className="mp-time"><span>{mmss(pos)}</span><i><em style={{ width: `${(pos / m.len) * 100}%` }} /></i><span>{mmss(m.len)}</span></div>
-          )}
+          {m.app && <span className="mp-app"><span className={"viz-eq" + (m.playing ? " on" : "")}><i /><i /><i /></span>{m.app}</span>}
         </div>
       </div>
+      {m.len > 0 && (
+        <div className="mp-time"><span ref={clock}>{mmss(pos)}</span><i><em ref={bar} style={{ transform: `scaleX(${pos / m.len})` }} /></i><span>{mmss(m.len)}</span></div>
+      )}
       <div className="mp-ctl">
         <B a="shuffle" d={P.shuffle} t="Shuffle" on={!!m.shuffle} />
         <B a="prev" d={P.prev} t="Previous (Ctrl+Shift+Left)" />
@@ -276,8 +302,8 @@ function MusicPlayer({ media, lyrics, showLyrics, demo }) {
       {showLyrics && lines?.length > 0 && (
         <div className="mp-lyrics" aria-live="off">
           <p className="dim">{lines[cur - 1]?.text || "\u00a0"}</p>
-          <p className="now">{cur >= 0 ? lines[cur].text || "♪" : "♪"}</p>
-          <p className="dim">{lines[cur + 1]?.text || "\u00a0"}</p>
+          <p className="now" key={cur}>{cur >= 0 ? lines[cur].text || "♪" : "♪"}</p>
+          <p className="dim next">{lines[cur + 1]?.text || "\u00a0"}</p>
         </div>
       )}
     </div>

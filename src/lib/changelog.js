@@ -1,5 +1,14 @@
 export const CHANGELOG = [
   {
+    version: "5.0.4",
+    title: "A new Party page",
+    items: [
+      "Party is rebuilt: a big card for the friend you're following with a live status, and your friends grouped by in a game, online and offline.",
+      "The in-game music player reacts the moment you press a button, its time bar moves smoothly, and it takes its colours from the album art.",
+      "Lyrics slide in line by line, and long lines wrap instead of getting cut off.",
+    ],
+  },
+  {
     version: "5.0.3",
     title: "A music player in game",
     items: [

@@ -225,10 +225,10 @@ async function handleLink(uri) {
 let media = null;
 setInterval(async () => {
   const m = await rust("media:info").catch(() => null);
-  if (JSON.stringify(m) !== JSON.stringify(media)) { media = m; emit("media:change", m); }
+  if (JSON.stringify(m) !== JSON.stringify(media)) { media = m; emit("media:change", m); hudTick(); } // push song changes to the overlay right away
   const key = m ? `${m.artist}\u0001${m.title}` : "";
   if (key !== lyricsKey && prefs.hud?.widgets?.musicctl?.on && prefs.hud.widgets.musicctl.lyrics !== false) { lyricsKey = key; lyrics = null; if (m) loadLyrics(m, key); }
-}, 2000);
+}, 700);
 // Synced lyrics from LRCLIB (free, no account). Only the song's title, artist and length are sent.
 let lyrics = null, lyricsKey = "";
 async function loadLyrics(m, key) {
