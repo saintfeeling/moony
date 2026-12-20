@@ -1965,7 +1965,7 @@ from{opacity:0;scale:1.03;filter:blur(8px)}}
 .mr :is(.segmented, .underline-tabs, .dx2-sorts, .hx2-tabs, .twx-tabs, .ln-tabs) button{border-radius:9px}
 .mr :is(.segmented, .underline-tabs, .dx2-sorts, .hx2-tabs, .twx-tabs, .ln-tabs) button:is(.on, [aria-selected="true"]){background:#232327;color:#fafafa;box-shadow:inset 0 1px 0 color-mix(in srgb,#fafafa,transparent 85%)}
 .mr :is(.chip, .pill, .th-chips button):is(.on, [aria-checked="true"]){background:#ffffff;color:#000000;box-shadow:0 0 28px -6px color-mix(in srgb,#ffffff,transparent 55%)}
-.mr :is(.search-field, .dx-field, .input, select, textarea){background:#111113;backdrop-filter:blur(22px) saturate(1.25);border-radius:11px;border:0;box-shadow:inset 0 1px 0 color-mix(in srgb,#fafafa,transparent 88%),inset 0 0 0 1px rgba(255,255,255,0.07)}
+.mr :is(.search-field, .dx-field, .input, select, textarea){background:#111113;backdrop-filter:blur(22px) saturate(1.25);border-radius:11px;border:0;box-shadow:inset 0 1px 0 color-mix(in srgb,#fafafa,transparent 88%),inset 0 0 0 1px rgba(255,255,255,0.14)}
 .mr :is(.search-field, .dx-field, .input):focus-within{border-color:rgba(255,255,255,0.2);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,#ffffff,transparent 30%),0 0 28px -6px color-mix(in srgb,#ffffff,transparent 55%)}
 .mr .toggle{position:relative;width:40px;height:24px;border-radius:999px;background:#232327;border:0;transition:background-color .15s ease-out;flex:none;box-shadow:none;min-width:40px;padding:0;display:block;place-items:center}
 .mr .toggle.on{background:#ffffff;border-color:#ffffff;box-shadow:0 0 28px -6px color-mix(in srgb,#ffffff,transparent 55%)}
