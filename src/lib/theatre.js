@@ -5,23 +5,29 @@ export function splitNav(nav) {
   return { tabs, more: nav.filter((n) => !TOP_TABS.includes(n.id)) };
 }
 
-// Friends carry the game they are in as universeId/placeId (flat, or under presence).
-const uid = (f) => f.universeId ?? f.presence?.universeId;
+// In-game friends (presence.type 2) are grouped by the place they are in; universeId is only a fallback.
+const placeOf = (f) => f.presence?.placeId ?? f.presence?.rootPlaceId;
+const keyOf = (f) => (f.presence?.type === 2 ? placeOf(f) ?? f.presence.universeId : undefined);
+const sameGame = (g, f) => {
+  const pid = placeOf(f), p = f.presence;
+  return (pid != null && (Number(g.placeId) === Number(pid) || Number(g.rootPlaceId) === Number(pid))) ||
+    (p.rootPlaceId != null && Number(g.placeId) === Number(p.rootPlaceId)) ||
+    (p.universeId != null && g.universeId === p.universeId);
+};
 
 export function pickHero({ friends = [], recent = [], popular = [] } = {}) {
   const by = new Map();
   for (const f of friends) {
-    const id = uid(f);
-    if (id != null) by.set(id, [...(by.get(id) || []), f]);
+    const k = keyOf(f);
+    if (k != null) by.set(String(k), [...(by.get(String(k)) || []), f]);
   }
   let best = null;
-  for (const [id, list] of by) if (!best || list.length > best[1].length) best = [id, list];
+  for (const list of by.values()) if (!best || list.length > best.length) best = list;
   if (best) {
-    const [id, list] = best;
-    const known = [...recent, ...popular].find((g) => g.universeId === id);
-    const f = list[0];
-    const game = known || { universeId: id, placeId: f.placeId ?? f.presence?.placeId, name: f.presence?.lastLocation };
-    return { game, kind: "friends", friends: list };
+    const f = best[0];
+    const known = [...recent, ...popular].find((g) => sameGame(g, f));
+    const game = known || { universeId: f.presence.universeId, placeId: placeOf(f), name: f.presence.lastLocation };
+    return { game, kind: "friends", friends: best };
   }
   if (recent[0]) return { game: recent[0], kind: "recent", friends: [] };
   if (popular[0]) return { game: popular[0], kind: "popular", friends: [] };
