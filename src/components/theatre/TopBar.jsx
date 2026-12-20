@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { Copy, Ellipsis, Minus, Search, Square, Users, X } from "lucide-react";
+import { ArrowLeft, Copy, Ellipsis, Minus, Search, Square, Users, X } from "lucide-react";
 import { useApp } from "../../lib/store";
+import { cleanName } from "../../lib/format";
 import { win, isDesktop } from "../../lib/bridge";
 import { prefetch } from "../../lib/pages";
 import { splitNav } from "../../lib/theatre";
@@ -17,7 +18,9 @@ const useNarrow = () => {
 };
 
 export function TopBar({ onSearch, onFriends }) {
-  const { page, setPage, settings, friends, robux } = useApp();
+  const { page, setPage, settings, friends, robux, back, canGoBack, prevRoute } = useApp();
+  const prevLabel = prevRoute ? (NAV.find((n) => n.id === prevRoute.page)?.label || (prevRoute.page === "game" ? prevRoute.param?.name : prevRoute.page === "profile" ? "Profile" : null)) : null;
+  const backText = prevLabel ? `Back to ${cleanName(prevLabel)}` : "Back";
   const max = useMaximized(), narrow = useNarrow();
   const [more, setMore] = useState(false);
   const { tabs, more: rest } = splitNav(NAV);
@@ -26,6 +29,7 @@ export function TopBar({ onSearch, onFriends }) {
   const online = (friends?.data || []).filter((f) => f.presence?.type > 0).length;
   return (
     <header className="mr-top" data-tauri-drag-region onDoubleClick={(e) => e.target === e.currentTarget && win?.toggleMaximize()}>
+      {canGoBack && <button className="mr-ic mr-back" onClick={back} aria-label={backText} title={backText}><ArrowLeft size={16} /></button>}
       <button className="mr-logo" onClick={() => go("home")} aria-label="Moony home"><Logo size={20} /><span className="mr-title">moony</span></button>
       {!narrow && <nav className="mr-tabs" aria-label="Main">
         {tabs.map((n) => (

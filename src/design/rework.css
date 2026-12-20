@@ -67,3 +67,5 @@
 .mr .mr-more-item:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 @media (max-width:999px){.mr .mr-more{left:-6px}}
 .reduce-motion .mr .mr-more,.mr.reduce-motion .mr-more{animation:none}
+
+.mr .mr-back{margin-left:-6px}
