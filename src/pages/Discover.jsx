@@ -75,11 +75,11 @@ function NoMatch({ q, names, onPick, trending }) {
 }
 
 export default function Discover({ focusKey }) {
-  const { sorts, loadSorts, openGame, setPage, recent } = useApp();
+  const { sorts, loadSorts, openGame, setPage, recent, route } = useApp();
   const [focused, setFocused] = useState(false);
   const [history, setHistory] = useState(loadSearches);
-  const [query, setQuery] = useState("");
-  const [debounced, setDebounced] = useState("");
+  const [query, setQuery] = useState(route.param?.q || ""); // set by the Ctrl+K overlay
+  const [debounced, setDebounced] = useState(route.param?.q || "");
   const [sortId, setSortId] = useState("all");
   const [genre, setGenre] = useState("All");
   const [shown, setShown] = useState(PAGE);

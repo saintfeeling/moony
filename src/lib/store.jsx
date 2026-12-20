@@ -411,14 +411,14 @@ export function AppProvider({ children }) {
 
   const value = useMemo(() => ({
     rejoinOffer, setRejoinOffer, party, setParty,
-    settings: s, updateSettings, page, setPage, route, back, canGoBack, gameOpen, openGame, openProfile, closeGame: () => {},
+    settings: s, updateSettings, page, setPage, go, route, back, canGoBack, gameOpen, openGame, openProfile, closeGame: () => {},
     robux, refreshRobux, privateServers, setPrivateServers,
     accounts, setAccounts, activeAccount, setActiveId,
     favorites, setFavorites, isFavorite, toggleFavorite,
     recent, setRecent, tracked, setTracked,
     sorts, loadSorts, play, joinFriend, toast, toasts,
     isSignedIn, signIn, signOut, launchAs, friends, loadFriends, playtime, nowPlaying, discordState, launching, setLaunching, offline, prevRoute, gameEvents,
-  }), [gameEvents, launching, offline, prevRoute, party, rejoinOffer, route, back, canGoBack, openGame, openProfile, robux, refreshRobux, privateServers, setPrivateServers, playtime, nowPlaying, discordState, friends, loadFriends, s, updateSettings, page, gameOpen, accounts, setAccounts, activeAccount, setActiveId, favorites, setFavorites, isFavorite, toggleFavorite, recent, setRecent, tracked, setTracked, sorts, loadSorts, play, joinFriend, toast, toasts, isSignedIn, signIn, signOut, launchAs]);
+  }), [gameEvents, launching, offline, prevRoute, party, rejoinOffer, route, back, canGoBack, openGame, openProfile, robux, refreshRobux, privateServers, setPrivateServers, playtime, nowPlaying, discordState, friends, loadFriends, s, updateSettings, page, go, gameOpen, accounts, setAccounts, activeAccount, setActiveId, favorites, setFavorites, isFavorite, toggleFavorite, recent, setRecent, tracked, setTracked, sorts, loadSorts, play, joinFriend, toast, toasts, isSignedIn, signIn, signOut, launchAs]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -4,7 +4,7 @@ import { RotateCcw, WifiOff, X } from "lucide-react";
 import { AppProvider, useApp, ACCENTS } from "./lib/store";
 import { isDesktop } from "./lib/bridge";
 import { cleanName } from "./lib/format";
-import { NAV, OfflineBar, ResizeHandles, RightPanel, Toasts, Tour, useMaximized } from "./components/Shell";
+import { NAV, OfflineBar, ResizeHandles, Toasts, Tour, useMaximized } from "./components/Shell";
 import { themeById, activePalette, paletteVars, voiceFor } from "./lib/themes";
 import { playSound } from "./lib/sounds";
 import { Particles } from "./components/Festive";
@@ -15,6 +15,8 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import { UpdateBanner } from "./components/UpdateBanner";
 import { WhatsNew, FoundUs, FeedbackModal, FeedbackNudge, useLaunchCounter } from "./components/Engage";
 import { TopBar } from "./components/theatre/TopBar";
+import { FriendsPanel } from "./components/theatre/FriendsPanel";
+import { SearchOverlay } from "./components/theatre/SearchOverlay";
 import Home from "./pages/Home";
 import { Boot } from "./components/Boot";
 import { PAGES } from "./lib/pages";
@@ -65,6 +67,10 @@ function Frame() {
   const max = useMaximized();
   const [searchKey] = useState(0);
   const [fb, setFb] = useState(false);
+  const [panel, setPanel] = useState(null); // null | "friends" | "search"
+  const opener = useRef(null);
+  const openPanel = (p) => { opener.current = document.activeElement; setPanel(p); };
+  const closePanel = () => { setPanel(null); opener.current?.focus?.(); opener.current = null; };
   useLaunchCounter();
   useEffect(() => { const h = () => setFb(true); window.addEventListener("moony:feedback", h); return () => window.removeEventListener("moony:feedback", h); }, []);
 
@@ -73,6 +79,7 @@ function Frame() {
       if (e.altKey && e.key === "ArrowLeft") { e.preventDefault(); back(); return; }
       if ((e.key === "?" || (e.key === "/" && e.shiftKey)) && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "") && !document.activeElement?.isContentEditable) { e.preventDefault(); window.dispatchEvent(new Event("moony:keyhelp")); return; }
       if (!e.ctrlKey || e.altKey) return;
+      if (e.key.toLowerCase() === "k") { e.preventDefault(); if (panel === "search") closePanel(); else openPanel("search"); return; }
       const n = Number(e.key);
       if (n >= 1 && n <= 9 && NAV[n - 1]) { e.preventDefault(); setPage(NAV[n - 1].id); }
       else if (e.key === ",") { e.preventDefault(); setPage("settings"); }
@@ -130,7 +137,6 @@ function Frame() {
   }), [updateSettings]);
   // Background videos stop while Moony is in the background.
   useEffect(() => { document.querySelectorAll(".custom-bg video").forEach((v) => (idle ? v.pause() : v.play().catch(() => {}))); }, [idle]);
-  const showPanel = false; // the friends-online side panel is gone in the redENGINE layout
   const [bgUrl, setBgUrl] = useState(null);
   const [bgKind, setBgKind] = useState("image");
   useEffect(() => {
@@ -163,8 +169,8 @@ function Frame() {
     return () => { window.removeEventListener("mousemove", onMove); cancelAnimationFrame(raf); };
   }, [settings.reduceMotion]);
   const style = { "--win-r": `${settings.winRadius ?? 16}px`, ...theme.vars, ...FROST, "--accent": a, "--accent-2": b, ...paletteVars(activePalette(settings), settings.bgStyle && settings.bgStyle !== "auto" ? settings.bgStyle : undefined), "--amb-1": theme.ambient[0], "--amb-2": theme.ambient[1], "--amb-3": theme.ambient[2], "--wm-1": theme.wordmark[0], "--wm-2": theme.wordmark[1], "--wm-3": theme.wordmark[2] };
-  const cls = ["frame", "mr", "theme-moonlight", isDesktop && "desktop", max && "maximized", settings.reduceMotion && "reduce-motion no-anim", settings.lite && "lite", showPanel && "with-panel", bgUrl && "has-bg has-art", idle && "idle", nowPlaying && "playing"].filter(Boolean).join(" ");
-  const key = page + JSON.stringify(route.param?.id ?? route.param?.universeId ?? "");
+  const cls = ["frame", "mr", "theme-moonlight", isDesktop && "desktop", max && "maximized", settings.reduceMotion && "reduce-motion no-anim", settings.lite && "lite", bgUrl && "has-bg has-art", idle && "idle", nowPlaying && "playing"].filter(Boolean).join(" ");
+  const key = page + JSON.stringify(route.param?.id ?? route.param?.universeId ?? route.param?.q ?? "");
   // Pages slide in from the side of the dock button you came from.
   const order = (p) => { const i = NAV.findIndex((n) => n.id === p); return i < 0 ? NAV.length : i; };
   const prevPage = useRef(page), dir = useRef("f");
@@ -174,7 +180,9 @@ function Frame() {
     <div className={cls} style={style}>
       {!bgUrl && !settings.lite && <AppBackdrop />}
       {bgUrl && <div className={"custom-bg fit-" + (settings.bgFit || "cover")} aria-hidden style={{ "--bg-dim": (settings.bgDim ?? 55) / 100, "--bg-blur": `${settings.bgBlur ?? 0}px` }}>{bgKind === "video" ? <video src={bgUrl} autoPlay loop muted playsInline /> : <img src={bgUrl} alt="" />}</div>}
-      <TopBar onSearch={() => setPage("discover")} onFriends={() => setPage("friends")} />
+      <TopBar onSearch={() => openPanel("search")} onFriends={() => openPanel("friends")} />
+      <FriendsPanel open={panel === "friends"} onClose={closePanel} />
+      <SearchOverlay open={panel === "search"} onClose={closePanel} />
       <OfflineBar />
       <main className={"content slide-" + dir.current + (page === "game" ? " flush" : "")} key={key}>
         <ErrorBoundary resetKey={key}>
@@ -205,7 +213,6 @@ function Frame() {
         </Suspense>
         </ErrorBoundary>
       </main>
-      {showPanel && <RightPanel />}
       <RejoinPrompt />
       <Tour />
       <WhatsNew />
