@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Play, Server, Info } from "lucide-react";
+import { Play, Server, Info, RotateCw } from "lucide-react";
 import { useApp, useAsync } from "../lib/store";
 import { api } from "../lib/bridge";
 import { cleanName, compact } from "../lib/format";
@@ -13,7 +13,7 @@ const names = (fs) => fs.length === 1 ? fs[0].displayName : fs.length === 2 ? `$
 
 // Theatre Home: one game fills the window, your games sit in a dock along the bottom.
 export default function Home() {
-  const { friends, recent, sorts, play, joinFriend, openGame, setHeroArt } = useApp();
+  const { friends, recent, sorts, loadSorts, play, joinFriend, openGame, setHeroArt } = useApp();
   const popular = popularOf(sorts.data);
   const hero = useMemo(() => pickHero({ friends: friends.data, recent, popular }), [friends.data, recent, popular]);
   const [picked, setPicked] = useState(null);
@@ -61,7 +61,12 @@ export default function Home() {
                 : <button className="mr-btn2" onClick={() => openGame(game)}><Info size={16} />Details</button>}
             </>}
           </div>
-        </> : <div className="mr-hero-wait"><span /><span /><span /></div>}
+        </> : sorts.status === "loading" ? <div className="mr-hero-wait"><span /><span /><span /></div> : <>
+          <div className="mr-lbl mr-hero-eyebrow">Offline</div>
+          <h1 className="mr-title mr-hero-title">Can't reach Roblox</h1>
+          <p className="mr-hero-note">Games will show up here once you're back online.</p>
+          <div className="mr-hero-btns"><button className="mr-btn mr-hero-main" onClick={loadSorts}><RotateCw size={16} />Retry</button></div>
+        </>}
       </section>
       {dock.length > 0 && <GameDock games={dock} selectedId={game?.universeId} onSelect={(g) => setPicked(g.universeId)} />}
     </div>

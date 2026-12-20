@@ -158,3 +158,4 @@
 .mr .mr-home-news .nb-btns .btn{display:inline-flex;align-items:center;background:rgba(255,255,255,.1);color:var(--tx);border:0;box-shadow:none;font-weight:600}
 .mr .mr-home-news .nb-btns .btn.primary{background:#fff;color:#000}
 .mr .mr-home-news .nb-tx{display:block}.mr .mr-home-news .nb-tx>*{display:inline;margin:0}.mr .mr-home-news .nb-tx b{margin-right:8px}
+.mr .mr-hero-note{margin:-4px 0 24px;color:var(--t2);font-size:14px}
