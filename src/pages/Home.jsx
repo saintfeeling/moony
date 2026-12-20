@@ -29,6 +29,7 @@ export default function Home() {
   const [failed, setFailed] = useState(null);
   const showArt = art && failed !== art;
   useEffect(() => { setHeroArt(showArt ? art : null); }, [art, showArt, setHeroArt]);
+  useEffect(() => () => setHeroArt(null), [setHeroArt]); // no lingering art behind other pages
 
   const name = game ? cleanName(game.name || "") : "";
   const eyebrow = kind === "friends" ? `Your friends are here · ${fs.length} online` : kind === "recent" ? "Jump back in" : game?.playing ? `Popular right now · ${compact(game.playing)} playing` : "Popular right now";

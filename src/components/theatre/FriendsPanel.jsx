@@ -28,7 +28,7 @@ export function FriendsPanel({ open, onClose }) {
           <Avatar src={f.avatar} size={34} alt={f.name} status={f.presence?.type ?? 0} />
           <span><b>{f.displayName || f.name}</b><small>{inGame ? f.presence.lastLocation || "In a game" : f.presence?.type > 0 ? "Online" : "Offline"}</small></span>
         </button>
-        {inGame && <button className="mr-btn mr-fr-join" aria-label={`Join ${f.displayName || f.name}`} onClick={() => joinFriend(f)}><Play size={12} fill="currentColor" />Join</button>}
+        {inGame && <button className="mr-btn mr-fr-join" aria-label={`Join ${f.displayName || f.name}`} onClick={() => { onClose(); joinFriend(f); }}><Play size={12} fill="currentColor" />Join</button>}
       </div>
     );
   };

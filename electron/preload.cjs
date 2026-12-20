@@ -3,6 +3,7 @@ const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld("orbit", {
   update: { get: () => ipcRenderer.invoke("update:get"), check: () => ipcRenderer.invoke("update:check"), apply: () => ipcRenderer.invoke("update:apply"), onState: (cb) => { const f = (_e, s) => cb(s); ipcRenderer.on("update:state", f); return () => ipcRenderer.removeListener("update:state", f); } },
   isDesktop: true,
+  net: { probe: (host, count) => ipcRenderer.invoke("net:probe", host, count) },
   win: {
     minimize: () => ipcRenderer.send("win:minimize"),
     toggleMaximize: () => ipcRenderer.send("win:toggle-maximize"),

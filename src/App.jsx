@@ -20,6 +20,7 @@ import { SearchOverlay } from "./components/theatre/SearchOverlay";
 import Home from "./pages/Home";
 import { Boot } from "./components/Boot";
 import { PAGES } from "./lib/pages";
+import { splitNav } from "./lib/theatre";
 
 const Discover = lazy(PAGES.discover);
 const Favorites = lazy(PAGES.favorites);
@@ -81,7 +82,8 @@ function Frame() {
       if (!e.ctrlKey || e.altKey) return;
       if (e.key.toLowerCase() === "k") { e.preventDefault(); if (panel === "search") closePanel(); else openPanel("search"); return; }
       const n = Number(e.key);
-      if (n >= 1 && n <= 9 && NAV[n - 1]) { e.preventDefault(); setPage(NAV[n - 1].id); }
+      const tabs = splitNav(NAV).tabs; // Ctrl+1..5 follow the top-bar tabs
+      if (n >= 1 && n <= tabs.length) { e.preventDefault(); setPage(tabs[n - 1].id); }
       else if (e.key === ",") { e.preventDefault(); setPage("settings"); }
     };
     const onMouse = (e) => { if (e.button === 3) { e.preventDefault(); back(); } };
@@ -237,7 +239,7 @@ function BgMode({ mode }) {
   return <div className={"bg-mode bg-" + mode} aria-hidden>{art && <img src={art} alt="" />}</div>;
 }
 
-const KEYS = [["Ctrl 1 – 7", "Switch page"], ["Ctrl ,", "Settings"], ["Alt ←", "Back"], ["?", "This list"], ["Esc", "Close"]];
+const KEYS = [["Ctrl 1 – 5", "Top-bar tabs"], ["Ctrl ,", "Settings"], ["Alt ←", "Back"], ["?", "This list"], ["Esc", "Close"]];
 function KeyHelp() {
   const [open, setOpen] = useState(false);
   useEffect(() => {

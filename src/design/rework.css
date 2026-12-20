@@ -247,6 +247,10 @@ from{opacity:0;transform:translateY(12px) scale(0.96)}}
 @keyframes toast-out{
 to{opacity:0;transform:translateX(16px)}}
 .mr .rz{position:absolute;z-index:300;-webkit-app-region:no-drag}
+.mr .rz-n,.mr .rz-s{left:10px;right:10px;height:5px;cursor:ns-resize}.mr .rz-n{top:0}.mr .rz-s{bottom:0}
+.mr .rz-e,.mr .rz-w{top:10px;bottom:10px;width:5px;cursor:ew-resize}.mr .rz-e{right:0}.mr .rz-w{left:0}
+.mr .rz-ne,.mr .rz-nw,.mr .rz-se,.mr .rz-sw{width:12px;height:12px}.mr .rz-ne{top:0;right:0;cursor:nesw-resize}.mr .rz-sw{bottom:0;left:0;cursor:nesw-resize}
+.mr .rz-nw{top:0;left:0;cursor:nwse-resize}.mr .rz-se{bottom:0;right:0;cursor:nwse-resize}
 @media (max-width: 1000px){
 .mr .stats{grid-template-columns:repeat(3,1fr)}
 .mr .stat:nth-child(4){border-left:0}
@@ -2165,3 +2169,18 @@ from{transform:translateY(-8px);opacity:0}}
 /* Behind the app: flat black, with the background style from Themes on top */
 .mr .app-bg{position:absolute;inset:0;z-index:0;pointer-events:none;background:var(--re-glow,none),var(--bg)}
 .mr .ln-panel:empty{display:none}
+/* Accounts: a wider detail column so row text reads in full lines beside its control. */
+.mr .accounts .ln-body.has-side{grid-template-columns:minmax(0,1fr) 380px}
+.mr .acx-detail .setting > div:first-child{flex:1;min-width:0}
+.mr .acx-detail .setting .input{width:140px;flex:none}
+@media (max-width:1100px){.mr .accounts .ln-body.has-side{grid-template-columns:minmax(0,1fr)}}
+/* More menu: four compact columns on narrow windows so every page fits without scrolling. */
+@media (max-width:999px){
+.mr .mr-more{position:fixed;top:calc(100% + 8px);left:0;right:0;width:auto;max-height:calc(100vh - 80px);/* the blurred top bar is the containing block */ grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.mr .mr-more-item{padding:9px 10px}
+.mr .mr-more-item b{margin-top:4px}}
+/* The survey card: compact, and out of the way while a panel or menu is open; pages get room to scroll past it. */
+.mr .eng-card > b{font-size:13px}
+.mr .eng-chips .chip{height:26px}
+.mr:has(.mr-scrim,.mr-more,.mr-search,.modal) .eng-stack{display:none}
+.mr:has(.eng-card) .content{padding-bottom:150px}

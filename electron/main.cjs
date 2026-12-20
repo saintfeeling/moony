@@ -275,6 +275,25 @@ ipcMain.handle("auth:login", () => new Promise((resolve) => {
   loginWin.loadURL("https://www.roblox.com/login");
 }));
 
+// Lag check: same as src-tauri/src/net.rs. "router" means the default gateway; at most 30 ICMP pings via ping.exe.
+const run = (cmd, args) => new Promise((r) => execFile(cmd, args, { windowsHide: true, timeout: 8000 }, (_e, out) => r(String(out || ""))));
+const validHost = (h) => require("net").isIP(h) > 0 || (h.length <= 253 && !h.startsWith("-") && /^[a-z0-9.-]+$/i.test(h));
+const icmp = async (host) => {
+  const line = (await run("ping", ["-n", "1", "-w", "1000", host])).split(/\r?\n/).find((l) => /ttl=/i.test(l));
+  const m = line && line.match(/(\d+)\s*ms/);
+  return m ? Math.max(1, Number(m[1])) : -1;
+};
+ipcMain.handle("net:probe", async (_e, host, count) => {
+  host = String(host || "");
+  if (host === "router") {
+    host = (await run("powershell", ["-NoProfile", "-NonInteractive", "-Command", "(Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue | Sort-Object RouteMetric | Select-Object -First 1).NextHop"])).trim();
+    if (!/^\d+\.\d+\.\d+\.\d+$/.test(host) || host === "0.0.0.0") return { ok: false, error: "No router found" };
+  }
+  if (!validHost(host)) return { ok: false, error: "Bad host" };
+  const samples = [];
+  for (let i = 0; i < Math.min(30, Math.max(1, Number(count) || 10)); i++) { if (i) await new Promise((r) => setTimeout(r, 150)); samples.push(await icmp(host)); }
+  return { ok: true, host, samples };
+});
 ipcMain.handle("app:take-link", () => { const v = pendingLink; pendingLink = false; return v; });
 ipcMain.handle("auth:logout", async (_e, userId) => {
   const cookie = getCookie(userId);

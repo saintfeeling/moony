@@ -85,9 +85,10 @@ export function AccountMenu({ collapsed }) {
   useEffect(() => {
     if (!open) return;
     const close = (e) => !ref.current?.contains(e.target) && setOpen(false);
-    const esc = (e) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("mousedown", close); window.addEventListener("keydown", esc);
-    return () => { window.removeEventListener("mousedown", close); window.removeEventListener("keydown", esc); };
+    // Capture phase + stop: Esc closes only this menu, not a panel behind it.
+    const esc = (e) => { if (e.key === "Escape") { e.stopPropagation(); setOpen(false); } };
+    window.addEventListener("mousedown", close); window.addEventListener("keydown", esc, true);
+    return () => { window.removeEventListener("mousedown", close); window.removeEventListener("keydown", esc, true); };
   }, [open]);
   const go = (fn) => { fn(); setOpen(false); };
   return (
