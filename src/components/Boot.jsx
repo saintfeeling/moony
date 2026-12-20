@@ -53,8 +53,10 @@ export function Boot() {
   const pct = ready ? 100 : (count / STEPS.length) * 100;
   return (
     <div className={"boot2 v5boot " + phase + (ready ? " ready" : "")} role="status" aria-live="polite" aria-label={ready ? "Moony is ready" : current?.label || "Loading"}>
-      <div className="v5boot-tile" aria-hidden><Logo size={58} /></div>
-      <div className="v5boot-word" aria-hidden>moony</div>
+      <div className="v5boot-stage" aria-hidden>
+        <div className="v5boot-tile"><Logo size={84} /></div>
+      </div>
+      <div className="v5boot-word" data-t="moony" aria-hidden>moony</div>
       <div className="v5boot-bar" aria-hidden><i style={{ transform: `scaleX(${pct / 100})` }} /></div>
       <p className="boot2-label">{ready ? "Ready" : current?.label}<span className="boot2-ver">{window.orbit?.version ? " · v" + window.orbit.version : ""}</span></p>
     </div>

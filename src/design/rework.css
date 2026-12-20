@@ -2184,19 +2184,28 @@ from{transform:translateY(-8px);opacity:0}}
 .mr:has(.mr-scrim,.mr-more,.mr-search,.modal) .eng-stack{display:none}
 .mr:has(.eng-card) .content{padding-bottom:150px}
 
-/* Loader: graphite gradient like the icon, 3D moon tile, silver bar with a light sweep */
-.mr .v5boot{background:radial-gradient(60% 55% at 50% 42%,#2e2f35 0%,#18191c 45%,#09090b 100%);gap:0}
-.mr .v5boot-tile{width:104px;height:104px;border-radius:27px;display:grid;place-items:center;--logo:#f2f3f7;
-  background:linear-gradient(160deg,#3a3b41 0%,#1d1e22 55%,#121215 100%);
-  box-shadow:inset 0 2px 0 rgba(255,255,255,.26),inset 0 -4px 12px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.1),0 30px 60px rgba(0,0,0,.7),0 0 70px rgba(255,255,255,.08);
-  animation:v5boot-float 3.2s ease-in-out infinite}
-.mr .v5boot-tile svg{filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
-.mr .v5boot-word{margin-top:22px;font:700 34px/1 "Space Grotesk",sans-serif;letter-spacing:-.045em;color:transparent;
-  background:linear-gradient(180deg,#fff,#a3a5ad);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 0 #1c1d21)}
-.mr .v5boot-bar{margin-top:26px;width:200px;height:4px;background:rgba(255,255,255,.07);box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
-.mr .v5boot-bar i{position:relative;background:linear-gradient(90deg,#8a8c95,#fff);box-shadow:0 0 10px rgba(255,255,255,.35);overflow:hidden}
-.mr .v5boot-bar i::after{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent);animation:v5boot-sweep 1.4s ease-in-out infinite}
-.mr .v5boot .boot2-label{margin-top:16px}
-@keyframes v5boot-float{50%{transform:translateY(-5px) rotate(-3deg)}}
+/* Loader: graphite gradient like the icon, a thick 3D moon tile, extruded silver word, raised bar in a groove */
+.mr .v5boot{background:radial-gradient(60% 55% at 50% 40%,#34353b 0%,#1a1b1f 45%,#09090b 100%);gap:0}
+.mr .v5boot-stage{position:relative;width:150px;height:196px;perspective:700px}
+.mr .v5boot-stage::after{content:"";position:absolute;left:-30px;right:-30px;top:150px;height:40px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.14),transparent);filter:blur(6px)}
+.mr .v5boot-tile{position:absolute;left:0;top:0;width:150px;height:150px;border-radius:38px;display:grid;place-items:center;
+  background:linear-gradient(160deg,#45464d 0%,#232428 50%,#141417 100%);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.32),inset 0 -6px 16px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.12),
+    0 2px 0 #2a2b30,0 4px 0 #25262a,0 6px 0 #202125,0 8px 0 #1b1c1f,0 10px 0 #17171a,0 12px 0 #121214,0 40px 70px rgba(0,0,0,.8),0 0 90px rgba(255,255,255,.1);
+  transform-style:preserve-3d;animation:v5boot-spin 5s ease-in-out infinite}
+.mr .v5boot-tile svg{overflow:visible;filter:drop-shadow(0 3px 0 #9a9ca4) drop-shadow(0 8px 12px rgba(0,0,0,.55))}
+.mr .v5boot-tile svg path{fill:#f2f3f7}
+.mr .v5boot-tile::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,rgba(255,255,255,.22) 0%,transparent 35%,transparent 70%,rgba(255,255,255,.06));pointer-events:none}
+.mr .v5boot-word{position:relative;margin-top:2px;font:700 52px/1 "Space Grotesk",sans-serif;letter-spacing:-.05em;color:transparent;
+  background:linear-gradient(180deg,#fff 0%,#e6e7ec 45%,#9fa1a9 100%);-webkit-background-clip:text;background-clip:text}
+.mr .v5boot-word::before{content:attr(data-t);position:absolute;inset:0;z-index:-1;color:#202125;
+  text-shadow:0 1px 0 #2c2d32,0 2px 0 #27282c,0 3px 0 #222327,0 4px 0 #1d1e21,0 5px 0 #18181b,0 6px 0 #131315,0 16px 30px rgba(0,0,0,.75)}
+.mr .v5boot-bar{margin-top:30px;width:240px;height:10px;border-radius:10px;padding:2px;background:linear-gradient(180deg,#0b0b0d,#1d1e22);
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.08)}
+.mr .v5boot-bar i{position:relative;height:100%;border-radius:8px;background:linear-gradient(180deg,#ffffff 0%,#d2d4da 50%,#9a9ca4 100%);
+  box-shadow:inset 0 1px 0 #fff,0 0 14px rgba(255,255,255,.35);overflow:hidden}
+.mr .v5boot-bar i::after{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);animation:v5boot-sweep 1.4s ease-in-out infinite}
+.mr .v5boot .boot2-label{margin-top:18px;font:500 13px "Space Grotesk",sans-serif;letter-spacing:.06em;color:#8f9199}
+@keyframes v5boot-spin{0%,100%{transform:rotateX(14deg) rotateY(-18deg) translateY(0)}50%{transform:rotateX(6deg) rotateY(18deg) translateY(-8px)}}
 @keyframes v5boot-sweep{from{transform:translateX(-120%)}to{transform:translateX(320%)}}
 @media (prefers-reduced-motion:reduce){.mr .v5boot-tile,.mr .v5boot-bar i::after{animation:none}}
