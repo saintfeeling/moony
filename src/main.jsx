@@ -38,8 +38,6 @@ import './design/glow-up.css'
 import '@fontsource/unbounded/latin-700.css'
 import '@fontsource/unbounded/latin-800.css'
 import './design/v5.css'
-import './design/layouts.css'
-import './design/v6.css'
 import './design/rework.css'
 import App from './App.jsx'
 

@@ -20,5 +20,6 @@
 .mr .mr-card{border-radius:10px;overflow:hidden;cursor:pointer;transition:transform .18s var(--ease)}
 .mr .mr-card:hover{transform:translateY(-4px)}
 
-.mr.reduce-motion *,.reduce-motion .mr *{transition:none!important;animation:none!important;transform:none!important}
+.mr.reduce-motion *,.reduce-motion .mr *{transition:none!important;animation:none!important}
+.mr.reduce-motion .mr-card:hover,.reduce-motion .mr .mr-card:hover,.mr.reduce-motion .mr-btn:active,.mr.reduce-motion .mr-btn2:active,.reduce-motion .mr .mr-btn:active,.reduce-motion .mr .mr-btn2:active{transform:none}
 .mr.lite *,.lite .mr *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
