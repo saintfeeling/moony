@@ -1,0 +1,24 @@
+/* v5 Rework (Theatre) foundation. Everything is scoped under .mr, so nothing applies until the app frame carries that class. */
+.mr{--bg:#09090b;--p1:#111113;--p2:#18181b;--p3:#232327;--ln:rgba(255,255,255,.07);--tx:#fafafa;--t2:#a1a1aa;--t3:#63636b;--r:12px;--ease:cubic-bezier(.2,.8,.2,1);
+  background:var(--bg);color:var(--tx);font-family:"Inter Variable",Inter,system-ui,sans-serif;font-size:13px;line-height:1.4}
+.mr *{box-sizing:border-box}
+
+.mr .mr-title{font-family:"Space Grotesk Variable","Space Grotesk","Inter Variable",sans-serif;font-weight:700;letter-spacing:-.035em}
+.mr .mr-lbl{font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--t3)}
+
+.mr .mr-btn,.mr .mr-btn2{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;font:inherit;cursor:pointer;
+  transition:transform .12s var(--ease),box-shadow .2s var(--ease),background .15s var(--ease)}
+.mr .mr-btn{background:#fff;color:#000;font-weight:700;padding:11px 22px}
+.mr .mr-btn:hover{box-shadow:0 0 0 4px rgba(255,255,255,.15)}
+.mr .mr-btn2{background:rgba(255,255,255,.1);color:var(--tx);font-weight:600;padding:11px 16px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.mr .mr-btn2:hover{background:rgba(255,255,255,.18)}
+.mr .mr-btn:active,.mr .mr-btn2:active{transform:scale(.96)}
+.mr .mr-btn:focus-visible,.mr .mr-btn2:focus-visible,.mr .mr-card:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+.mr .mr-panel{background:var(--p1);border:1px solid var(--ln);border-radius:var(--r)}
+
+.mr .mr-card{border-radius:10px;overflow:hidden;cursor:pointer;transition:transform .18s var(--ease)}
+.mr .mr-card:hover{transform:translateY(-4px)}
+
+.mr.reduce-motion *,.reduce-motion .mr *{transition:none!important;animation:none!important;transform:none!important}
+.mr.lite *,.lite .mr *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
