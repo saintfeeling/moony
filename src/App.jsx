@@ -4,7 +4,7 @@ import { RotateCcw, WifiOff, X } from "lucide-react";
 import { AppProvider, useApp, ACCENTS } from "./lib/store";
 import { isDesktop } from "./lib/bridge";
 import { cleanName } from "./lib/format";
-import { NAV, OfflineBar, ResizeHandles, RightPanel, Sidebar, TitleBar, Toasts, Tour, useMaximized } from "./components/Shell";
+import { NAV, OfflineBar, ResizeHandles, RightPanel, Toasts, Tour, useMaximized } from "./components/Shell";
 import { themeById, activePalette, paletteVars, voiceFor } from "./lib/themes";
 import { playSound } from "./lib/sounds";
 import { Particles } from "./components/Festive";
@@ -14,6 +14,7 @@ import { Img, Skeleton } from "./components/ui";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { UpdateBanner } from "./components/UpdateBanner";
 import { WhatsNew, FoundUs, FeedbackModal, FeedbackNudge, useLaunchCounter } from "./components/Engage";
+import { TopBar } from "./components/theatre/TopBar";
 import Home from "./pages/Home";
 import { Boot } from "./components/Boot";
 import { PAGES } from "./lib/pages";
@@ -162,7 +163,7 @@ function Frame() {
     return () => { window.removeEventListener("mousemove", onMove); cancelAnimationFrame(raf); };
   }, [settings.reduceMotion]);
   const style = { "--win-r": `${settings.winRadius ?? 16}px`, ...theme.vars, ...FROST, "--accent": a, "--accent-2": b, ...paletteVars(activePalette(settings), settings.bgStyle && settings.bgStyle !== "auto" ? settings.bgStyle : undefined), "--amb-1": theme.ambient[0], "--amb-2": theme.ambient[1], "--amb-3": theme.ambient[2], "--wm-1": theme.wordmark[0], "--wm-2": theme.wordmark[1], "--wm-3": theme.wordmark[2] };
-  const cls = ["frame", "nf", "fx", "re", "v5", "theme-moonlight", settings.navCollapsed && "nav-collapsed", isDesktop && "desktop", max && "maximized", settings.reduceMotion && "reduce-motion no-anim", settings.lite && "lite", showPanel && "with-panel", bgUrl && "has-bg has-art", idle && "idle", nowPlaying && "playing"].filter(Boolean).join(" ");
+  const cls = ["frame", "mr", "theme-moonlight", isDesktop && "desktop", max && "maximized", settings.reduceMotion && "reduce-motion no-anim", settings.lite && "lite", showPanel && "with-panel", bgUrl && "has-bg has-art", idle && "idle", nowPlaying && "playing"].filter(Boolean).join(" ");
   const key = page + JSON.stringify(route.param?.id ?? route.param?.universeId ?? "");
   // Pages slide in from the side of the dock button you came from.
   const order = (p) => { const i = NAV.findIndex((n) => n.id === p); return i < 0 ? NAV.length : i; };
@@ -173,7 +174,7 @@ function Frame() {
     <div className={cls} style={style}>
       {!bgUrl && !settings.lite && <AppBackdrop />}
       {bgUrl && <div className={"custom-bg fit-" + (settings.bgFit || "cover")} aria-hidden style={{ "--bg-dim": (settings.bgDim ?? 55) / 100, "--bg-blur": `${settings.bgBlur ?? 0}px` }}>{bgKind === "video" ? <video src={bgUrl} autoPlay loop muted playsInline /> : <img src={bgUrl} alt="" />}</div>}
-      <TitleBar />
+      <TopBar onSearch={() => setPage("discover")} onFriends={() => setPage("friends")} />
       <OfflineBar />
       <main className={"content slide-" + dir.current + (page === "game" ? " flush" : "")} key={key}>
         <ErrorBoundary resetKey={key}>
@@ -205,7 +206,6 @@ function Frame() {
         </ErrorBoundary>
       </main>
       {showPanel && <RightPanel />}
-      <Sidebar />
       <RejoinPrompt />
       <Tour />
       <WhatsNew />

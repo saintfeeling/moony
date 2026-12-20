@@ -89,36 +89,6 @@ export function useMaximized() {
   return max;
 }
 
-export function TitleBar() {
-  const { settings, setPage, back, canGoBack, toast, nowPlaying, prevRoute } = useApp();
-  const prevLabel = prevRoute ? (NAV.find((n) => n.id === prevRoute.page)?.label || (prevRoute.page === "game" ? prevRoute.param?.name : prevRoute.page === "profile" ? "Profile" : null)) : null;
-  const max = useMaximized();
-  return (
-    <header className="titlebar" data-tauri-drag-region onDoubleClick={(e) => e.target === e.currentTarget && win?.toggleMaximize()}>
-      <div className="tb-left" data-tauri-drag-region>
-        <button className="tb-logo" onClick={() => setPage("home")} aria-label="Moony home"><Logo size={20} /><span>moony</span></button>
-        <button className="tb-icon tb-back" onClick={back} disabled={!canGoBack} aria-label={prevLabel ? `Back to ${prevLabel}` : "Back"} data-peek={prevLabel ? `Back to ${cleanName(prevLabel)}` : undefined}><ArrowLeft size={16} /></button>
-      </div>
-      <span className="tb-fill" data-tauri-drag-region />
-      <div className="tb-right">
-        {nowPlaying ? <button className="tb-status live" onClick={() => setPage("performance")} title="Roblox is running"><i />Playing{nowPlaying.name ? <b>{nowPlaying.name}</b> : null}</button> : null}
-        <div className="tb-group">
-        <button className="tb-icon" data-peek="Send feedback" aria-label="Send feedback" onClick={() => window.dispatchEvent(new Event("moony:feedback"))}><MessageSquareHeart size={16} /></button>
-        {DISCORD_URL ? <a className="tb-icon discord" href={DISCORD_URL} target="_blank" rel="noreferrer" data-peek="Join the Moony Discord" aria-label="Moony Discord"><DiscordIcon size={16} /></a>
-          : <button className="tb-icon discord" title="Moony Discord: coming soon" aria-label="Moony Discord" onClick={() => toast("The Moony Discord server is coming soon")}><DiscordIcon size={16} /></button>}
-        </div>
-        {win && (
-          <div className="winctl">
-            <button onClick={() => win.minimize()} aria-label="Minimize"><Minus size={15} /></button>
-            <button onClick={() => win.toggleMaximize()} aria-label={max ? "Restore" : "Maximize"}>{max ? <Copy size={12} style={{ transform: "scaleX(-1)" }} /> : <Square size={12} />}</button>
-            <button className="close" onClick={() => (settings.closeToTray && win.hide ? win.hide() : win.close())} aria-label={settings.closeToTray ? "Close to tray" : "Close"} title={settings.closeToTray ? "Moony keeps running in the tray" : undefined}><X size={16} /></button>
-          </div>
-        )}
-      </div>
-    </header>
-  );
-}
-
 // The Roblox Studio mark (from Simple Icons), white on Studio blue.
 const STUDIO_MARK = "M13.936 15.356L1.826 12.112L0 18.93L18.928 24L21.608 14.01L14.79 12.18L13.936 15.356ZM5.072 0L2.394 9.992L9.21 11.822L10.064 8.644L22.174 11.89L24 5.072L5.072 0Z";
 
@@ -155,7 +125,7 @@ function MomoPerch() {
   );
 }
 
-function AccountMenu({ collapsed }) {
+export function AccountMenu({ collapsed }) {
   const { activeAccount, accounts, setActiveId, setPage, openProfile, isSignedIn } = useApp();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
