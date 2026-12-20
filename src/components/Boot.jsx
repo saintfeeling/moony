@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useApp } from "../lib/store";
-import { Wordmark } from "./Logo";
+import { Logo } from "./Logo";
 
 const STEPS = [
   { id: "ui", label: "Starting up" },
@@ -8,7 +8,7 @@ const STEPS = [
   { id: "games", label: "Fetching games" },
   { id: "art", label: "Loading artwork" },
 ];
-// Splash: the wordmark over a thin progress line.
+// Splash: the moon on its graphite tile, the wordmark, and a thin silver progress line.
 export function Boot() {
   const { sorts, settings, recent } = useApp();
   const [art, setArt] = useState(false);
@@ -53,7 +53,8 @@ export function Boot() {
   const pct = ready ? 100 : (count / STEPS.length) * 100;
   return (
     <div className={"boot2 v5boot " + phase + (ready ? " ready" : "")} role="status" aria-live="polite" aria-label={ready ? "Moony is ready" : current?.label || "Loading"}>
-      <div className="v5boot-logo" aria-hidden><Wordmark height={44} /></div>
+      <div className="v5boot-tile" aria-hidden><Logo size={58} /></div>
+      <div className="v5boot-word" aria-hidden>moony</div>
       <div className="v5boot-bar" aria-hidden><i style={{ transform: `scaleX(${pct / 100})` }} /></div>
       <p className="boot2-label">{ready ? "Ready" : current?.label}<span className="boot2-ver">{window.orbit?.version ? " · v" + window.orbit.version : ""}</span></p>
     </div>
