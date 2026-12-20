@@ -10,7 +10,7 @@ const RESET_KEYS = {
   notifications: ["alertsInGame", "alertsOnline", "alertsUpdates"],
 };
 
-function BackgroundCard({ s, u }) {
+export function BackgroundCard({ s, u }) {
   const [url, setUrl] = useState(null);
   const [kind, setKind] = useState("image");
   const [err, setErr] = useState("");
@@ -61,7 +61,7 @@ import { CHANGELOG } from "../lib/changelog";
 const UPD = { checking: "Checking…", downloading: "Downloading update…", latest: "You're up to date", ready: "Update ready", error: "Couldn't check", disabled: "Updates not set up in this build", idle: "" };
 function UpdateRow() {
   const s = useUpdate();
-  const desc = `Moony ${s?.current || CHANGELOG[0].version} · ${isDesktop ? "Desktop" : "Browser preview"}${s?.status && UPD[s.status] ? " · " + UPD[s.status] : ""}${s?.error ? ` (${s.error})` : ""}`;
+  const desc = `Moony ${s?.current || CHANGELOG[0].label || CHANGELOG[0].version} · ${isDesktop ? "Desktop" : "Browser preview"}${s?.status && UPD[s.status] ? " · " + UPD[s.status] : ""}${s?.error ? ` (${s.error})` : ""}`;
   return (
     <Row title="Version" desc={desc}>
       {s?.status === "ready"
@@ -112,7 +112,7 @@ function StatusStrip() {
   const [install, setInstall] = useState(undefined);
   useEffect(() => { robloxInstall().then(setInstall); }, []);
   const items = [
-    ["Moony", `${up?.current || CHANGELOG[0].version}${up?.status === "ready" ? ", update ready" : up?.status === "latest" ? ", up to date" : ""}`, up?.status === "ready" ? "warn" : "ok"],
+    ["Moony", `${up?.current || CHANGELOG[0].label || CHANGELOG[0].version}${up?.status === "ready" ? ", update ready" : up?.status === "latest" ? ", up to date" : ""}`, up?.status === "ready" ? "warn" : "ok"],
     ["Roblox", !isDesktop ? "Desktop app only" : install === undefined ? "Checking…" : install?.installed ? `Found, ${install.version}` : "Not installed", install?.installed ? "ok" : "off"],
     ["Account", activeAccount ? (activeAccount.label || activeAccount.displayName) : "Not signed in", activeAccount ? "ok" : "off"],
     ["Discord status", !s.discordEnabled ? "Off" : (DISCORD_STATE[discordState] || DISCORD_STATE.off)[0], s.discordEnabled && discordState === "connected" ? "ok" : "off"],

@@ -1,5 +1,24 @@
 export const CHANGELOG = [
   {
+    version: "5.1.0",
+    label: "v5 Rework",
+    title: "v5 Rework",
+    items: [
+      "A new look: a floating top bar with Home, Discover, Library, Servers and Avatar, and every other page one click away under More.",
+      "Home is a full-window hero for the game you're most likely to play next, with your recent games underneath.",
+      "Friends slide in from the right, and Ctrl+K searches Roblox from any page.",
+      "One black and white style across every page. The colour themes are gone; background styles, your own background and sounds stay in Themes.",
+    ],
+  },
+  {
+    version: "5.0.5",
+    title: "A new icon",
+    items: [
+      "Moony has a new icon: a glowing moon on a black glass tile. You'll see it on your taskbar, desktop, the startup screen and in the app.",
+      "The startup screen's progress bar is now white, to match Moony's black and white look.",
+    ],
+  },
+  {
     version: "5.0.4",
     title: "A new Party page",
     items: [

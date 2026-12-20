@@ -36,12 +36,12 @@ export function WhatsNew() {
       <header className="rn-head">
         <span className="rn-mark" aria-hidden="true"><Logo size={28} /></span>
         <p>You're on</p>
-        <h2>Moony {VERSION}</h2>
+        <h2>Moony {CHANGELOG[0].label || VERSION}</h2>
       </header>
       <div className="rn-body">
         {entries.map((c) => (
           <section key={c.version} className="rn-sec">
-            <div className="rn-ver"><b>{c.version}</b><span>{c.title}</span></div>
+            <div className="rn-ver"><b>{c.label || c.version}</b><span>{c.title}</span></div>
             {c.video && <video className="eng-vid" src={c.video} poster={c.poster} controls autoPlay muted loop playsInline />}
             <ul>{c.items.map((t, i) => { const k = t.indexOf(": "); const lead = k > 0 && k < 28 ? t.slice(0, k + 1) : null;
               return <li key={i}>{lead ? <><b>{lead}</b>{t.slice(k + 1)}</> : t}</li>; })}</ul>

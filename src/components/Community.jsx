@@ -4,7 +4,6 @@ import { useApp } from "../lib/store";
 import { DISCORD_URL } from "../lib/links";
 import { adventDays, loadNews, redeem, rewardName } from "../lib/rewards";
 import { Modal } from "./ui";
-import "../design/community.css";
 
 const safeUrl = (u) => (/^https:\/\//.test(u || "") ? u : null);
 

@@ -5,7 +5,7 @@ import { AppProvider, useApp, ACCENTS } from "./lib/store";
 import { isDesktop } from "./lib/bridge";
 import { cleanName } from "./lib/format";
 import { NAV, OfflineBar, ResizeHandles, Toasts, Tour, useMaximized } from "./components/Shell";
-import { themeById, activePalette, paletteVars, voiceFor } from "./lib/themes";
+import { paletteVars, voiceFor } from "./lib/themes";
 import { playSound } from "./lib/sounds";
 import { Particles } from "./components/Festive";
 import { MomoBuddy } from "./components/MomoBuddy";
@@ -63,7 +63,7 @@ export default function App() {
 }
 
 function Frame() {
-  const { page, route, setPage, back, settings, updateSettings, nowPlaying } = useApp();
+  const { page, route, setPage, back, settings, updateSettings, nowPlaying, heroArt } = useApp();
   const max = useMaximized();
   const [searchKey] = useState(0);
   const [fb, setFb] = useState(false);
@@ -90,8 +90,6 @@ function Frame() {
     return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("mouseup", onMouse); };
   });
 
-  const theme = themeById("moonlight");
-    const [a, b] = ["#3a66f5", "#6f8fff"]; // fallback accent; the palette sets the real one
   useEffect(() => {
     const z = Math.min(1.5, Math.max(0.75, (settings.scale || 100) / 100));
     document.documentElement.style.setProperty("--ui-scale", String(z));
@@ -168,7 +166,7 @@ function Frame() {
     window.addEventListener("mousemove", onMove, { passive: true });
     return () => { window.removeEventListener("mousemove", onMove); cancelAnimationFrame(raf); };
   }, [settings.reduceMotion]);
-  const style = { "--win-r": `${settings.winRadius ?? 16}px`, ...theme.vars, ...FROST, "--accent": a, "--accent-2": b, ...paletteVars(activePalette(settings), settings.bgStyle && settings.bgStyle !== "auto" ? settings.bgStyle : undefined), "--amb-1": theme.ambient[0], "--amb-2": theme.ambient[1], "--amb-3": theme.ambient[2], "--wm-1": theme.wordmark[0], "--wm-2": theme.wordmark[1], "--wm-3": theme.wordmark[2] };
+  const style = { "--win-r": `${settings.winRadius ?? 16}px`, ...paletteVars(MONO, settings.bgStyle && settings.bgStyle !== "auto" ? settings.bgStyle : undefined) };
   const cls = ["frame", "mr", "theme-moonlight", isDesktop && "desktop", max && "maximized", settings.reduceMotion && "reduce-motion no-anim", settings.lite && "lite", bgUrl && "has-bg has-art", idle && "idle", nowPlaying && "playing"].filter(Boolean).join(" ");
   const key = page + JSON.stringify(route.param?.id ?? route.param?.universeId ?? route.param?.q ?? "");
   // Pages slide in from the side of the dock button you came from.
@@ -180,6 +178,7 @@ function Frame() {
     <div className={cls} style={style}>
       {!bgUrl && !settings.lite && <AppBackdrop />}
       {bgUrl && <div className={"custom-bg fit-" + (settings.bgFit || "cover")} aria-hidden style={{ "--bg-dim": (settings.bgDim ?? 55) / 100, "--bg-blur": `${settings.bgBlur ?? 0}px` }}>{bgKind === "video" ? <video src={bgUrl} autoPlay loop muted playsInline /> : <img src={bgUrl} alt="" />}</div>}
+      {page !== "home" && heroArt && !bgUrl && <div className="mr-backdrop" aria-hidden><img src={heroArt} alt="" /></div>}
       <TopBar onSearch={() => openPanel("search")} onFriends={() => openPanel("friends")} />
       <FriendsPanel open={panel === "friends"} onClose={closePanel} />
       <SearchOverlay open={panel === "search"} onClose={closePanel} />
@@ -229,16 +228,8 @@ function Frame() {
   );
 }
 
-// Optional backdrops behind the app when no custom background is set.
-// Frost palette: deep navy, ice-blue surfaces, white text.
-const FROST = {
-  // The website's colours: deep navy, ice-blue cards, white text.
-  // Flat charcoal like redENGINE, ice-blue accent.
-  "--bg-0": "#0c0d10", "--bg-1": "#111216", "--surface": "#16181d", "--surface-2": "#1c1f25", "--surface-3": "#23262d",
-  "--line": "rgba(255, 255, 255, 0.06)", "--line-2": "rgba(255, 255, 255, 0.12)",
-  "--text": "#f2f4f7", "--text-2": "#b4bac4", "--text-3": "#7c838f",
-  "--o-surface": "#16181d", "--o-surface-2": "#1c1f25", "--o-surface-3": "#23262d", "--o-line": "rgba(255, 255, 255, 0.06)", "--o-line-hi": "rgba(58, 102, 245, 0.4)", "--o-ink": "#0c0d10", "--o-light": "#f2f4f7",
-};
+// The one palette: the old page rules read their colours from these variables.
+const MONO = { bg: "#09090b", side: "#111113", card: "#111113", tx: "#fafafa", mute: "#63636b", ac: "#ffffff", ac2: "#a1a1aa" };
 
 function BgMode({ mode }) {
   const { favorites, recent } = useApp();

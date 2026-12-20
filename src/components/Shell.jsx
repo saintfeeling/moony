@@ -1,19 +1,11 @@
-import { DiscordIcon } from "./DiscordIcon";
-import { api } from "../lib/bridge";
 import { IcHome, IcDiscover, IcLibrary, IcFavorites, IcFriends, IcParty, IcServers, IcPerformance, IcNetwork, IcHud, IcTweaks, IcThemes, IcAvatar, IcVersions, IcAccounts, IcSettings } from "./NavIcons";
-import { DISCORD_URL } from "../lib/links";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { SlidersHorizontal, CloudMoon, MessageSquareHeart, LayoutDashboard, MessageSquare, Newspaper, Shirt, Wand2, ArrowLeft, LibraryBig, ShoppingBag, ChartNoAxesColumn, Server, CheckCircle2, ChevronDown, Compass, Heart, Home, Info, Minus, PanelRight, Play, Search, Settings, Square, Copy, UserPlus, Users, UsersRound, X, AlertCircle, Layers, Gauge, PartyPopper, Sparkles, PanelLeft, WifiOff, Music, Pause, SkipBack, SkipForward } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { CheckCircle2, ChevronDown, Info, Minus, UserPlus, UsersRound, X, AlertCircle, Gauge, WifiOff } from "lucide-react";
 import { useApp } from "../lib/store";
-import { win, openStudio, hasStudio } from "../lib/bridge";
+import { win } from "../lib/bridge";
 import { cleanName } from "../lib/format";
-import { prefetch } from "../lib/pages";
-import { Avatar, Img, Odo } from "./ui";
-import { Logo, Wordmark } from "./Logo";
-import { Momo } from "./Momo";
-import { petStats } from "../lib/pet";
-import { NowPlaying, RecentServers } from "./Playtime";
-import { Robux } from "./RobuxIcon";
+import { Avatar, Img } from "./ui";
+import { Logo } from "./Logo";
 
 export const NAV = [
   { id: "home", label: "Home", icon: IcHome, group: 0, desc: "Pick up where you left off and launch Roblox" },
@@ -27,15 +19,12 @@ export const NAV = [
   { id: "network", label: "Lag check", icon: IcNetwork, group: 3, more: true, desc: "Find out if lag is your Wi-Fi, your internet or the server" },
   { id: "hud", label: "In-game overlay", icon: IcHud, group: 3, more: true, desc: "FPS, ping and a crosshair shown on top of Roblox" },
   { id: "tweaks", label: "Game tweaks", icon: IcTweaks, group: 3, more: true, desc: "Extra Roblox settings, like an FPS cap and graphics options" },
-  { id: "themes", label: "Themes", icon: IcThemes, group: 2, desc: "Change Moony's colours" },
+  { id: "themes", label: "Themes", icon: IcThemes, group: 2, desc: "Background style, your own background and sounds" },
   { id: "avatar", label: "Avatar", icon: IcAvatar, group: 2, desc: "Change your avatar and make pictures with auras" },
   { id: "versions", label: "Roblox version", icon: IcVersions, group: 3, more: true, desc: "Use an older Roblox version or keep the one you have" },
   { id: "accounts", label: "Accounts", icon: IcAccounts, group: 4, desc: "Sign in and switch accounts" },
   { id: "settings", label: "Settings", icon: IcSettings, group: 4, desc: "Theme, launching, notifications, Discord" },
 ];
-export const NAV_GROUPS = ["Play", "Play better", "Style"];
-const MORE_KEY = "moony:sb-more";
-
 // First-run setup: sign in, pick a few favourite games, choose Boost. Any step can be skipped.
 export function Tour() {
   const { settings, updateSettings, setPage, launchAs, sorts, isFavorite, toggleFavorite } = useApp();
@@ -89,42 +78,6 @@ export function useMaximized() {
   return max;
 }
 
-// The Roblox Studio mark (from Simple Icons), white on Studio blue.
-const STUDIO_MARK = "M13.936 15.356L1.826 12.112L0 18.93L18.928 24L21.608 14.01L14.79 12.18L13.936 15.356ZM5.072 0L2.394 9.992L9.21 11.822L10.064 8.644L22.174 11.89L24 5.072L5.072 0Z";
-
-function StudioButton() {
-  const { toast } = useApp();
-  const [busy, setBusy] = useState(false);
-  const [installed, setInstalled] = useState(null);
-  useEffect(() => { hasStudio().then(setInstalled); }, []);
-  const open = async () => {
-    setBusy(true);
-    const ok = await openStudio();
-    setInstalled(ok);
-    toast(ok ? "Opening Roblox Studio" : "Roblox Studio isn't installed yet, so its download page opened", ok ? "success" : "info");
-    setTimeout(() => setBusy(false), 2500);
-  };
-  const sub = busy ? "Opening…" : installed === false ? "Get Studio" : "Open Studio";
-  return (
-    <button className={"sb-studio" + (busy ? " busy" : "")} onClick={open} disabled={busy} aria-label={"Roblox Studio: " + sub}>
-      <span className="sbs-tile" aria-hidden><svg viewBox="-3 -3 30 30"><path d={STUDIO_MARK} fill="#fff" /></svg></span>
-      <span className="sbs-text"><b>Roblox Studio</b><small>{sub}</small></span>
-      <svg className="sbs-go" viewBox="0 0 24 24" aria-hidden><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
-    </button>
-  );
-}
-
-// Momo sits on top of your profile card with its level; click to see its hats.
-function MomoPerch() {
-  const { playtime, setPage } = useApp();
-  const st = petStats(playtime);
-  return (
-    <button className="momo-perch" onClick={() => { setPage("themes"); setTimeout(() => document.getElementById("momo")?.scrollIntoView({ behavior: "smooth", block: "start" }), 350); }} aria-label={`Momo, level ${st.level}. Open Momo's hats`} title={`Momo, level ${st.level}`}>
-      <Momo pose={st.mood} size={30} animate={false} /><b>{st.level}</b>
-    </button>
-  );
-}
-
 export function AccountMenu({ collapsed }) {
   const { activeAccount, accounts, setActiveId, setPage, openProfile, isSignedIn } = useApp();
   const [open, setOpen] = useState(false);
@@ -162,233 +115,6 @@ export function AccountMenu({ collapsed }) {
         <button className="popover-item muted" role="menuitem" onClick={() => go(() => setPage("accounts"))}><UserPlus size={15} /> Manage accounts</button>
       </div>
     </div>
-  );
-}
-
-function SideNowPlaying() {
-  const { nowPlaying, openGame } = useApp();
-  const [, tick] = useState(0);
-  useEffect(() => { if (!nowPlaying) return; const t = setInterval(() => tick((x) => x + 1), 1000); return () => clearInterval(t); }, [nowPlaying]);
-  if (!nowPlaying) return null;
-  const secs = Math.max(0, Math.floor((Date.now() - nowPlaying.startedAt) / 1000));
-  const clock = `${Math.floor(secs / 3600) ? Math.floor(secs / 3600) + ":" : ""}${String(Math.floor(secs / 60) % 60).padStart(2, "0")}:${String(secs % 60).padStart(2, "0")}`;
-  return (
-    <button className="side-now" onClick={() => nowPlaying.universeId && openGame({ universeId: nowPlaying.universeId, placeId: nowPlaying.placeId, name: nowPlaying.name || "Roblox", icon: nowPlaying.icon })} title="Now playing">
-      <Img src={nowPlaying.icon} className="side-now-art" />
-      <span className="side-now-txt"><small><i className="live-dot" /> Playing</small><b>{nowPlaying.name ? cleanName(nowPlaying.name) : "Joining…"}</b></span>
-      <span className="side-now-clock">{clock}</span>
-    </button>
-  );
-}
-
-// Music from any app Windows knows about (Spotify, YouTube in a browser, ...), with play/pause and skip.
-function SideMusic() {
-  const { settings } = useApp();
-  const m = window.orbit?.media;
-  const [t, setT] = useState(null);
-  useEffect(() => { if (!m) return; m.get().then(setT).catch(() => {}); return m.onChange(setT); }, [m]);
-  if (!m?.control || !t || settings.miniPlayer === false) return null;
-  const act = (a) => { if (a === "toggle") setT({ ...t, playing: !t.playing }); m.control(a).catch(() => {}); };
-  return (
-    <div className="side-music" title={`${t.title}${t.artist ? " by " + t.artist : ""} (${t.app})`}>
-      {t.art ? <img src={t.art} alt="" className="sm-art" /> : <span className="sm-art sm-noart"><Music size={14} /></span>}
-      <span className="sm-txt"><b>{t.title}</b><small>{t.artist || t.app}</small></span>
-      <span className="sm-ctl">
-        <button onClick={() => act("prev")} aria-label="Previous track"><SkipBack size={13} fill="currentColor" /></button>
-        <button className="sm-play" onClick={() => act("toggle")} aria-label={t.playing ? "Pause" : "Play"}>{t.playing ? <Pause size={13} fill="currentColor" /> : <Play size={13} fill="currentColor" />}</button>
-        <button onClick={() => act("next")} aria-label="Next track"><SkipForward size={13} fill="currentColor" /></button>
-      </span>
-    </div>
-  );
-}
-
-function useNewsDot(page) {
-  const { settings, updateSettings } = useApp();
-  const [newest, setNewest] = useState(0);
-  useEffect(() => {
-    let alive = true;
-    const check = () => api("news").then((list) => { if (!alive || !Array.isArray(list)) return; setNewest(Math.max(0, ...list.map((n) => Date.parse(n.date) || 0))); }).catch(() => {});
-    check();
-    const t = setInterval(check, 15 * 60e3);
-    return () => { alive = false; clearInterval(t); };
-  }, []);
-  const seen = settings.newsSeenAt;
-  useEffect(() => {
-    if (!newest) return;
-    if (seen == null || page === "news") { if (seen !== newest) updateSettings({ newsSeenAt: newest }); }
-  }, [newest, page, seen, updateSettings]);
-  return newest > 0 && seen != null && newest > seen && page !== "news";
-}
-
-const DOCK_MAIN = ["home", "discover", "servers", "friends", "library"];
-
-// Left sidebar: logo, "Find a page" search, grouped pages, now playing and the account card.
-export function Sidebar() {
-  const { page, setPage } = useApp();
-  const newsDot = useNewsDot(page);
-  const [q, setQ] = useState("");
-  const input = useRef(null);
-  const [moreOpen, setMoreOpen] = useState(() => localStorage.getItem(MORE_KEY) === "1");
-  const showMore = moreOpen || !!NAV.find((n) => n.id === page)?.more;
-  const toggleMore = () => { const v = !showMore; setMoreOpen(v); localStorage.setItem(MORE_KEY, v ? "1" : "0"); };
-  const found = q.trim() ? NAV.filter((n) => (n.label + " " + n.desc).toLowerCase().includes(q.trim().toLowerCase())) : null;
-  const go = (id) => { setPage(id); setQ(""); input.current?.blur(); };
-  const item = (n) => (
-    <button key={n.id} className={"sb-item" + (page === n.id ? " on" : "")} aria-current={page === n.id ? "page" : undefined} onMouseEnter={() => prefetch(n.id)} onFocus={() => prefetch(n.id)} onClick={() => go(n.id)} title={n.desc}>
-      <n.icon size={17} /><span>{n.label}</span>{n.id === "news" && newsDot && <i className="sb-dot" aria-label="New" />}
-    </button>
-  );
-  return (
-    <aside className="sidebar sb" aria-label="Main">
-      <button className="sb-brand" onClick={() => go("home")} aria-label="Moony home">
-        <Wordmark height={24} />
-      </button>
-      <nav className="sb-nav">
-        {found ? (found.length ? found.map(item) : <p className="sb-none">No page called “{q}”.</p>)
-          : <>
-            {NAV_GROUPS.map((g, gi) => (
-              <div key={g} className="sb-group" role="group" aria-label={g}>{NAV.filter((n) => n.group === gi && !n.more).map(item)}</div>
-            ))}
-            <div className="sb-group sb-more">
-              <button className="sb-item sb-more-btn" aria-expanded={showMore} onClick={() => toggleMore()}><ChevronDown size={17} className={showMore ? "open" : ""} /><span>{showMore ? "Less" : "More"}</span></button>
-              {showMore && <>{NAV.filter((n) => n.more).map(item)}<StudioButton /></>}
-            </div>
-          </>}
-      </nav>
-      {!found && <div className="sb-foot">{NAV.filter((n) => n.group === 4).map(item)}</div>}
-      <SideNowPlaying />
-      <AccountMenu />
-    </aside>
-  );
-}
-
-export function Dock() {
-  const { page, setPage } = useApp();
-  const newsDot = useNewsDot(page);
-  const [more, setMore] = useState(false);
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!more) return;
-    const close = (e) => !ref.current?.contains(e.target) && setMore(false);
-    const esc = (e) => e.key === "Escape" && setMore(false);
-    window.addEventListener("mousedown", close); window.addEventListener("keydown", esc);
-    return () => { window.removeEventListener("mousedown", close); window.removeEventListener("keydown", esc); };
-  }, [more]);
-  const go = (id) => { setPage(id); setMore(false); };
-  const main = DOCK_MAIN.map((id) => NAV.find((n) => n.id === id));
-  const rest = NAV.filter((n) => !DOCK_MAIN.includes(n.id) && n.id !== "settings");
-  const inMore = rest.some((n) => n.id === page);
-  // A highlight that slides to the active dock button instead of jumping.
-  const inRef = useRef(null);
-  const [pill, setPill] = useState(null);
-  const [scrolling, setScrolling] = useState(false);
-  useEffect(() => {
-    let t;
-    const on = (e) => { if (e.target === document || ref.current?.contains(e.target)) return; setScrolling(true); clearTimeout(t); t = setTimeout(() => setScrolling(false), 450); };
-    window.addEventListener("scroll", on, { capture: true, passive: true });
-    return () => { window.removeEventListener("scroll", on, { capture: true }); clearTimeout(t); };
-  }, []);
-  useLayoutEffect(() => {
-    const measure = () => { const b = inRef.current?.querySelector(".dock-btn.on"); setPill(b ? { x: b.offsetLeft, w: b.offsetWidth } : null); };
-    measure();
-    const ro = new ResizeObserver(measure); if (inRef.current) ro.observe(inRef.current);
-    return () => ro.disconnect();
-  }, [page, inMore]);
-  return (
-    <nav className={"dock" + (scrolling && !more ? " quiet" : "")} aria-label="Main" ref={ref}>
-      <div className={"dock-more" + (more ? " open" : "")} role="menu" aria-hidden={!more}>
-        {NAV_GROUPS.map((label, grp) => {
-          const items = rest.filter((n) => n.group === grp);
-          return items.length ? (
-            <div key={grp} className="dm-group">
-              <span className="dm-h">{label}</span>
-              {items.map((n) => (
-                <button key={n.id} role="menuitem" tabIndex={more ? 0 : -1} className={"dm-item" + (page === n.id ? " on" : "")} onClick={() => go(n.id)}>
-                  <span className="dm-ic"><n.icon size={16} /></span>
-                  <span><b>{n.label}{n.id === "news" && newsDot && <i className="nav-dot" aria-label="New posts" />}</b><small>{n.desc}</small></span>
-                </button>
-              ))}
-            </div>
-          ) : null;
-        })}
-      </div>
-      <div className="dock-in" ref={inRef}>
-        {pill && <i className="dock-pill" aria-hidden style={{ transform: `translateX(${pill.x}px)`, width: pill.w }} />}
-        <SideNowPlaying />
-        {main.map((n) => (
-          <button key={n.id} data-tip={n.label} className={"dock-btn" + (page === n.id ? " on" : "")} onMouseEnter={() => prefetch(n.id)} onFocus={() => prefetch(n.id)} onClick={() => go(n.id)} aria-current={page === n.id ? "page" : undefined}>
-            <n.icon size={17} strokeWidth={page === n.id ? 2.1 : 1.75} /><span>{n.label}</span>
-          </button>
-        ))}
-        <button data-tip="More" className={"dock-btn" + (inMore ? " on" : "")} onClick={() => setMore((m) => !m)} aria-haspopup="menu" aria-expanded={more}>
-          <LayoutDashboard size={17} /><span>{inMore ? NAV.find((n) => n.id === page).label : "More"}</span>{newsDot && <i className="nav-dot" aria-hidden />}
-        </button>
-        <span className="dock-sep" aria-hidden />
-        <AccountMenu collapsed />
-        <button data-tip="Settings" className={"dock-btn icon" + (page === "settings" ? " on" : "")} onClick={() => go("settings")} aria-label="Settings" title="Settings (Ctrl+,)"><Settings size={17} /></button>
-      </div>
-    </nav>
-  );
-}
-
-export function RightPanel() {
-  const { accounts, activeAccount, setActiveId, recent, play, openGame, tracked, setPage, launchAs, friends, joinFriend, isSignedIn, openProfile } = useApp();
-  const source = launchAs ? friends.data : tracked;
-  const online = source.filter((t) => t.presence && t.presence.type > 0).sort((a, b) => (a.displayName || a.name || "").localeCompare(b.displayName || b.name || "", undefined, { sensitivity: "base" }) || a.id - b.id);
-  return (
-    <aside className="rpanel">
-      <NowPlaying compact />
-      <section className="rp-section">
-        <div className="rp-head"><h3>Accounts</h3><button className="link" onClick={() => setPage("accounts")}>Manage</button></div>
-        {accounts.length === 0 ? (
-          <button className="rp-empty-btn" onClick={() => setPage("accounts")}><UserPlus size={15} /> Link a Roblox account</button>
-        ) : (
-          <div className="rp-accounts">
-            {accounts.filter((a) => !a.hidden).slice(0, 4).map((a) => (
-              <button key={a.id} className={"rp-acct" + (activeAccount?.id === a.id ? " on" : "")} onClick={() => setActiveId(a.id)} title={`Switch to ${a.displayName}`}>
-                <Avatar src={a.avatar} size={30} alt={a.name} />
-                <span className="grow"><b>{a.label || a.displayName}</b><small className={isSignedIn(a.id) ? "signed" : ""}>{isSignedIn(a.id) ? "Signed in" : "Profile only"}</small></span>
-                {activeAccount?.id === a.id && <span className="active-dot" />}
-              </button>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {(source.length > 0 || (launchAs && friends.status === "loading")) && <section className="rp-section">
-        <div className="rp-head"><h3>{launchAs ? "Friends online" : "Players online"} <span className="count">{online.length}</span></h3><button className="link" onClick={() => setPage("friends")}>View all</button></div>
-        {launchAs && friends.status === "loading" ? (
-          <p className="rp-note">Loading friends…</p>
-        ) : source.length === 0 ? (
-          <p className="rp-note">{launchAs ? "Your friends show up here when they're online." : "Sign in, or follow players on the Friends page, to see who's online."}</p>
-        ) : online.length === 0 ? (
-          <p className="rp-note">{launchAs ? "None of your friends are online right now." : tracked.length === 1 ? "The player you follow isn't online." : `None of the ${tracked.length} players you follow are online.`}</p>
-        ) : online.slice(0, 6).map((t) => (
-          <div className="rp-person clickable" key={t.id} onClick={() => openProfile(t)}>
-            <Avatar src={t.avatar} size={30} alt={t.name} status={t.presence.type} />
-            <span className="grow"><b>{t.displayName}</b><small className={"st" + t.presence.type}>{t.presence.type === 2 && t.presence.lastLocation ? t.presence.lastLocation : t.presence.label}</small></span>
-            {launchAs && t.presence.type === 2 && <button className="rp-play show" aria-label={`Join ${t.displayName}`} title="Join" onClick={(e) => { e.stopPropagation(); joinFriend(t); }}><Play size={12} fill="currentColor" /></button>}
-          </div>
-        ))}
-      </section>}
-
-      {recent.length > 0 && <section className="rp-section">
-        <div className="rp-head"><h3>Recent servers</h3><button className="link" onClick={() => setPage("servers")}>View all</button></div>
-        <RecentServers limit={2} compact />
-      </section>}
-
-      {recent.length > 0 && <section className="rp-section">
-        <div className="rp-head"><h3>Recently played</h3></div>
-        {recent.length === 0 ? <p className="rp-note">Games you launch from Moony show up here.</p> : recent.slice(0, 5).map((g) => (
-          <div className="rp-game" key={g.universeId} onClick={() => openGame(g)}>
-            <Img src={g.icon} className="rp-game-art" />
-            <span className="grow"><b title={g.name}>{cleanName(g.name)}</b><small>{g.creator || g.genre || "Roblox"}</small></span>
-            <button className="rp-play" aria-label={`Play ${g.name}`} onClick={(e) => { e.stopPropagation(); play(g); }}><Play size={12} fill="currentColor" /></button>
-          </div>
-        ))}
-      </section>}
-      <PromoFrame />
-    </aside>
   );
 }
 
@@ -446,49 +172,5 @@ export function Toasts() {
         </div>
       ))}
     </div>
-  );
-}
-
-const PROMO_FEED = "https://moonylauncher.xyz/promos.json";
-function PromoFrame() {
-  const [items, setItems] = useState([]);
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    let alive = true;
-    const load = () => fetch(PROMO_FEED + "?t=" + Math.floor(Date.now() / 6e5), { cache: "no-store" })
-      .then((r) => r.json())
-      .then((j) => { if (!alive) return; const now = Date.now(); setItems((j.items || []).filter((x) => /^https:\/\//.test(x.video || "") && (!x.until || Date.parse(x.until) > now))); })
-      .catch(() => {});
-    load();
-    const t = setInterval(load, 30 * 60e3);
-    return () => { alive = false; clearInterval(t); };
-  }, []);
-  useEffect(() => {
-    if (items.length < 2) return;
-    const it = items[i % items.length];
-    const t = setTimeout(() => setI((n) => (n + 1) % items.length), (it.seconds || 12) * 1000);
-    return () => clearTimeout(t);
-  }, [i, items]);
-  if (!items.length) return (
-    <section className="rp-section">
-      <div className="rp-head"><h3>Community</h3></div>
-      <a className="rp-community" href={DISCORD_URL} target="_blank" rel="noreferrer">
-        <Logo size={30} />
-        <b>Join the Moony Discord</b>
-        <small>Get help, share ideas and hear about updates first.</small>
-        <span className="btn primary sm"><DiscordIcon size={14} /> Join</span>
-      </a>
-    </section>
-  );
-  const it = items[i % items.length];
-  const open = () => { if (/^https:\/\//.test(it.link || "")) window.open(it.link, "_blank"); };
-  return (
-    <section className="rp-section rp-promo-wrap">
-      {it.label && <div className="rp-head"><h3>{it.label}</h3></div>}
-      <button className={"rp-promo" + (it.link ? " link" : "")} onClick={open} title={it.title || ""} style={{ aspectRatio: it.ratio || "1 / 1" }}>
-        <video key={it.video} src={it.video} poster={it.poster} autoPlay loop muted playsInline />
-      </button>
-      {items.length > 1 && <div className="rp-promo-dots">{items.map((_, k) => <i key={k} className={k === i % items.length ? "on" : ""} onClick={() => setI(k)} />)}</div>}
-    </section>
   );
 }

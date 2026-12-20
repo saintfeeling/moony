@@ -1,4 +1,7 @@
 import { useEffect, useRef } from "react";
+import { MessageSquareHeart } from "lucide-react";
+import { DiscordIcon } from "../DiscordIcon";
+import { DISCORD_URL } from "../../lib/links";
 
 // Grid of pages that don't fit the top bar. Esc or a click outside closes it; focus lands on the first item.
 export function MoreMenu({ open, onClose, items, page, onPick }) {
@@ -21,6 +24,10 @@ export function MoreMenu({ open, onClose, items, page, onPick }) {
           <small>{n.desc}</small>
         </button>
       ))}
+      <div className="mr-more-foot">
+        <button role="menuitem" onClick={() => { onClose(); window.dispatchEvent(new Event("moony:feedback")); }}><MessageSquareHeart size={15} /> Send feedback</button>
+        {DISCORD_URL && <a role="menuitem" href={DISCORD_URL} target="_blank" rel="noreferrer"><DiscordIcon size={15} /> Moony Discord</a>}
+      </div>
     </div>
   );
 }

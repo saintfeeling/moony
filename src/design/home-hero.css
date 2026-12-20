@@ -1,6 +1,0 @@
-.frame.nf .hh { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 34px 0 30px; margin-bottom: 18px; isolation: isolate; }
-.frame.nf .hh::before { content: ""; position: absolute; inset: -20px 10% 0; z-index: -1; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 14%, transparent), transparent); filter: blur(6px); animation: hh-breathe 7s ease-in-out infinite; }
-@keyframes hh-bar { 0%, 100% { transform: scaleY(1); } 40% { transform: scaleY(.78); } 60% { transform: scaleY(1.04); } }
-@keyframes hh-breathe { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
-.frame.nf.reduce-motion .hh::before { animation: none; }
-@media (prefers-reduced-motion: reduce) { .frame.nf .hh::before { animation: none; } }

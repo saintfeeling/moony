@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, Copy, Ellipsis, Minus, Search, Square, Users, X } from "lucide-react";
 import { useApp } from "../../lib/store";
 import { cleanName } from "../../lib/format";
-import { win, isDesktop } from "../../lib/bridge";
+import { win } from "../../lib/bridge";
 import { prefetch } from "../../lib/pages";
 import { splitNav } from "../../lib/theatre";
 import { NAV, AccountMenu, useMaximized } from "../Shell";
