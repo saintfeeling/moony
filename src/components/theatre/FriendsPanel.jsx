@@ -9,13 +9,14 @@ const byName = (a, b) => (a.displayName || a.name || "").localeCompare(b.display
 export function FriendsPanel({ open, onClose }) {
   const { friends, joinFriend, openProfile, setPage } = useApp();
   const ref = useRef(null);
+  const close = useRef(onClose); close.current = onClose; // latest handler without re-running the effect
   useEffect(() => {
     if (!open) return;
     ref.current?.querySelector("button")?.focus();
-    const esc = (e) => e.key === "Escape" && onClose();
+    const esc = (e) => e.key === "Escape" && close.current();
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
-  }, [open, onClose]);
+  }, [open]);
   if (!open) return null;
   const all = friends?.data || [];
   const on = all.filter((f) => f.presence?.type > 0).sort(byName), off = all.filter((f) => !(f.presence?.type > 0)).sort(byName);

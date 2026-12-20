@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { AppBackdrop } from "./components/AppBackdrop";
 import { RotateCcw, WifiOff, X } from "lucide-react";
 import { AppProvider, useApp, ACCENTS } from "./lib/store";
@@ -70,7 +70,7 @@ function Frame() {
   const [panel, setPanel] = useState(null); // null | "friends" | "search"
   const opener = useRef(null);
   const openPanel = (p) => { opener.current = document.activeElement; setPanel(p); };
-  const closePanel = () => { setPanel(null); opener.current?.focus?.(); opener.current = null; };
+  const closePanel = useCallback(() => { setPanel(null); opener.current?.focus?.(); opener.current = null; }, []);
   useLaunchCounter();
   useEffect(() => { const h = () => setFb(true); window.addEventListener("moony:feedback", h); return () => window.removeEventListener("moony:feedback", h); }, []);
 

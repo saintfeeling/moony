@@ -11,13 +11,14 @@ export function SearchOverlay({ open, onClose }) {
   const [q, setQ] = useState(""), [d, setD] = useState("");
   const ref = useRef(null);
   useEffect(() => { const t = setTimeout(() => setD(q.trim()), 250); return () => clearTimeout(t); }, [q]);
+  const close = useRef(onClose); close.current = onClose; // latest handler without re-running the effect
   useEffect(() => {
     if (!open) { setQ(""); setD(""); return; }
     ref.current?.querySelector("input")?.focus();
-    const esc = (e) => e.key === "Escape" && onClose();
+    const esc = (e) => e.key === "Escape" && close.current();
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
-  }, [open, onClose]);
+  }, [open]);
   const res = useAsync(() => (open && d ? api("searchMany", d, 3) : null), [open, d]);
   if (!open) return null;
   const list = (res.data || []).slice(0, 7);
