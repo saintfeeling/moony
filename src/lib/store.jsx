@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { themeById } from "./themes";
+import { bump } from "./counters";
 import { REGIONS, findRegionServer } from "./regions";
 import { api, auth, discordApi, launchGame, notifyApi, playtimeApi, win, cachedCopy } from "./bridge";
 
@@ -19,6 +20,7 @@ export const DEFAULT_SETTINGS = {
   rightPanel: true,
   accent: "theme",
   theme: "moonlight",
+  layout: "launcher",
   palette: "frost",
   seasonal: true,
   themeArt: "auto",
@@ -99,6 +101,8 @@ export const useApp = () => useContext(Ctx);
 
 export function AppProvider({ children }) {
   const [settings, setSettings] = usePersisted("settings", DEFAULT_SETTINGS);
+  // One-time move to the Launcher layout in 5.0.5; a later pick in Themes sticks.
+  useEffect(() => { if (!settings.launcherV1) setSettings((x) => ({ ...x, layout: "launcher", launcherV1: true })); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [accounts, setAccounts] = usePersisted("accounts", []);
   const [activeId, setActiveId] = usePersisted("activeAccount", null);
   const [favorites, setFavorites] = usePersisted("favorites", []);
@@ -113,6 +117,7 @@ export function AppProvider({ children }) {
     return { stack: [...n.stack.slice(-30), { page: pageId, param }] };
   }), []);
   const setPage = useCallback((pageId) => go(pageId), [go]);
+  if (import.meta.env.DEV) window.__go = go; // dev only: lets screenshot scripts open any page
   const back = useCallback(() => setNav((n) => (n.stack.length > 1 ? { stack: n.stack.slice(0, -1) } : n)), []);
   const canGoBack = nav.stack.length > 1;
   const prevRoute = nav.stack.length > 1 ? nav.stack[nav.stack.length - 2] : null;
@@ -271,7 +276,7 @@ export function AppProvider({ children }) {
     if (!game?.placeId) return;
     if (s.confirmLaunch && !window.confirm(`Launch ${game.name}${launchAs ? ` as ${launchAs.displayName}` : ""}?`)) return;
     // Region lock: find a server in the chosen region first (needs a signed-in account to look servers up).
-    if (s.regionLock && s.regionLock !== "any" && !opts.jobId && !opts.linkCode && launchAs && auth?.region) {
+    if (s.regionLock && s.regionLock !== "any" && !opts.jobId && !opts.linkCode && !opts.accessCode && launchAs && auth?.region) {
       const label = REGIONS.find((x) => x.value === s.regionLock)?.label;
       toast(`Looking for a server in ${label}…`, "info");
       const jobId = await findRegionServer(game.placeId, s.regionLock, {
@@ -281,7 +286,7 @@ export function AppProvider({ children }) {
       if (jobId) opts = { ...opts, jobId };
       else toast(`No open ${label} server found, joining the best one instead`, "info");
     }
-    const r = await launchGame(game.placeId, { accountId: launchAs?.id, jobId: opts.jobId, linkCode: opts.linkCode, name: game.name, icon: game.icon });
+    const r = await launchGame(game.placeId, { accountId: launchAs?.id, jobId: opts.jobId, linkCode: opts.linkCode, accessCode: opts.accessCode, name: game.name, icon: game.icon });
     if (!r?.ok) return handleLaunchError(r);
     setLaunching({ name: game.name, icon: game.icon, universeId: game.universeId, at: Date.now() });
     if (!playtime.games?.[game.universeId] && !recent.some((g) => g.universeId === game.universeId)) import("./confetti").then((m) => m.confetti(innerWidth - 190, innerHeight - 70));
@@ -295,6 +300,7 @@ export function AppProvider({ children }) {
     if (!launchAs) return toast("Sign in to join friends.", "error", { action: { label: "Sign in", run: () => setPage("accounts") } });
     const r = await launchGame(null, { accountId: launchAs.id, followUserId: friend.id, name: friend.displayName, icon: friend.avatar });
     if (!r?.ok) return handleLaunchError(r);
+    bump("friendsJoined");
     if (!window.orbit) toast(`Joining ${friend.displayName}…`, "success");
     afterLaunch();
   }, [launchAs, handleLaunchError, afterLaunch, toast, setPage]);

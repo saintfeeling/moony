@@ -3,6 +3,7 @@ import { BadgeCheck, Info, LogIn, Plus, RefreshCw, Search, UserMinus, Users, X }
 import { useApp, useAsync } from "../lib/store";
 import { api, auth } from "../lib/bridge";
 import { Avatar, Empty, ErrorState, Img, Segmented, Skeleton } from "../components/ui";
+import { LnPage, LnPanel, LnRow } from "../components/LnPage";
 
 const byStatus = (a, b) => (b.presence?.type ?? 0) - (a.presence?.type ?? 0) || a.displayName.localeCompare(b.displayName);
 
@@ -12,19 +13,14 @@ export default function Friends() {
   useEffect(() => { if (!launchAs) setTab("following"); }, [launchAs]);
 
   return (
-    <div className="page friends">
-      <div className="page-head row">
-        <div>
-          <h1>Friends</h1>
-          <p>{launchAs ? <>Signed in as <b className="hl">{launchAs.displayName}</b>. Join friends straight from here.</> : "See who's online and jump into their games."}</p>
-        </div>
-        {launchAs && tab === "friends" && (
+    <LnPage title="Friends" className="friends"
+      sub={launchAs ? <>Signed in as <b className="hl">{launchAs.displayName}</b>. Join friends straight from here.</> : "See who's online and jump into their games."}
+      actions={<>{launchAs && tab === "friends" && (
           <button className="btn ghost" onClick={loadFriends} disabled={friends.status === "loading" || friends.status === "refreshing"}>
             <RefreshCw size={14} className={friends.status === "refreshing" || friends.status === "loading" ? "spin" : ""} /> Refresh
           </button>
-        )}
-      </div>
-
+        )}</>}
+      side={launchAs && <FriendsSide />}>
       {!launchAs && (
         <div className="notice action">
           <Info size={16} />
@@ -41,7 +37,32 @@ export default function Friends() {
       )}
 
       {launchAs && tab === "friends" ? <FriendsList /> : <Following />}
-    </div>
+    </LnPage>
+  );
+}
+
+// Side column: who's in a game right now (with Join), then a count of who's around.
+function FriendsSide() {
+  const { friends, joinFriend, openProfile } = useApp();
+  const playing = friends.data.filter((f) => f.presence?.type === 2);
+  const online = friends.data.filter((f) => f.presence?.type > 0).length;
+  return (
+    <>
+      <LnPanel title="Playing now">
+        {playing.length ? playing.map((f) => (
+          <LnRow key={f.id} icon={<Avatar src={f.avatar} size={38} alt="" />} title={f.displayName} detail={f.presence.lastLocation || "In a game"} onClick={() => openProfile(f)}
+            right={<button className="ln-join" onClick={(e) => { e.stopPropagation(); joinFriend(f); }}>Join</button>} />
+        )) : <p className="ln-note">No one's in a game right now.</p>}
+      </LnPanel>
+      <LnPanel title="Right now">
+        <div className="ln-stat-grid">
+          <div className="ln-stat"><b>{playing.length}</b><small>in a game</small></div>
+          <div className="ln-stat"><b>{online}</b><small>online</small></div>
+          <div className="ln-stat"><b>{friends.data.length - online}</b><small>offline</small></div>
+          <div className="ln-stat"><b>{friends.data.length}</b><small>friends</small></div>
+        </div>
+      </LnPanel>
+    </>
   );
 }
 
@@ -59,7 +80,6 @@ function FriendsList() {
   const offline = list.filter((f) => !(f.presence?.type > 0));
   return (
     <>
-      {!q && <PlayingNow people={online.filter((f) => f.presence?.type === 2)} onJoin={joinFriend} />}
       <label className="search-field">
         <Search size={16} />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter friends" />

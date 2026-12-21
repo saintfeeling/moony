@@ -3,6 +3,9 @@ import { Heart, Play, Server, ThumbsUp, Users } from "lucide-react";
 import { useApp } from "../lib/store";
 import { cleanName, compact } from "../lib/format";
 import { ErrorState, Img, Skeleton } from "../components/ui";
+import { LnPage, LnPanel, LnRow } from "../components/LnPage";
+
+const topGenre = (games) => { const n = {}; for (const g of games) if (g.genre) n[g.genre] = (n[g.genre] || 0) + 1; return Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0] || "Mixed"; };
 
 const CHARTS = [
   { id: "top-playing-now", label: "Most playing" },
@@ -38,17 +41,45 @@ export default function Charts() {
   const hasPrev = Object.keys(prev).length > 0;
 
   return (
-    <div className="page charts">
-      <div className="page-head"><h1>Charts</h1><p>Live rankings from Roblox, updated every time you open Moony.</p></div>
-      <div className="underline-tabs">
-        {CHARTS.map((c) => <button key={c.id} className={chart === c.id ? "on" : ""} onClick={() => setChart(c.id)}>{c.label}</button>)}
-      </div>
-
+    <LnPage title="Charts" sub="Live rankings from Roblox, updated every time you open Moony." className="charts"
+      tabs={<div className="underline-tabs">{CHARTS.map((c) => <button key={c.id} className={chart === c.id ? "on" : ""} onClick={() => setChart(c.id)}>{c.label}</button>)}</div>}
+      side={games.length > 0 && <>
+        <LnPanel title="This chart">
+          <div className="ln-stat-grid">
+            <div className="ln-stat"><b>{compact(games.reduce((n, g) => n + (g.playing || 0), 0))}</b><small>playing all of these</small></div>
+            <div className="ln-stat"><b>{Math.round(games.reduce((n, g) => n + (g.rating || 0), 0) / games.length)}%</b><small>average rating</small></div>
+            <div className="ln-stat"><b>{games.length}</b><small>games ranked</small></div>
+            <div className="ln-stat"><b className="ellipsis">{topGenre(games)}</b><small>top genre</small></div>
+          </div>
+        </LnPanel>
+        <LnPanel title={hasPrev ? "Climbing since yesterday" : "Best rated"}>
+          {(hasPrev ? games.map((g, i) => ({ g, d: prev[g.universeId] ? prev[g.universeId] - (i + 1) : 99 })).filter((x) => x.d > 0).sort((a, b) => b.d - a.d).slice(0, 6)
+            : [...games].sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 6).map((g) => ({ g }))).map(({ g, d }) => (
+            <LnRow key={g.universeId} icon={<Img src={g.icon} />} title={cleanName(g.name)} detail={d == null ? `${g.rating}% liked` : d === 99 ? "New on the chart" : `Up ${d} places`} onClick={() => openGame(g)} />
+          ))}
+        </LnPanel>
+      </>}>
       {sorts.status === "error" ? <ErrorState message={sorts.error} onRetry={loadSorts} /> : (
+        <>
+        {sorts.status !== "loading" && games.length >= 3 && (
+          <div className="chart-podium" key={"p" + chart}>
+            {games.slice(0, 3).map((g, i) => (
+              <div className={"podium p" + (i + 1)} key={g.universeId} role="button" tabIndex={0} onClick={() => openGame(g)} onKeyDown={(e) => e.key === "Enter" && openGame(g)}>
+                <Img src={g.icon} className="podium-art" />
+                <span className="podium-rank">{i + 1}</span>
+                <div className="podium-body">
+                  <b>{cleanName(g.name)}</b>
+                  <small><Users size={12} /> {compact(g.playing)} playing{g.rating != null ? ` · ${g.rating}%` : ""}</small>
+                  <button className="podium-play" onClick={(e) => { e.stopPropagation(); play(g); }}><Play size={12} fill="currentColor" /> Play</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
         <div className="chart-list" key={chart}>
           {sorts.status === "loading"
             ? Array.from({ length: 10 }, (_, i) => <div className="chart-row" key={i}><Skeleton w={20} h={14} /><Skeleton w={52} h={52} r={11} /><div className="grow"><Skeleton w="40%" h={12} /><Skeleton w="25%" h={10} style={{ marginTop: 7 }} /></div></div>)
-            : games.map((g, i) => {
+            : games.map((g, i) => i < 3 && games.length >= 3 ? null : (() => {
               const fav = isFavorite(g.universeId);
               return (
                 <div className="chart-row" key={g.universeId} style={{ animationDelay: `${Math.min(i, 15) * 22}ms` }} onClick={() => openGame(g)}>
@@ -67,9 +98,10 @@ export default function Charts() {
                   </div>
                 </div>
               );
-            })}
+            })())}
         </div>
+        </>
       )}
-    </div>
+    </LnPage>
   );
 }

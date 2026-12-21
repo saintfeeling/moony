@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { KeyRound, Link2, LogIn, Pencil, Plus, Trash2 } from "lucide-react";
-import { useApp } from "../lib/store";
+import { useApp, useAsync } from "../lib/store";
 import { api, auth } from "../lib/bridge";
 import { cleanName } from "../lib/format";
 import { checkLink } from "../lib/linkcheck";
@@ -12,6 +12,8 @@ export function PrivateServers({ placeId }) {
   const [link, setLink] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const live = useAsync(() => (launchAs && auth?.privateServers ? auth.privateServers(launchAs.id) : null), [launchAs?.id]);
+  const synced = (live.data ?? []).filter((p) => !placeId || p.placeId === Number(placeId));
   const list = placeId ? privateServers.filter((p) => p.placeId === Number(placeId)) : privateServers;
 
   const add = async (e) => {
@@ -47,7 +49,18 @@ export function PrivateServers({ placeId }) {
 
   return (
     <div className="private-servers">
-      {list.length === 0 && !adding && (
+      {synced.length > 0 && (
+        <div className="recent-servers" style={{ marginBottom: 10 }}>
+          {synced.map((p) => (
+            <div className="rs-row" key={"ps" + p.id}>
+              <Img src={p.icon} className="rs-art" />
+              <div className="grow"><b>{cleanName(p.name || p.game)}</b><small>{cleanName(p.game)} · {p.mine ? "Yours" : `Made by ${p.owner}`}</small></div>
+              <button className="btn primary sm" disabled={!p.accessCode} title={p.accessCode ? "" : "Roblox didn't give access to this one"} onClick={() => play({ placeId: p.placeId, universeId: p.universeId, name: p.game, icon: p.icon }, { accessCode: p.accessCode })}><LogIn size={12} /> Join</button>
+            </div>
+          ))}
+        </div>
+      )}
+      {list.length === 0 && synced.length === 0 && !adding && (
         <div className="ps-empty">
           <KeyRound size={16} />
           <span className="grow">Save your VIP or friends' private server links to join them in one click. Moony checks every link first, so fake "beaming" links get caught.</span>
@@ -75,7 +88,7 @@ export function PrivateServers({ placeId }) {
           {link.trim() && !err && (() => { const c = checkLink(link); return <div className={"ps-check " + c.verdict} style={{ flexBasis: "100%" }}>{c.ok ? "Real Roblox private server link" : c.why}</div>; })()}
           {err && <div className="form-error" style={{ flexBasis: "100%" }}>{err}</div>}
         </form>
-      ) : list.length > 0 && <button className="btn ghost sm" style={{ marginTop: 10 }} onClick={() => setAdding(true)}><Plus size={13} /> Add a link</button>}
+      ) : (list.length > 0 || synced.length > 0) && <button className="btn ghost sm" style={{ marginTop: 10 }} onClick={() => setAdding(true)}><Plus size={13} /> Add a link</button>}
     </div>
   );
 }

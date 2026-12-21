@@ -1,19 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { Gamepad2, LayoutDashboard, Magnet, RotateCcw, Sparkles } from "lucide-react";
 import { DEFAULT_SETTINGS, useApp } from "../lib/store";
-import { HUD_STYLES, HudWidget, WIDGETS, WIDGET_GROUPS } from "../components/HudWidgets";
+import { HUD_STYLES, HudWidget, WIDGETS } from "../components/HudWidgets";
 import { CROSSHAIRS, CROSSHAIR_DEFAULT, CROSSHAIR_PRESETS, Crosshair } from "../components/Crosshair";
 import { Empty, Select, Slider, Toggle } from "../components/ui";
 import "../hud.css";
+import "../components/hud/hud-page.css";
+import WidgetPicker from "../components/hud/WidgetPicker";
+import { DENSITY, LAYOUTS, anchorVars, densityOf, withDensity } from "../components/hud/layouts";
 
 const SNAP = 1.4;
 const GUIDES = [3, 50, 97];
-const place = (fn) => (ws) => Object.fromEntries(Object.entries(ws).map(([id, w], i, all) => { const on = all.filter(([, x]) => x.on).map(([k]) => k); const n = on.indexOf(id); return [id, n < 0 ? w : { ...w, ...fn(n, on.length) }]; }));
-const LAYOUTS = {
-  "Left stack": place((n) => ({ x: 5, y: 5 + n * 6 })),
-  "Top bar": place((n, len) => ({ x: Math.round(50 - (len * 11) / 2 + n * 11 + 5), y: 3 })),
-  "Bottom row": place((n) => ({ x: 6 + n * 12, y: 95 })),
-};
+
+import { LnPage, LnPanel } from "../components/LnPage";
 
 export default function Hud() {
   const { settings, updateSettings, nowPlaying, friends, recent, favorites, toast } = useApp();
@@ -91,15 +90,12 @@ export default function Hud() {
   const editInGame = async () => { const s = await window.orbit.hud.edit?.(true); if (!s?.editing) toast("Open Roblox first, then press Ctrl+Shift+H in game", "info"); };
 
   return (
-    <div className="page hud-page hx2">
-      <div className="page-head row">
-        <div><h1>In-game overlay</h1><p>FPS, ping and other info shown on top of Roblox. Drag them here, or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd> in game to move them right on screen.</p></div>
-        <div className="hx2-power">
+    <LnPage title="In-game overlay" className="hud-page hx2" sub={<>FPS, ping and other info shown on top of Roblox. Drag them here, or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd> in game to move them right on screen.</>}
+      actions={<div className="hx2-power">
           <span className={"hx2-live " + live.cls}><i />{live.text}</span>
           <button className="btn secondary sm" onClick={editInGame}><Gamepad2 size={14} /> Edit in game</button>
           <label className="hx2-switch"><Toggle checked={hud.enabled} onChange={(v) => save({ enabled: v })} label="Show HUD in game" />{hud.enabled ? "On" : "Off"}</label>
-        </div>
-      </div>
+        </div>}>
 
       <div className="hx2-grid">
         <div className="hx2-stagewrap">
@@ -113,7 +109,7 @@ export default function Hud() {
                   if (!WIDGETS[id]) return null;
                   const w = drag?.id === id ? { ...w0, x: drag.x, y: drag.y } : w0;
                   return (
-                    <div key={id} className={"hud-widget-pos hx2-w" + (sel === id ? " sel" : "") + (drag?.id === id ? " dragging" : "")} style={{ left: `${w.x}%`, top: `${w.y}%`, "--w-scale": w.scale || 1, opacity: w.opacity ?? 1, pointerEvents: "auto" }} onPointerDown={startDrag(id)}>
+                    <div key={id} className={"hud-widget-pos hx2-w" + (sel === id ? " sel" : "") + (drag?.id === id ? " dragging" : "")} style={{ left: `${w.x}%`, top: `${w.y}%`, ...anchorVars(w), "--w-scale": w.scale || 1, opacity: w.opacity ?? 1, pointerEvents: "auto" }} onPointerDown={startDrag(id)}>
                       <HudWidget id={id} state={state} opts={w} demo />
                     </div>
                   );
@@ -126,8 +122,13 @@ export default function Hud() {
             <button className={"hx2-chip" + (snap ? " on" : "")} onClick={() => setSnap(!snap)} aria-pressed={snap}><Magnet size={13} /> Snap</button>
             <span className="hx2-chip static">{drag ? `x ${drag.x}% · y ${drag.y}%` : selW?.on ? `${WIDGETS[sel].label} · x ${selW.x}% · y ${selW.y}%` : `${Math.round(size.width)}×${Math.round(size.height)} · ${onCount} widgets`}</span>
             <span className="grow" />
-            {Object.keys(LAYOUTS).map((l) => <button key={l} className="hx2-chip" onClick={() => save({ widgets: LAYOUTS[l](hud.widgets) })}>{l}</button>)}
             <button className="hx2-chip" onClick={() => updateSettings({ hud: DEFAULT_SETTINGS.hud })}><RotateCcw size={12} /> Reset</button>
+          </div>
+          <div className="hp-controls">
+            <div className="hp-ctl hp-layouts"><span>Layout</span><div className="hp-corners">{LAYOUTS.map(([id, l, fn]) => <button key={id} className={"hp-corner c-" + id} title={l} aria-label={l} onClick={() => save({ widgets: fn(hud.widgets, size, hud.scale) })}><i /></button>)}</div></div>
+            <div className="hp-ctl"><span>Density</span><div className="tn-seg small">{DENSITY.map(([id, l]) => <button key={id} className={densityOf(hud) === id ? "on" : ""} onClick={() => save(withDensity(hud, id))}>{l}</button>)}</div></div>
+            <div className="hp-ctl grow"><span>Opacity</span><Slider value={Math.round(hud.opacity * 100)} min={30} max={100} step={5} onChange={(v) => save({ opacity: v / 100 })} format={(v) => v + "%"} /></div>
+            <div className="hp-ctl grow"><span>Size</span><Slider value={Math.round(hud.scale * 100)} min={70} max={150} step={5} onChange={(v) => save({ scale: v / 100 })} format={(v) => v + "%"} /></div>
           </div>
           <p className="hx2-hint">Drag to move, it snaps to the centre, edges and other widgets. Arrow keys nudge, Shift for big steps, Alt to place freely, Delete hides the selected widget.</p>
         </div>
@@ -151,22 +152,7 @@ export default function Hud() {
                   {sel === "text" && <input className="input" maxLength={40} placeholder="Your text" value={selW.label || ""} onChange={(e) => setWidget("text", { label: e.target.value })} />}
                 </div>
               )}
-              <div className="hx2-list">
-                {WIDGET_GROUPS.map((g) => (
-                  <div key={g} className="hx2-group">
-                    <h4>{g}</h4>
-                    {Object.entries(WIDGETS).filter(([, w]) => w.group === g).map(([id, w]) => {
-                      const on = !!hud.widgets[id]?.on;
-                      return (
-                        <div key={id} className={"hx2-item" + (sel === id ? " sel" : "")} onClick={() => on && setSel(id)}>
-                          <Toggle checked={on} onChange={(v) => { setWidget(id, { on: v }); if (v) setSel(id); }} label={w.label} />
-                          <span><b>{w.label}{w.isNew && <em>New</em>}</b><small>{w.desc}</small></span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ))}
-              </div>
+              <WidgetPicker widgets={hud.widgets} state={state} style={style} sel={sel} onSelect={setSel} onToggle={(id, v) => { setWidget(id, { on: v }); if (v) setSel(id); }} />
             </>
           )}
 
@@ -180,8 +166,7 @@ export default function Hud() {
                   </button>
                 ))}
               </div>
-              <div className="hx2-row"><span>Size</span><Slider value={Math.round(hud.scale * 100)} min={70} max={150} step={5} onChange={(v) => save({ scale: v / 100 })} format={(v) => v + "%"} /></div>
-              <div className="hx2-row"><span>Opacity</span><Slider value={Math.round(hud.opacity * 100)} min={30} max={100} step={5} onChange={(v) => save({ opacity: v / 100 })} format={(v) => v + "%"} /></div>
+              <p className="hp-look-note">Size, opacity, layout and density are under the preview.</p>
             </div>
           )}
 
@@ -211,6 +196,6 @@ export default function Hud() {
           )}
         </aside>
       </div>
-    </div>
+    </LnPage>
   );
 }

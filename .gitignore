@@ -35,3 +35,4 @@ src-tauri/target/
 release2/
 installer/target/
 website/skies/
+.superpowers/

@@ -1,9 +1,13 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod launcher_guard;
+mod leave_watch;
 mod auth;
 mod tray;
 mod multi;
 mod boost;
+mod clean;
+mod report;
 mod discord;
 mod display;
 mod lite;
@@ -11,6 +15,7 @@ mod flags;
 mod fsx;
 mod http;
 mod hud;
+mod codes;
 mod media;
 mod protocol;
 mod rbx;
@@ -41,7 +46,7 @@ async fn ipc(app: tauri::AppHandle, channel: String, args: Vec<Value>) -> Result
             let dir = std::path::PathBuf::from(o["dir"].as_str().unwrap_or_default());
             if !dir.starts_with(rbx::root()) { return Err("Unknown Roblox folder".into()); }
             let args: Vec<String> = o["args"].as_array().map(|v| v.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default();
-            std::process::Command::new(dir.join("RobloxPlayerBeta.exe")).current_dir(&dir).args(args).spawn().map(|_| json!(true)).map_err(|e| e.to_string())
+            std::process::Command::new(dir.join("RobloxPlayerBeta.exe")).current_dir(&dir).args(args).spawn().map(|_| { launcher_guard::arm(); json!(true) }).map_err(|e| e.to_string())
         }
         "fs:download" => fsx::download(&app, &args).await,
         c if c.starts_with("fs:") => fsx::call(&app, &c[3..], &args),
@@ -53,6 +58,9 @@ async fn ipc(app: tauri::AppHandle, channel: String, args: Vec<Value>) -> Result
         "hud:push" => { hud::push(&app, a(0)); Ok(json!(true)) }
         "hud:edit" => { hud::set_edit(&app, a(0).as_bool().unwrap_or(false)); Ok(hud::status()) }
         "hud:save" => { hud::edited(&app, a(0)); Ok(json!(true)) }
+        "codes:fetch" => Ok(codes::to_json(&codes::fetch(a(0).as_str().unwrap_or("")).await)),
+        "codes:show" => codes::show(&app, a(0)),
+        "codes:hide" => { codes::hide(&app); Ok(json!(true)) }
         "sys:usage" => Ok(hud::usage()),
         "boost:on" => { let close: Vec<String> = a(0).as_array().map(|v| v.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default(); Ok(tokio::task::spawn_blocking(move || boost::on(&close)).await.unwrap_or(Value::Null)) }
         "boost:apps" => Ok(tokio::task::spawn_blocking(boost::apps).await.unwrap_or(Value::Null)),
@@ -84,6 +92,13 @@ async fn ipc(app: tauri::AppHandle, channel: String, args: Vec<Value>) -> Result
             let r = reqwest::Client::new().post(hook).json(&body).send().await.map_err(|e| e.to_string())?;
             if !r.status().is_success() { return Err("Couldn't send feedback. Try again later.".into()); }
             Ok(json!(true))
+        }
+        "clean:scan" => Ok(tokio::task::spawn_blocking(clean::scan).await.unwrap_or(Value::Null)),
+        "clean:run" => Ok(tokio::task::spawn_blocking(clean::run).await.unwrap_or(Value::Null)),
+        "report:send" => {
+            let Some(hook) = option_env!("MOONY_FEEDBACK_WEBHOOK") else { return Err("Bug reports aren't set up yet. Post it in the Moony Discord instead!".into()) };
+            let log = app.path().app_data_dir().map_err(|e| e.to_string())?.join("moony.log");
+            report::send(hook, &app.package_info().version.to_string(), &log, &a(0)).await
         }
         "wrapped:share" => {
             use base64::{engine::general_purpose::STANDARD as B64, Engine};
@@ -135,7 +150,9 @@ async fn ipc(app: tauri::AppHandle, channel: String, args: Vec<Value>) -> Result
             let o = a(0);
             let dir = std::path::PathBuf::from(o["dir"].as_str().unwrap_or_default());
             if !dir.starts_with(rbx::root()) { return Err("Unknown Roblox folder".into()); }
-            rbx::launch(&dir, o["ticket"].as_str().unwrap_or_default(), o["launcherUrl"].as_str().unwrap_or_default(), o["tracker"].as_str().unwrap_or_default()).map(|_| json!(true))
+            let r = rbx::launch(&dir, o["ticket"].as_str().unwrap_or_default(), o["launcherUrl"].as_str().unwrap_or_default(), o["tracker"].as_str().unwrap_or_default());
+            if r.is_ok() { launcher_guard::arm(); }
+            r.map(|_| json!(true))
         }
         "versions:info" => {
             let prefs = store::get(&app, "versions").unwrap_or(Value::Null);
@@ -185,7 +202,7 @@ async fn ipc(app: tauri::AppHandle, channel: String, args: Vec<Value>) -> Result
         "fflags:set" => flags::set(&app, a(0)),
         "fflags:presets" => Ok(flags::presets().await),
         "rlog:read" => Ok(read_log(a(0).as_str(), a(1).as_i64().unwrap_or(-1))),
-        "proc:running" => Ok(json!(process_running(a(0).as_str().unwrap_or("RobloxPlayerBeta.exe")))),
+        "proc:running" => { let n = a(0).as_str().unwrap_or("RobloxPlayerBeta.exe").to_string(); let on = process_running(&n); if on && n.eq_ignore_ascii_case("RobloxPlayerBeta.exe") { launcher_guard::arm(); } Ok(json!(on)) }
         "proc:kill-roblox" => { let _ = open_detached("taskkill", &["/IM", "RobloxPlayerBeta.exe", "/F"]); Ok(json!(true)) }
         "discord:configure" => {
             let p = a(0);
@@ -194,7 +211,7 @@ async fn ipc(app: tauri::AppHandle, channel: String, args: Vec<Value>) -> Result
         }
         "discord:status" => Ok(json!(discord::status())),
         "discord:set" => { let v = a(0); let _ = tokio::task::spawn_blocking(move || discord::set(&v)).await; Ok(json!(true)) }
-        "splash:open" => splash::open(&app, a(0).as_str().unwrap_or("#3a66f5"), a(1).as_str().unwrap_or("")).map(|_| json!(true)),
+        "splash:open" => splash::open(&app, a(0).as_str().unwrap_or("#ffffff"), a(1).as_str().unwrap_or("")).map(|_| json!(true)),
         "splash:set" => { splash::set(&app, &a(0)); Ok(json!(true)) }
         "splash:close" => { splash::close(&app, a(0).as_u64().unwrap_or(0)); Ok(json!(true)) }
         "splash:cancel" => { splash::cancel(&app); Ok(json!(true)) }
@@ -364,6 +381,7 @@ fn main() {
             let dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dir)?;
             hud::start(app.handle().clone());
+            leave_watch::init(app.handle());
             if let Err(e) = tray::start(app.handle()) { eprintln!("tray: {e}"); }
             // Started with Windows: stay in the tray until opened.
             if std::env::args().any(|a| a == "--hidden") { if let Some(w) = app.get_webview_window("main") { let _ = w.hide(); } }

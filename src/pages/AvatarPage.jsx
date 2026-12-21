@@ -17,6 +17,8 @@ const CATS = [
 const CAT_GROUPS = [["Your look", 0, 2], ["Accessories", 2, 10], ["Clothing", 10, 17], ["Body", 17, 20]];
 const SINGLE = new Set([2, 11, 12, 17, 18]);
 
+import { LnPage, LnPanel } from "../components/LnPage";
+
 export default function AvatarPage() {
   const { launchAs, signIn, toast, settings, updateSettings } = useApp();
   const fx = { cham: "none", bg: "studio", tag: true, text: "", shape: "square", ...settings.avatarFx };
@@ -79,8 +81,7 @@ export default function AvatarPage() {
   }
 
   return (
-    <div className="page avatar-page">
-      <div className="page-head"><h1>Avatar</h1><p>Changes are saved to your Roblox avatar straight away.</p></div>
+    <LnPage title="Avatar" sub="Changes are saved to your Roblox avatar straight away." className="avatar-page">
       <div className="avatar-layout">
         <div className="avatar-stage">
           <Avatar3D userId={launchAs.id} version={version} height={560} cham={fx.cham} backdrop={fx.bg} tag={tagText} apiRef={viewer} />
@@ -123,7 +124,7 @@ export default function AvatarPage() {
             )}
         </div>
       </div>
-    </div>
+    </LnPage>
   );
 }
 

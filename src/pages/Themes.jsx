@@ -2,6 +2,7 @@ import { useApp } from "../lib/store";
 import { BG_STYLES, activePalette, bgGradient } from "../lib/themes";
 import { SOUND_VOICES, playSound } from "../lib/sounds";
 import { Slider, Toggle } from "../components/ui";
+import { LnPage } from "../components/LnPage";
 import { BackgroundCard } from "./Settings";
 
 // The swatches preview each background style in the app's own greys.
@@ -11,8 +12,7 @@ export default function Themes() {
   const { settings, updateSettings } = useApp();
   const voice = activePalette(settings).sound;
   return (
-    <div className="page th-page">
-      <header className="ln-head"><div className="ln-head-txt"><h1>Themes</h1><p>The background behind the app, and how it sounds.</p></div></header>
+    <LnPage title="Themes" sub="The background behind the app, and how it sounds." className="th-page">
       <h2 className="th-h">Background style<small>A soft light painted behind every page</small></h2>
       <div className="th-bgs" role="radiogroup" aria-label="Background style">
         {[["auto", "Auto", "Plain, the default"], ...BG_STYLES].map(([id, name, desc]) => {
@@ -40,6 +40,6 @@ export default function Themes() {
           </div>
         </div>
       </div>
-    </div>
+    </LnPage>
   );
 }

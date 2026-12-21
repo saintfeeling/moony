@@ -4,25 +4,26 @@ import { MousePointer2, Type } from "lucide-react";
 import { useApp } from "../lib/store";
 import { fflagsApi, modsApi } from "../lib/bridge";
 import { Empty } from "../components/ui";
+import TuneFlags from "../components/tweaks/TuneFlags";
 
 // Only cursors and text are offered; sounds were dropped from Moony.
 const GROUPS = ["Cursors", "Text"];
 const GROUP_ICON = { Cursors: MousePointer2, Text: Type };
 
+import { LnPage, LnPanel } from "../components/LnPage";
+
 export default function Tweaks() {
-  const [tab, setTab] = useState("mods");
+  const [tab, setTab] = useState("tune");
   return (
-    <div className="page tweaks twx">
-      <div className="page-head row">
-        <div><h1>Game tweaks</h1><p>Extra Roblox options: cursors, font, FPS cap and graphics. Changes apply the next time Roblox starts.</p></div>
-        <div className="twx-tabs" role="tablist">
+    <LnPage title="Game tweaks" sub="Frame rate, graphics, cursors and fonts for Roblox. Changes apply the next time Roblox starts." className="tweaks twx"
+      actions={<div className="twx-tabs" role="tablist">
+          <button role="tab" aria-selected={tab === "tune"} className={tab === "tune" ? "on" : ""} onClick={() => setTab("tune")}><Wand2 size={14} />Tune</button>
           <button role="tab" aria-selected={tab === "mods"} className={tab === "mods" ? "on" : ""} onClick={() => setTab("mods")}><Brush size={14} />Mods</button>
-          <button role="tab" aria-selected={tab === "fflags"} className={tab === "fflags" ? "on" : ""} onClick={() => setTab("fflags")}><Sliders size={14} />FFlags</button>
-        </div>
-      </div>
+          <button role="tab" aria-selected={tab === "fflags"} className={tab === "fflags" ? "on" : ""} onClick={() => setTab("fflags")}><Sliders size={14} />Advanced</button>
+        </div>}>
       {!modsApi ? <Empty icon={Wand2} title="Desktop app only" text="Tweaks change files in your Roblox install, so they work in the desktop app." />
-        : tab === "mods" ? <Mods /> : <FFlags />}
-    </div>
+        : tab === "tune" ? <TuneFlags onAdvanced={() => setTab("fflags")} /> : tab === "mods" ? <Mods /> : <FFlags />}
+    </LnPage>
   );
 }
 

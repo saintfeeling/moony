@@ -3,6 +3,7 @@ import { BadgeCheck, ExternalLink, LogIn, LogOut, Plus, Trash2, UserPlus, UserSe
 import { useApp } from "../lib/store";
 import { api, auth } from "../lib/bridge";
 import { Avatar, Empty, Modal, Toggle } from "../components/ui";
+import { LnPage } from "../components/LnPage";
 
 export default function Accounts() {
   const { accounts, setAccounts, activeAccount, setActiveId, toast, isSignedIn, signIn, signOut, openProfile, settings, updateSettings } = useApp();
@@ -33,12 +34,35 @@ export default function Accounts() {
   };
 
   return (
-    <div className="page accounts acx">
-      <div className="page-head row">
-        <div><h1>Accounts</h1><p>{accounts.length ? `${accounts.length} linked · ${accounts.filter((a) => isSignedIn(a.id)).length} signed in` : "Keep all your Roblox accounts in one place and switch between them."}</p></div>
-        <button className="btn primary" onClick={() => setAdding(true)}><Plus size={15} /> Add account</button>
-      </div>
-
+    <LnPage title="Accounts" className="accounts acx" sub={accounts.length ? `${accounts.length} linked · ${accounts.filter((a) => isSignedIn(a.id)).length} signed in` : "Keep all your Roblox accounts in one place and switch between them."}
+      actions={<button className="btn primary" onClick={() => setAdding(true)}><Plus size={15} /> Add account</button>}
+      side={sel && <section className="acx-detail" key={sel.id}>
+              <header>
+                <Avatar src={sel.avatar} size={40} alt={sel.name} />
+                <div className="grow"><b>{sel.label || sel.displayName}</b><small>@{sel.name} · ID {sel.id}</small></div>
+                <button className="btn ghost sm" onClick={() => openProfile(sel)}><ExternalLink size={13} /> Profile</button>
+              </header>
+              <div className="settings-group">
+                <div className="setting">
+                  <div><b>{isSignedIn(sel.id) ? "Signed in" : "Not signed in"}</b><small>{isSignedIn(sel.id) ? "Games launch as this account when it's active, and you can see and join its friends." : "Linked by public profile only. Sign in to launch games as this account and see its friends."}</small></div>
+                  {isSignedIn(sel.id)
+                    ? <button className="btn ghost sm" onClick={() => doSignOut(sel)}><LogOut size={13} /> Sign out</button>
+                    : <button className="btn primary sm" disabled={!auth || busy} title={!auth ? "Works in the desktop app" : undefined} onClick={doSignIn}><LogIn size={13} /> {busy ? "Waiting…" : "Sign in"}</button>}
+                </div>
+                <div className="setting">
+                  <div><b>Nickname</b><small>Shown in Moony instead of the display name.</small></div>
+                  <input className="input" value={sel.label || ""} placeholder={sel.displayName} maxLength={24} onChange={(e) => update(sel.id, { label: e.target.value })} />
+                </div>
+                <div className="setting">
+                  <div><b>Show in account switcher</b><small>List this account when you click your name in the sidebar.</small></div>
+                  <Toggle checked={!sel.hidden} onChange={(v) => update(sel.id, { hidden: !v })} />
+                </div>
+                <div className="setting">
+                  <div><b>Remove account</b><small>Unlinks it from Moony and signs it out. Nothing changes on Roblox.</small></div>
+                  <button className="btn danger sm" onClick={() => remove(sel)}><Trash2 size={13} /> Remove</button>
+                </div>
+              </div>
+            </section>}>
       {accounts.length === 0 ? (
         <Empty icon={UserPlus} title="No accounts yet" text="Sign in with Roblox to play as your account and see your friends."
           action={<button className="btn primary" onClick={() => setAdding(true)}><Plus size={15} /> Add account</button>} />
@@ -74,35 +98,6 @@ export default function Accounts() {
             </section>
           )}
 
-          {sel && (
-            <section className="acx-detail" key={sel.id}>
-              <header>
-                <Avatar src={sel.avatar} size={40} alt={sel.name} />
-                <div className="grow"><b>{sel.label || sel.displayName}</b><small>@{sel.name} · ID {sel.id}</small></div>
-                <button className="btn ghost sm" onClick={() => openProfile(sel)}><ExternalLink size={13} /> Profile</button>
-              </header>
-              <div className="settings-group">
-                <div className="setting">
-                  <div><b>{isSignedIn(sel.id) ? "Signed in" : "Not signed in"}</b><small>{isSignedIn(sel.id) ? "Games launch as this account when it's active, and you can see and join its friends." : "Linked by public profile only. Sign in to launch games as this account and see its friends."}</small></div>
-                  {isSignedIn(sel.id)
-                    ? <button className="btn ghost sm" onClick={() => doSignOut(sel)}><LogOut size={13} /> Sign out</button>
-                    : <button className="btn primary sm" disabled={!auth || busy} title={!auth ? "Works in the desktop app" : undefined} onClick={doSignIn}><LogIn size={13} /> {busy ? "Waiting…" : "Sign in"}</button>}
-                </div>
-                <div className="setting">
-                  <div><b>Nickname</b><small>Shown in Moony instead of the display name.</small></div>
-                  <input className="input" value={sel.label || ""} placeholder={sel.displayName} maxLength={24} onChange={(e) => update(sel.id, { label: e.target.value })} />
-                </div>
-                <div className="setting">
-                  <div><b>Show in account switcher</b><small>List this account when you click your name in the sidebar.</small></div>
-                  <Toggle checked={!sel.hidden} onChange={(v) => update(sel.id, { hidden: !v })} />
-                </div>
-                <div className="setting">
-                  <div><b>Remove account</b><small>Unlinks it from Moony and signs it out. Nothing changes on Roblox.</small></div>
-                  <button className="btn danger sm" onClick={() => remove(sel)}><Trash2 size={13} /> Remove</button>
-                </div>
-              </div>
-            </section>
-          )}
         </>
       )}
 
@@ -114,7 +109,7 @@ export default function Accounts() {
         toast(`Linked ${u.displayName}`, "success");
         setAdding(false);
       }} />
-    </div>
+    </LnPage>
   );
 }
 

@@ -6,15 +6,15 @@ import { Avatar, Empty, ErrorState, Skeleton } from "../components/ui";
 
 const chatApi = () => window.orbit?.chat;
 const dayLabel = (d) => new Date(d).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+import { LnPage } from "../components/LnPage";
 
 export default function Chat() {
   const { launchAs, signIn } = useApp();
   if (!launchAs || !chatApi()) {
     return (
-      <div className="page">
-        <div className="page-head"><h1>Chat</h1><p>Message your Roblox friends from Moony.</p></div>
+      <LnPage title="Chat" sub="Message your Roblox friends from Moony.">
         <Empty icon={MessageSquare} title="Sign in to chat" text="Your Roblox conversations load once you're signed in." action={chatApi() ? <button className="btn primary" onClick={() => signIn()}><LogIn size={14} /> Sign in</button> : null} />
-      </div>
+      </LnPage>
     );
   }
   return <ChatInner me={launchAs} />;
@@ -50,8 +50,7 @@ function ChatInner({ me }) {
   };
 
   return (
-    <div className="page chat-page">
-      <div className="page-head"><h1>Chat</h1><p>Your Roblox conversations. Messages go through Roblox's normal chat filter.</p></div>
+    <LnPage title="Chat" sub="Your Roblox conversations. Messages go through Roblox's normal chat filter." className="chat-page">
       <div className="chat-layout">
         <div className="chat-list">
           <label className="search-field"><Search size={14} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search chats" />{q && <button className="clear" onClick={() => setQ("")}><X size={13} /></button>}</label>
@@ -87,7 +86,7 @@ function ChatInner({ me }) {
         </div>
         {sel ? <Conversation key={sel.id} conv={sel} me={me} title={titleOf(sel)} onProfile={(p) => openProfile(p)} onSent={load} /> : <div className="chat-empty"><span>Pick a chat to start messaging.</span></div>}
       </div>
-    </div>
+    </LnPage>
   );
 }
 

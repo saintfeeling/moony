@@ -27,6 +27,8 @@ function sanitize(html) {
 }
 const excerpt = (html) => new DOMParser().parseFromString(html, "text/html").body.textContent.replace(/\s+/g, " ").trim().replace(/^Key Takeaways:? */i, "").slice(0, 220);
 
+import { LnPage, LnPanel } from "../components/LnPage";
+
 export default function News() {
   const [source, setSource] = useState("all");
   const [open, setOpen] = useState(null);
@@ -37,13 +39,9 @@ export default function News() {
   if (open) return <Article item={open} onBack={() => setOpen(null)} />;
 
   return (
-    <div className="page news">
-      <div className="page-head row">
-        <div><h1>News</h1><p>What's new on Roblox, from announcements to release notes.</p></div>
-        <button className="btn ghost" onClick={() => setReload((r) => r + 1)}><RefreshCw size={14} className={st.status === "loading" ? "spin" : ""} /> Refresh</button>
-      </div>
-      <div className="underline-tabs">{SOURCES.map(([id, l]) => <button key={id} className={source === id ? "on" : ""} onClick={() => setSource(id)}>{l}</button>)}</div>
-
+    <LnPage title="News" sub="What's new on Roblox, from announcements to release notes." className="news"
+      actions={<button className="btn ghost" onClick={() => setReload((r) => r + 1)}><RefreshCw size={14} className={st.status === "loading" ? "spin" : ""} /> Refresh</button>}
+      tabs={<div className="underline-tabs">{SOURCES.map(([id, l]) => <button key={id} className={source === id ? "on" : ""} onClick={() => setSource(id)}>{l}</button>)}</div>}>
       {source === "games" ? <GameUpdates /> : st.status === "error" ? <ErrorState message={st.error} onRetry={() => setReload((r) => r + 1)} />
         : st.status === "loading" ? <div className="news-list">{Array.from({ length: 6 }, (_, i) => <div className="news-card" key={i}><Skeleton w="30%" h={10} /><Skeleton w="80%" h={16} style={{ marginTop: 10 }} /><Skeleton w="100%" h={10} style={{ marginTop: 10 }} /><Skeleton w="70%" h={10} style={{ marginTop: 6 }} /></div>)}</div>
         : !list.length ? <Empty icon={Newspaper} title="No news" text="Nothing here right now." />
@@ -62,7 +60,7 @@ export default function News() {
             ))}
           </div>
         )}
-    </div>
+    </LnPage>
   );
 }
 

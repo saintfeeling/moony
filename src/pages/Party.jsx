@@ -12,6 +12,7 @@ const STATE = {
   offline: ["off", "Offline", "Waiting for them to come online"],
 };
 const GROUPS = [[2, "In a game"], [1, "Online"], [0, "Offline"]];
+import { LnPage, LnPanel } from "../components/LnPage";
 
 export default function Party() {
   const { friends, party, setParty, launchAs, toast, setPage } = useApp();
@@ -36,12 +37,15 @@ export default function Party() {
   const [tone, label, detail] = STATE[party?.state] || ["idle", "Checking", "Looking up where they are"];
 
   return (
-    <div className="page pt5">
-      <div className="page-head row">
-        <div><h1>Party</h1><p>Pick a leader. Whenever they join a server, Moony puts you in the same one.</p></div>
-        <button className="btn secondary" onClick={invite}><Copy size={14} /> Copy invite</button>
-      </div>
-
+    <LnPage title="Party" sub="Pick a leader. Whenever they join a server, Moony puts you in the same one." className="pt5"
+      actions={<button className="btn secondary" onClick={invite}><Copy size={14} /> Copy invite</button>}
+      side={<LnPanel title="How it works">
+        <ol className="pt5-how ln-steps">
+          <li><b>Everyone opens Party</b><span>Each friend opens Moony and comes to this page.</span></li>
+          <li><b>Follow the same leader</b><span>Pick one friend. Everyone follows that person.</span></li>
+          <li><b>The leader just plays</b><span>When they join or hop servers, the whole party follows.</span></li>
+        </ol>
+      </LnPanel>}>
       {party?.leader ? (
         <section className="pt5-lead">
           <Avatar src={party.leader.avatar} size={72} />
@@ -57,13 +61,7 @@ export default function Party() {
           </div>
           <button className="btn ghost" onClick={() => { setParty(null); toast("Left the party"); }}><LogOut size={14} /> Leave</button>
         </section>
-      ) : (
-        <ol className="pt5-how">
-          <li><b>Everyone opens Party</b><span>Each friend opens Moony and comes to this page.</span></li>
-          <li><b>Follow the same leader</b><span>Pick one friend below. Everyone follows that person.</span></li>
-          <li><b>The leader just plays</b><span>When they join or hop servers, the whole party follows.</span></li>
-        </ol>
-      )}
+      ) : null}
 
       <div className="pt5-bar">
         <h3><Users size={15} /> {party?.leader ? "Follow someone else" : "Pick a leader"}</h3>
@@ -93,6 +91,6 @@ export default function Party() {
           </div>
         </section>
       ))}
-    </div>
+    </LnPage>
   );
 }

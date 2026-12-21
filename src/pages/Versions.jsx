@@ -12,6 +12,7 @@ const SITES = [
   { name: "Roblox Deployment Downloader", url: "https://rdd.latte.to", desc: "Pick a version hash and it zips the official Roblox files for you." },
   { name: "Roblox deploy history", url: "https://setup.rbxcdn.com/DeployHistory.txt", desc: "Roblox's own list of every build it has shipped." },
 ];
+import { LnPage, LnPanel } from "../components/LnPage";
 
 export default function Versions() {
   const { toast } = useApp();
@@ -57,10 +58,14 @@ export default function Versions() {
   const shown = (hist || []).filter((h) => !q.trim() || (h.guid + " " + h.version + " " + h.at).toLowerCase().includes(q.trim().toLowerCase()));
 
   return (
-    <div className="page versions vx2">
-      <div className="page-head row">
-        <div><h1>Roblox version</h1><p>Pick which Roblox build Moony launches, download older ones, or import a build from another site.</p></div>
-      </div>
+    <LnPage title="Roblox version" sub="Pick which Roblox build Moony launches, download older ones, or import a build from another site." className="versions vx2"
+      side={info && <LnPanel title="Right now">
+        <div className="ln-stat-grid">
+          <div className="ln-stat"><b className="ellipsis">{info.pinned ? "Pinned" : "Latest"}</b><small>launch mode</small></div>
+          <div className="ln-stat"><b className="ellipsis">{(info.latest?.version || "—").split(".").slice(0, 2).join(".")}</b><small>newest Roblox</small></div>
+        </div>
+        <p className="ln-note" style={{ marginTop: 10 }}>{info.pinned ? "Moony keeps launching the build you pinned, even after Roblox updates." : "Moony launches whatever Roblox released most recently."}</p>
+      </LnPanel>}>
       {!info ? <div className="muted-text"><RefreshCw size={14} className="spin" /> Checking Roblox…</div> : <>
         <div className="vx2-modes">
           <button className={"vx2-mode" + (!info.pinned ? " on" : "")} onClick={() => info.pinned && pin(null)}>
@@ -141,6 +146,6 @@ export default function Versions() {
             </div>}
         </section>
       </>}
-    </div>
+    </LnPage>
   );
 }

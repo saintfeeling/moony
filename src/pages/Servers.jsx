@@ -4,10 +4,11 @@ import { useApp, useAsync } from "../lib/store";
 import { api } from "../lib/bridge";
 import { cleanName, compact } from "../lib/format";
 import { ServerList } from "../components/ServerList";
-import { RecentServers } from "../components/Playtime";
+import { RecentServersPanel } from "../components/RecentServers";
 import { PrivateServers } from "../components/PrivateServers";
 import { isDesktop } from "../lib/bridge";
 import { Empty, Img, Skeleton } from "../components/ui";
+import { LnPage, LnPanel } from "../components/LnPage";
 
 export default function Servers() {
   const { favorites, recent, sorts, openGame } = useApp();
@@ -29,18 +30,9 @@ export default function Servers() {
   const game = picked ?? popular[0] ?? null;
 
   return (
-    <div className="page servers-page">
-      <div className="page-head"><h1>Servers</h1><p>Pick a game, then choose exactly which server to join.</p></div>
-      {isDesktop && (
-        <section className="rs-section">
-          <h3 className="list-title"><RotateCcw size={12} style={{ marginRight: 6 }} /> Recent servers</h3>
-          <RecentServers limit={4} />
-        </section>
-      )}
-      <section className="rs-section">
-        <h3 className="list-title"><KeyRound size={12} style={{ marginRight: 6 }} /> Private servers</h3>
-        <PrivateServers />
-      </section>
+    <LnPage title="Servers" sub="Pick a game, then choose exactly which server to join." className="servers-page"
+      side={isDesktop && <RecentServersPanel limit={5} />}>
+      <LnPanel title="Private servers"><PrivateServers /></LnPanel>
       <div className="servers-layout">
         <aside className="picker">
           <label className="search-field sm">
@@ -83,6 +75,6 @@ export default function Servers() {
           )}
         </section>
       </div>
-    </div>
+    </LnPage>
   );
 }

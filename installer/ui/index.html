@@ -222,11 +222,89 @@ h1 { font-size: 25px; line-height: 1.15; } h2 { font-size: 21px; }
 .toggle[aria-checked="true"] .sw::after { transform: translateX(16px); background: #fff; }
 .task .ic { border-radius: 50%; } .task.done .ic { background: #3ddc84; border-color: #3ddc84; }
 .dots i.on { background: #3a66f5; }
+/* ===== 5.0.5: mono Bite look, card on the left, a 3D wall of Moony on the right ===== */
+@font-face { font-family: "Montserrat"; src: url(fonts/montserrat-900.woff2) format("woff2"); font-weight: 900; }
+body { display: block; padding: 0; background: radial-gradient(70% 80% at 72% 40%, #1c1c22 0%, #08080a 70%); }
+.card { position: fixed; left: 14px; top: 14px; bottom: 14px; margin: 0; width: 400px; height: auto; background: rgba(18, 18, 22, .92); border: 1px solid rgba(255, 255, 255, .08); border-radius: 18px; box-shadow: 0 30px 80px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .06); z-index: 4; }
+h1, h2 { font-family: Montserrat, Inter, sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: -.01em; }
+h1 { font-size: 27px; line-height: 1.05; } h2 { font-size: 23px; }
+.btn.primary { background: #fff; color: #000; } .btn.primary:hover { background: #e6e6ea; }
+.dots i.on, .toggle[aria-checked="true"] .sw { background: #fff; } .toggle[aria-checked="true"] .sw::after { background: #000; }
+.dots i.past { background: rgba(255, 255, 255, .35); }
+.task.run { background: rgba(255, 255, 255, .06); } .task.run .ic { border-color: #fff; } .task .mini i { background: #fff; }
+.perk .pi { background: rgba(255, 255, 255, .08) !important; color: #fff; }
+.note { background: rgba(255, 255, 255, .08); color: #fff; }
+.show { position: fixed; left: 414px; right: 0; top: 0; bottom: 0; perspective: 1100px; perspective-origin: 40% 45%; overflow: hidden; pointer-events: none; }
+.wall { position: absolute; left: 50%; top: 52%; width: 0; height: 0; transform-style: preserve-3d;
+  transform: rotateX(calc(16deg - var(--p) * 8deg)) rotateY(calc(-26deg + var(--p) * 14deg)) rotateZ(-5deg); transition: transform 1s cubic-bezier(.2, 0, 0, 1); animation: drift 14s ease-in-out infinite alternate; }
+@keyframes drift { from { translate: -30px 0; } to { translate: 30px -12px; } }
+.wall img { position: absolute; width: 290px; border-radius: 10px; box-shadow: 0 30px 60px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .14);
+  -webkit-box-reflect: below 8px linear-gradient(transparent 70%, rgba(255, 255, 255, .14)); animation: rise .9s cubic-bezier(.2, 0, 0, 1) both; }
+.wall img:nth-child(1) { transform: translate3d(-310px, -200px, -60px); animation-delay: .05s; }
+.wall img:nth-child(2) { transform: translate3d(0px, -200px, -60px); animation-delay: .15s; }
+.wall img:nth-child(3) { transform: translate3d(-310px, -6px, -60px); animation-delay: .25s; }
+.wall img:nth-child(4) { transform: translate3d(0px, -6px, -60px); animation-delay: .35s; }
+@keyframes rise { from { opacity: 0; translate: 0 60px; filter: blur(6px); } }
+.hero { position: fixed; left: 414px; right: 0; top: auto; bottom: 26px; display: block; z-index: 3; }
+.hero .stack { flex-direction: row; justify-content: center; gap: 14px; }
+.hero .mk { width: 46px; height: 46px; }
+.hero .word { display: block; margin: 0; font: 900 30px/1 Montserrat, sans-serif; text-transform: uppercase; color: #fff; text-shadow: 0 4px 30px rgba(0, 0, 0, .8); align-self: center; }
+.hero .pct { position: static; transform: none; align-self: center; font: 900 30px/1 Montserrat, sans-serif; color: #fff; }
+.hero.busy .word { display: none; }
+.show::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #08080a 0%, transparent 18%), linear-gradient(0deg, #08080a 0%, transparent 30%); }
+button:focus-visible { outline-color: rgba(255, 255, 255, .5); }
+@media (prefers-reduced-motion: reduce) { .wall { animation: none; } }
+/* ===== v5 Rework: graphite gradient like the icon, silver Space Grotesk, 3D tile ===== */
+@font-face { font-family: "SG"; src: url(fonts/space-grotesk-700.woff2) format("woff2"); font-weight: 700; }
+@font-face { font-family: "SG"; src: url(fonts/space-grotesk-500.woff2) format("woff2"); font-weight: 500; }
+body { background: radial-gradient(60% 75% at 70% 38%, #34353b 0%, #1e1f23 38%, #111114 68%, #09090b 100%); }
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(40% 30% at 72% 30%, rgba(255,255,255,.07), transparent 70%); animation: breathe 6s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .45; } }
+.card { background: linear-gradient(180deg, rgba(36,37,42,.94) 0%, rgba(20,20,23,.96) 60%); border: 1px solid rgba(255,255,255,.1);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 30px 70px rgba(0,0,0,.6); }
+h1, h2 { font-family: SG, Inter, sans-serif; font-weight: 700; text-transform: none; letter-spacing: -.035em;
+  background: linear-gradient(180deg, #fff 0%, #e4e5ea 45%, #a3a5ad 100%); background-size: 100% 1.04em; -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 0 #1c1d21) drop-shadow(0 8px 14px rgba(0,0,0,.45)); }
+h1 { font-size: 31px; line-height: 1.04; } h2 { font-size: 26px; }
+.card-top b { font: 500 13px SG, Inter, sans-serif; letter-spacing: .02em; }
+.perk, .toggle, .task { background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.025)); border: 1px solid rgba(255,255,255,.07); box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
+.perk .pi { background: linear-gradient(160deg, #3a3b41, #1d1e22) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 4px 10px rgba(0,0,0,.4); }
+.btn.primary { background: linear-gradient(180deg, #ffffff, #d4d6dc); color: #000; box-shadow: inset 0 -2px 0 rgba(0,0,0,.18), 0 8px 22px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.35) !important; }
+.btn.primary:hover { background: linear-gradient(180deg, #ffffff, #e6e7eb); }
+.btn.ghost { background: linear-gradient(180deg, #26272c, #1b1c20); }
+.dots i.on { background: linear-gradient(90deg, #fff, #b4b6be); }
+.task .mini i { background: linear-gradient(90deg, #8a8c95, #fff); }
+.wall img { border-radius: 14px; box-shadow: 0 40px 80px rgba(0,0,0,.75), 0 0 0 1.5px rgba(255,255,255,.16), inset 0 1px 0 rgba(255,255,255,.3); }
+.show::after { background: linear-gradient(90deg, #111114 0%, transparent 20%), linear-gradient(0deg, #09090b 0%, transparent 32%); }
+.hero .mk { width: 54px; height: 54px; filter: drop-shadow(0 0 22px rgba(255,255,255,.18)) drop-shadow(0 10px 18px rgba(0,0,0,.6)); animation: float 4s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-4px) rotate(-3deg); } }
+.hero .mk > rect { fill: url(#tileg); stroke: rgba(255,255,255,.16); }
+.hero .word, .hero .pct { font: 700 34px/1 SG, sans-serif; text-transform: lowercase; letter-spacing: -.04em; color: transparent;
+  background: linear-gradient(180deg, #fff, #a3a5ad); -webkit-background-clip: text; background-clip: text; text-shadow: none; filter: drop-shadow(0 2px 0 #1c1d21) drop-shadow(0 8px 20px rgba(0,0,0,.7)); }
+@media (prefers-reduced-motion: reduce) { body::before, .hero .mk { animation: none; } }
+/* v5 Rework 3D: extruded headings and wordmark, thick floating tile, raised buttons */
+h1, h2 { filter: drop-shadow(0 1px 0 #2c2d32) drop-shadow(0 2px 0 #242529) drop-shadow(0 3px 0 #1c1d20) drop-shadow(0 4px 0 #151517) drop-shadow(0 12px 16px rgba(0,0,0,.55)); }
+.hero { perspective: 700px; }
+.hero .mk { width: 78px; height: 78px; border-radius: 20px; animation: tile3d 5s ease-in-out infinite;
+  filter: drop-shadow(0 2px 0 #2a2b30) drop-shadow(0 2px 0 #1f2023) drop-shadow(0 2px 0 #161619) drop-shadow(0 20px 24px rgba(0,0,0,.75)) drop-shadow(0 0 30px rgba(255,255,255,.12)); }
+@keyframes tile3d { 0%, 100% { transform: rotateX(14deg) rotateY(-18deg); } 50% { transform: rotateX(5deg) rotateY(18deg) translateY(-6px); } }
+.hero .word, .hero .pct { font-size: 46px; filter: drop-shadow(0 1px 0 #2c2d32) drop-shadow(0 2px 0 #242529) drop-shadow(0 3px 0 #1c1d20) drop-shadow(0 4px 0 #151517) drop-shadow(0 14px 22px rgba(0,0,0,.8)); }
+.hero::after { content: ""; position: absolute; left: 50%; bottom: -14px; width: 340px; height: 34px; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.12), transparent); filter: blur(4px); pointer-events: none; }
+.perk .pi { box-shadow: inset 0 1px 0 rgba(255,255,255,.26), 0 2px 0 #18181b, 0 6px 12px rgba(0,0,0,.5) !important; }
+.btn.primary { box-shadow: inset 0 -2px 0 rgba(0,0,0,.18), 0 4px 0 #8a8c95, 0 12px 24px rgba(0,0,0,.5) !important; }
+.btn.primary:active { translate: 0 3px; box-shadow: inset 0 -2px 0 rgba(0,0,0,.18), 0 1px 0 #8a8c95 !important; scale: 1; }
+.btn.ghost { box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 3px 0 #0c0c0e !important; }
+.wall { perspective: 900px; }
+@media (prefers-reduced-motion: reduce) { .hero .mk { animation: none; } }
+/* Rounded window, like the app: the window itself is transparent and the page is clipped to a 12px rounded rectangle. */
+html { background: transparent; }
+body { border-radius: 12px; overflow: hidden; contain: paint; clip-path: inset(0 round 12px); }
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="mg" x1="0" y1="0" x2="0" y2="10" gradientUnits="userSpaceOnUse"><stop offset=".18" stop-color="#6cc4f5"/><stop offset=".55" stop-color="#a8e4ff"/><stop offset="1" stop-color="#f2fbff"/></linearGradient>
+  <linearGradient id="tileg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3b41"/><stop offset=".55" stop-color="#1d1e22"/><stop offset="1" stop-color="#121215"/></linearGradient>
   <clipPath id="mclip"><path d="M0 1H1V0H3V1H4V2H6V1H7V0H9V1H10V10H7V5H6V6H4V5H3V10H0Z"/></clipPath>
   <symbol id="tier" viewBox="-110 -150 220 160" overflow="visible"><path d="M0 -140 C10 -120 60 -50 100 -12 C70 4 -70 4 -100 -12 C-60 -50 -10 -120 0 -140 Z" fill="currentColor"/><path d="M0 -140 C10 -120 60 -50 100 -12 C80 -4 50 -1 18 0 C26 -40 12 -100 0 -140 Z" fill="#fff" opacity=".12"/><path d="M0 -140 C6 -128 30 -96 46 -76 C38 -70 30 -76 24 -70 C16 -62 8 -72 0 -66 C-8 -72 -16 -62 -24 -70 C-30 -76 -38 -70 -46 -76 C-30 -96 -6 -128 0 -140 Z" fill="#f4fbff"/></symbol>
   <symbol id="pine" viewBox="-110 -330 220 350" overflow="visible"><rect x="-13" y="-30" width="26" height="50" rx="4" fill="#3c3552"/><use href="#tier" x="-110" y="-150" width="220" height="160"/><use href="#tier" x="-110" y="-150" width="220" height="160" transform="translate(0 -78) scale(.82)"/><use href="#tier" x="-110" y="-150" width="220" height="160" transform="translate(0 -148) scale(.64)"/><use href="#tier" x="-110" y="-150" width="220" height="160" transform="translate(0 -206) scale(.46)"/></symbol>
@@ -254,15 +332,16 @@ h1 { font-size: 25px; line-height: 1.15; } h2 { font-size: 21px; }
   <button class="x" onclick="win('close')" aria-label="Close"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
 </div>
 
+<div class="show" aria-hidden="true"><div class="wall"><img src="shots/v5-home.webp"><img src="shots/v5-servers.webp"><img src="shots/v5-performance.webp"><img src="shots/v5-themes.webp"></div></div>
 <div class="hero" id="hero" data-tauri-drag-region>
   <div class="stack">
     <svg class="mk" viewBox="0 0 1000 1000" aria-hidden="true">
       <defs><clipPath id="fillclip"><rect class="fb" width="1000" height="1000" style="transform-origin:0 1000px"/></clipPath></defs>
       <rect x="4" y="4" width="992" height="992" rx="220" fill="#16181d" stroke="rgba(255,255,255,.1)" stroke-width="8"/>
-      <path d="M276.0 180.0H724.0A96 96 0 0 1 820.0 276.0V724.0A96 96 0 0 1 724.0 820.0H276.0A96 96 0 0 1 180.0 724.0V276.0A96 96 0 0 1 276.0 180.0ZM459.6 323.8A205 205 0 1 0 668.2 566.3A160 160 0 0 1 459.6 323.8Z" fill="rgba(255,255,255,.13)" fill-rule="evenodd" transform="translate(90 90) scale(.82) rotate(-12 500 500)"/>
-      <g clip-path="url(#fillclip)"><path d="M276.0 180.0H724.0A96 96 0 0 1 820.0 276.0V724.0A96 96 0 0 1 724.0 820.0H276.0A96 96 0 0 1 180.0 724.0V276.0A96 96 0 0 1 276.0 180.0ZM459.6 323.8A205 205 0 1 0 668.2 566.3A160 160 0 0 1 459.6 323.8Z" fill="#f2f3f7" fill-rule="evenodd" transform="translate(90 90) scale(.82) rotate(-12 500 500)"/></g>
+      <path d="M853.6 483.2A365.8 365.8 0 1 1 610.7 155.3A224.2 224.2 0 0 0 853.6 483.2Z" fill="rgba(255,255,255,.34)" fill-rule="evenodd" transform="translate(90 90) scale(.82) rotate(-12 500 500)"/>
+      <g clip-path="url(#fillclip)"><path d="M853.6 483.2A365.8 365.8 0 1 1 610.7 155.3A224.2 224.2 0 0 0 853.6 483.2Z" fill="#f2f3f7" fill-rule="evenodd" transform="translate(90 90) scale(.82) rotate(-12 500 500)"/></g>
     </svg>
-    <div class="word">Moony</div>
+    <div class="word">MOONY</div>
     <div class="ver" id="ver"></div>
     <div class="pct" id="pct">0%</div>
   </div>
@@ -286,6 +365,7 @@ h1 { font-size: 25px; line-height: 1.15; } h2 { font-size: 21px; }
       <div class="perk"><span class="pi" style="background:#3f8cc4"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><div><b>Fast join</b><small>The best server in one click</small></div></div>
       <div class="perk"><span class="pi" style="background:#2fb37f"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M1 21c0-5 4-7 8-7s8 2 8 7z"/><circle cx="18" cy="9" r="3" opacity=".7"/></svg></span><div><b>Party mode</b><small>Follow friends between servers</small></div></div>
       <div class="perk"><span class="pi" style="background:#e3833d"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg></span><div><b>Boost</b><small>Smoother games while you play</small></div></div>
+      <div class="perk"><span class="pi"><svg viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zm3 0h4V7a2 2 0 0 0-4 0z"/></svg></span><div><b>Private servers</b><small>Yours and your friends', in one click</small></div></div>
     </div>
     <div class="actions"><span class="grow">Free, with no ads.</span><button class="btn primary" onclick="go(1)">Continue</button></div>
   </section>

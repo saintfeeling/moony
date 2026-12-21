@@ -23,14 +23,15 @@ export function GameCard({ game }) {
   return (
     <>
     {menu && <CardMenu at={menu} game={game} onClose={() => setMenu(null)} />}
-    <article ref={ref} data-u={game.universeId} className={"gc" + (hover ? " wide" : "")} onMouseEnter={() => { if (performance.now() - scrolledAt < 150) return; prefetch("game"); morph(ref.current, true); setHover(true); }} onMouseLeave={() => { morph(ref.current, false); setHover(false); }}
+    <article ref={ref} data-u={game.universeId} className="gc hc" onMouseEnter={() => { if (performance.now() - scrolledAt < 150) return; prefetch("game"); setHover(true); }} onMouseLeave={() => setHover(false)}
       onContextMenu={(e) => { e.preventDefault(); setMenu({ x: e.clientX, y: e.clientY }); }}
       onClick={() => openGame(game)} onDoubleClick={(e) => { e.preventDefault(); play(game); }}
       role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && openGame(game)} aria-label={name} title="Click for details, double-click to play">
       <div className="gc-art">
         <Img src={game.icon} alt="" />
         {hover && <Trailer id={game.universeId} />}
-        <i className="gc-shine" aria-hidden />
+      </div>
+      <div className="hc-top">
         {isHot(game) && <span className="gc-tag hot" title="Player count is way up today"><Flame size={11} fill="currentColor" />Hot</span>}
         {ev && <span className={"gc-tag ev" + (ev.live ? " live" : "")} title={[ev.title, ev.subtitle].filter(Boolean).join(": ")}><b>{ev.live ? "Live" : soon(ev.start)}</b>{ev.title}</span>}
         {here.length > 0 && <span className="gc-friends" title={here.map((f) => f.displayName).join(", ") + " playing now"}>{here.slice(0, 3).map((f) => <Avatar key={f.id} src={f.avatar} size={20} alt={f.name} />)}{here.length > 3 && <b>+{here.length - 3}</b>}</span>}
@@ -42,28 +43,11 @@ export function GameCard({ game }) {
           {game.playedAt ? <span>{ago(game.playedAt)}</span> : null}
           {game.rating != null && <span className="gc-rate"><ThumbsUp size={11} />{game.rating}%</span>}
         </p>
+        <button className="hc-play" tabIndex={-1} onClick={(e) => { e.stopPropagation(); play(game); }}><Play size={12} fill="currentColor" /> Play</button>
       </div>
     </article>
     </>
   );
-}
-
-// Hover turns the square cover into a 16:9 rectangle at the same height. In a row the card itself grows
-// (the .wide class); in a grid it spreads over its neighbours with negative margins, so the layout never moves.
-// It grows toward whichever side has room, so cards at the edge of the page stay inside it.
-function morph(el, on) {
-  const art = el?.querySelector(".gc-art");
-  if (!art || el.closest(".tile-grid.list")) return;
-  clearTimeout(art._t);
-  art.style.height = art.offsetHeight + "px";
-  if (!on) art._t = setTimeout(() => { art.style.height = ""; }, 420); // back to a plain square, so window resizes still fit
-  if (el.closest(".gc-row")) return;
-  if (!on) { el.style.marginLeft = el.style.marginRight = ""; return; }
-  const extra = Math.round(art.offsetHeight * 16 / 9 - art.offsetWidth);
-  const r = el.getBoundingClientRect(), box = (el.closest(".scroller") || el.closest("main") || document.body).getBoundingClientRect(); // a scrolling row clips at its own edges
-  const roomL = Math.max(0, r.left - box.left - 4), roomR = Math.max(0, box.right - r.right - 4);
-  const left = Math.min(roomL, Math.max(extra / 2, extra - roomR)), right = Math.min(roomR, extra - left);
-  el.style.marginLeft = -left + "px"; el.style.marginRight = -right + "px";
 }
 
 const media = new Map(), want = new Set();

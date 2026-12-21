@@ -4,8 +4,10 @@ import { useApp } from "../lib/store";
 import { cleanName } from "../lib/format";
 import { Empty } from "../components/ui";
 import { summarize, verdict } from "../lib/netcheck";
+import { RegionSuggest } from "../components/RegionSuggest";
 
 const tone = (ms) => (ms == null ? "" : ms < 60 ? "good" : ms < 130 ? "ok" : "bad");
+import { LnPage, LnPanel } from "../components/LnPage";
 
 export default function Network() {
   const { nowPlaying, openGame } = useApp();
@@ -28,9 +30,15 @@ export default function Network() {
     ["server", Server, "Game server", nowPlaying?.ip ? cleanName(nowPlaying.name || "Your game") + (nowPlaying.region ? " · " + nowPlaying.region : "") : "Join a game to test its server"],
   ];
   return (
-    <div className="page net-page">
-      <div className="page-head"><h1>Lag check</h1><p>Find out where lag comes from: your Wi-Fi, your internet, or the Roblox server.</p></div>
-
+    <LnPage title="Lag check" sub="Find out where lag comes from: your Wi-Fi, your internet, or the Roblox server." className="net-page"
+      side={<LnPanel title="Reading the numbers">
+        <div className="ln-legend">
+          <div><i className="good" /><span><b>Under 60 ms</b><small>Smooth. You won't feel it.</small></span></div>
+          <div><i className="ok" /><span><b>60 to 150 ms</b><small>Playable, with a little delay on hits.</small></span></div>
+          <div><i className="bad" /><span><b>Over 150 ms</b><small>Laggy. Try a closer server or a cable.</small></span></div>
+          <div><i className="loss" /><span><b>Lost packets</b><small>Any loss causes rubber-banding. Wi-Fi is the usual cause.</small></span></div>
+        </div>
+      </LnPanel>}>
       <div className="net-path">
         {hops.map(([key, Icon, title, sub], i) => {
           const r = res[key];
@@ -59,8 +67,10 @@ export default function Network() {
         </div>
       )}
 
+      {done && <RegionSuggest />}
+
       {nowPlaying?.ip && <LiveServer ip={nowPlaying.ip} />}
-    </div>
+    </LnPage>
   );
 }
 

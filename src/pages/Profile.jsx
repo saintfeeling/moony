@@ -8,6 +8,7 @@ import { Carousel } from "../components/Carousel";
 import { RichStats } from "../components/Stats";
 import { Avatar3D } from "../components/Avatar3D";
 import { Avatar, ErrorState, Img, Skeleton } from "../components/ui";
+import { LnPage, LnPanel } from "../components/LnPage";
 
 export default function Profile({ seed }) {
   const { accounts, tracked, setTracked, friends, joinFriend, toast, playtime, openGame } = useApp();
@@ -29,29 +30,25 @@ export default function Profile({ seed }) {
   };
 
   return (
-    <div className="page profile">
+    <LnPage className="profile" title={<>{p.displayName || <Skeleton w={200} h={28} />} {p.verified && <BadgeCheck size={20} className="verified" />}</>}
+      sub={<span className="profile-handle">@{p.name}{isMine && <span className="pill active">You</span>}{friend && <span className="pill">Friend</span>}</span>}
+      actions={<>{friend?.presence?.type === 2 && <button className="btn primary" onClick={() => joinFriend(friend)}><LogIn size={14} /> Join</button>}
+                {!isMine && <button className={"btn " + (following ? "ghost" : "secondary")} onClick={follow}>{following ? <><UserCheck size={14} /> Following</> : <><UserPlus size={14} /> Follow in Moony</>}</button>}</>}
+      side={<>
+        <LnPanel title="Profile">
+          {friend?.presence?.type > 0 && <div className={"profile-presence st" + friend.presence.type}>{friend.presence.type === 2 && friend.presence.lastLocation ? `Playing ${friend.presence.lastLocation}` : friend.presence.label}</div>}
+          <div className="ln-stat-grid">
+            <div className="ln-stat"><b>{st.data ? compact(p.friends) : "—"}</b><small>friends</small></div>
+            <div className="ln-stat"><b>{st.data ? compact(p.followers) : "—"}</b><small>followers</small></div>
+            <div className="ln-stat"><b>{st.data ? compact(p.following) : "—"}</b><small>following</small></div>
+            <div className="ln-stat"><b>{p.created ? new Date(p.created).getFullYear() : "—"}</b><small>joined</small></div>
+          </div>
+        </LnPanel>
+        {p.description && <LnPanel title="About"><p className="profile-about">{p.description}</p></LnPanel>}
+      </>}>
       {st.status === "error" ? <ErrorState message={st.error} /> : (
         <>
-          <div className="profile-hero">
-            <div className="profile-avatar"><Avatar3D userId={seed.id} fallback={st.data?.avatar} height={300} /></div>
-            <div className="grow profile-main">
-              <h1>{p.displayName || <Skeleton w={200} h={28} />} {p.verified && <BadgeCheck size={20} className="verified" />}</h1>
-              <div className="profile-handle">@{p.name}{isMine && <span className="pill active">You</span>}{friend && <span className="pill">Friend</span>}</div>
-              {friend?.presence?.type > 0 && <div className={"profile-presence st" + friend.presence.type}>{friend.presence.type === 2 && friend.presence.lastLocation ? `Playing ${friend.presence.lastLocation}` : friend.presence.label}</div>}
-              <div className="profile-counts">
-                <span><b>{st.data ? compact(p.friends) : "—"}</b> Friends</span>
-                <span><b>{st.data ? compact(p.followers) : "—"}</b> Followers</span>
-                <span><b>{st.data ? compact(p.following) : "—"}</b> Following</span>
-                {p.created && <span><CalendarDays size={13} /> Joined {new Date(p.created).toLocaleDateString(undefined, { year: "numeric", month: "short" })}</span>}
-              </div>
-              <div className="profile-actions">
-                {friend?.presence?.type === 2 && <button className="btn primary" onClick={() => joinFriend(friend)}><LogIn size={14} /> Join</button>}
-                {!isMine && <button className={"btn " + (following ? "ghost" : "secondary")} onClick={follow}>{following ? <><UserCheck size={14} /> Following</> : <><UserPlus size={14} /> Follow in Moony</>}</button>}
-              </div>
-            </div>
-          </div>
-          {p.description && <p className="profile-about">{p.description}</p>}
-
+          <section className="ln-panel profile-stage"><Avatar3D userId={seed.id} fallback={st.data?.avatar} height={340} /></section>
           {mine && isDesktop && (
             <section className="me-section">
               <div className="me-cards">
@@ -80,9 +77,9 @@ export default function Profile({ seed }) {
             </section>
           )}
 
-          {st.data?.favoriteGames?.length > 0 && <div style={{ marginTop: 26 }}><Carousel title="Favorite games" icon={Gamepad2} games={st.data.favoriteGames} /></div>}
+ {st.data?.favoriteGames?.length > 0 && <div style={{ marginTop: 26 }}><Carousel title="Favorite games" icon={Gamepad2} games={st.data.favoriteGames} /></div>}
         </>
       )}
-    </div>
+    </LnPage>
   );
 }

@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { ImagePlus, Trash2, Bell, Check, ChevronRight, Cpu, Download, Gamepad2, Keyboard, LayoutDashboard, Lock, MessageCircle, Palette, Rocket, SlidersHorizontal, Swords, UsersRound, Wrench, Sparkles, Search, X } from "lucide-react";
+import { SettingsSync } from "../components/SettingsSync";
 import { ACCENTS, DEFAULT_SETTINGS, useApp } from "../lib/store";
 import { clearBg, emitBgChange, loadBg, onBgChange, saveBg } from "../lib/custombg";
 const START_PAGES = ["home", "discover", "favorites", "friends"];
 // Settings each section owns, so "Reset this section" only touches its own.
 const RESET_KEYS = {
   general: ["startPage"], appearance: ["miniPlayer", "reduceMotion", "scale"], updates: ["alertsUpdates"],
-  launch: ["afterLaunch", "autoCloseRoblox", "autoRejoin", "confirmLaunch", "regionLock"], hud: ["hud"], performance: ["boost"],
+  launch: ["afterLaunch", "autoCloseRoblox", "autoRejoin", "confirmLaunch", "regionLock"], hud: ["hud", "codesInGame"], performance: ["boost"],
   notifications: ["alertsInGame", "alertsOnline", "alertsUpdates"],
 };
 
@@ -120,6 +121,8 @@ function StatusStrip() {
   return <div className="set-status">{items.map(([k, v, c]) => <div key={k} className={c}><small>{k}</small><b><i />{v}</b></div>)}</div>;
 }
 
+import { LnPage, LnPanel } from "../components/LnPage";
+
 export default function Settings() {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("general");
@@ -136,14 +139,14 @@ export default function Settings() {
   const { updateSettings, toast } = useApp();
   const go = (id) => { setQ(""); requestAnimationFrame(() => document.getElementById("set-" + id)?.scrollIntoView({ behavior: "smooth", block: "start" })); };
   return (
-    <div className="page settings nf-settings set5">
-      <div className="settings-layout">
-        <nav className="settings-nav" aria-label="Settings sections">
-          <h1 className="settings-title">Settings</h1>
-          <label className="set-search"><Search size={14} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search settings" aria-label="Search settings" />{q && <button onClick={() => setQ("")} aria-label="Clear"><X size={13} /></button>}</label>
+    <LnPage title="Settings" sub="How Moony starts, looks and behaves." className="settings nf-settings set5"
+      actions={<label className="set-search"><Search size={14} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search settings" aria-label="Search settings" />{q && <button onClick={() => setQ("")} aria-label="Clear"><X size={13} /></button>}</label>}
+      side={<LnPanel title="Sections">
+        <nav className="settings-nav ln-setnav" aria-label="Settings sections">
           {CATS.map((c) => <button key={c.id} className={cat === c.id && !q ? "on" : ""} aria-current={cat === c.id ? "true" : undefined} onClick={() => go(c.id)}><c.icon size={15} /> {c.label}</button>)}
           <button className="set-reset-all" onClick={() => { if (window.confirm("Put every setting back to how Moony starts? Accounts and favorites are kept.")) { updateSettings(DEFAULT_SETTINGS); toast("Settings reset", "success"); } }}>Reset all settings</button>
         </nav>
+      </LnPanel>}>
         <div className="settings-panel" ref={ref}>
           {!q && <StatusStrip />}
           {CATS.map((c) => (
@@ -154,8 +157,7 @@ export default function Settings() {
           ))}
           {none && <p className="set-none">No settings match “{q.trim()}”.</p>}
         </div>
-      </div>
-    </div>
+    </LnPage>
   );
 }
 
@@ -175,7 +177,7 @@ function Updates() {
 }
 
 function HudCat() {
-  const { settings: s, setPage } = useApp();
+  const { settings: s, setPage, updateSettings } = useApp();
   const on = !!(s.hud?.enabled);
   return (
     <div className="settings-group">
@@ -184,6 +186,9 @@ function HudCat() {
       </Row>
       <Row title="Widgets, layout and crosshair" desc="Pick widgets, drag them into place and design a crosshair in the HUD editor.">
         <button className="btn secondary sm" onClick={() => setPage("hud")}>Open HUD editor <ChevronRight size={14} /></button>
+      </Row>
+      <Row title="Show codes when a game starts" desc="If the game has working codes, a small frame lists them in a corner of the screen for 4 minutes.">
+        <Toggle checked={s.codesInGame !== false} onChange={(v) => updateSettings({ codesInGame: v })} />
       </Row>
     </div>
   );
@@ -228,6 +233,9 @@ function General() {
         <Select value={START_PAGES.includes(s.startPage) ? s.startPage : "home"} onChange={(v) => u({ startPage: v })} options={[{ value: "home", label: "Home" }, { value: "discover", label: "Discover" }, { value: "favorites", label: "Favorites" }, { value: "friends", label: "Friends" }]} />
       </Row>
       <StartupRows />
+      <Row title="Setup" desc="Go through the welcome questions again: sign-in, look, games and what to tune.">
+        <button className="btn ghost sm" onClick={() => u({ tourDone: false })}>Run setup again</button>
+      </Row>
     </div>
   );
 }
@@ -293,7 +301,7 @@ function Launch() {
         <Toggle checked={!!s.lite} onChange={(v) => u({ lite: v })} />
       </Row>}
       <ProtocolRow />
-      <Row title="Close Roblox when I leave a game" desc="Instead of Roblox's home screen, you come straight back to Moony. Teleports between places don't count.">
+      <Row title="Return to Moony when I leave a game" desc="Instead of Roblox's home screen, you come straight back to Moony. Teleports between places don't count.">
         <Toggle checked={s.autoCloseRoblox} onChange={(v) => u({ autoCloseRoblox: v })} />
       </Row>
       <Row title="Rejoin automatically when disconnected" desc="Puts you back in the same server a few seconds after Roblox drops you (up to 3 tries).">
@@ -338,6 +346,7 @@ function AccountsCat() {
       <Row title="Linked accounts" desc={`${accounts.length} account${accounts.length === 1 ? "" : "s"} linked on this computer.`}>
         <button className="btn ghost sm" onClick={() => setPage("accounts")}>Manage</button>
       </Row>
+      <SettingsSync Row={Row} />
     </div>
   );
 }
@@ -430,7 +439,13 @@ function Privacy() {
       <Row title="Followed players" desc={`${tracked.length} followed`}>
         <button className="btn ghost sm" disabled={!tracked.length} onClick={() => clear("followed players", setTracked)}>Clear</button>
       </Row>
-      <Row title="Where your data lives" desc="Everything is stored only on this computer. Moony talks directly to Roblox's public APIs." />
+      <Row title="Show me in Constellation" desc="Other Moony players can see your Roblox name, avatar, Moony badges and when you joined. Off by default; turning it off removes you.">
+        <Toggle checked={!!s.constellation} onChange={(v) => u({ constellation: v })} label="Show me in Constellation" />
+      </Row>
+      {s.constellation && <Row title="Show my top game in Constellation" desc="The game you've played most through Moony.">
+        <Toggle checked={!!s.constellationTopGame} onChange={(v) => u({ constellationTopGame: v })} label="Show my top game" />
+      </Row>}
+      <Row title="Where your data lives" desc="Everything is stored only on this computer, apart from your Constellation entry if you turn it on. Moony talks directly to Roblox's public APIs." />
     </div>
   );
 }

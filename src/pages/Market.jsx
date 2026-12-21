@@ -106,6 +106,8 @@ function feedStreams(mode, includeFree) {
   return s;
 }
 
+import { LnPage, LnPanel } from "../components/LnPage";
+
 export default function Market() {
   const { robux } = useApp();
   const [q, setQ] = useState("");
@@ -115,7 +117,6 @@ export default function Market() {
   const [sort, setSort] = useState("favorited");
   const [includeFree, setIncludeFree] = useState(false);
   const [price, setPrice] = useState({ min: "", max: "" });
-  const [showFilters, setShowFilters] = useState(false);
   const [st, setSt] = useState({ status: "loading", items: [], error: null, more: true });
   const [open, setOpen] = useState(null);
   const streams = useRef([]);
@@ -164,12 +165,16 @@ export default function Market() {
   const openItem = (it) => { learn(it, 1); setOpen(it); };
 
   return (
-    <div className="page market">
-      <div className="page-head row">
-        <div><h1>Marketplace</h1><p>{searching ? "Search results" : mode === "foryou" ? "Picked for you from what's popular and what you look at." : mode === "trending" ? "Selling fastest right now." : "The most loved items on Roblox."}</p></div>
-        {robux != null && <span className="robux-pill lg"><Robux size={15} /> {robux.toLocaleString()}</span>}
-      </div>
-
+    <LnPage title="Marketplace" className="market" sub={<>{searching ? "Search results" : mode === "foryou" ? "Picked for you from what's popular and what you look at." : mode === "trending" ? "Selling fastest right now." : "The most loved items on Roblox."}</>}
+      actions={robux != null && <span className="robux-pill lg"><Robux size={15} /> {robux.toLocaleString()}</span>}
+      side={<>
+        <LnPanel title="Category"><div className="ln-chips">{CATS.map(([v, l]) => <button key={v} className={cat === v ? "on" : ""} onClick={() => setCat(v)}>{l}</button>)}</div></LnPanel>
+        <LnPanel title="Price">
+          <div className="price-range"><Robux /> <input className="input" inputMode="numeric" placeholder="Min" value={price.min} onChange={(e) => setPrice((p) => ({ ...p, min: e.target.value.replace(/\D/g, "") }))} /><span>–</span><input className="input" inputMode="numeric" placeholder="Max" value={price.max} onChange={(e) => setPrice((p) => ({ ...p, max: e.target.value.replace(/\D/g, "") }))} /></div>
+          <label className="mk-free" style={{ marginTop: 10 }}><Toggle checked={includeFree} onChange={setIncludeFree} /> Show free items</label>
+        </LnPanel>
+        <LnPanel title="Popular searches"><div className="ln-chips">{QUICK.map((k) => <button key={k} className={deb === k ? "on" : ""} onClick={() => setQ(deb === k ? "" : k)}>{k}</button>)}</div></LnPanel>
+      </>}>
       <div className="lib-bar">
         <label className="search-field">
           <Search size={15} />
@@ -179,24 +184,7 @@ export default function Market() {
         {searching
           ? <Select value={sort} onChange={setSort} options={SORTS} width={190} />
           : <div className="segmented mk-modes">{[["foryou", "For you", Sparkles], ["trending", "Trending", Flame], ["popular", "Popular", Crown]].map(([v, l, I]) => <button key={v} className={mode === v ? "on" : ""} onClick={() => setMode(v)}><I size={13} /> {l}</button>)}</div>}
-        <button className={"btn " + (showFilters ? "secondary" : "ghost") + " filter-btn"} onClick={() => setShowFilters((v) => !v)}>
-          <SlidersHorizontal size={14} /> Filters{(cat !== "all" || price.min || price.max || includeFree) && <span className="count">•</span>}
-        </button>
       </div>
-      {showFilters && (
-        <div className="filter-panel">
-          <div className="market-filters">
-            <div className="segmented">{CATS.map(([v, l]) => <button key={v} className={cat === v ? "on" : ""} onClick={() => setCat(v)}>{l}</button>)}</div>
-            <div className="price-range">
-              <Robux /> <input className="input" inputMode="numeric" placeholder="Min" value={price.min} onChange={(e) => setPrice((p) => ({ ...p, min: e.target.value.replace(/\D/g, "") }))} />
-              <span>–</span>
-              <input className="input" inputMode="numeric" placeholder="Max" value={price.max} onChange={(e) => setPrice((p) => ({ ...p, max: e.target.value.replace(/\D/g, "") }))} />
-            </div>
-            <label className="mk-free"><Toggle checked={includeFree} onChange={setIncludeFree} /> Show free items</label>
-          </div>
-          <Scroller className="chips">{QUICK.map((k) => <button key={k} className={"chip" + (deb === k ? " on" : "")} onClick={() => setQ(deb === k ? "" : k)}>{k}</button>)}</Scroller>
-        </div>
-      )}
 
       {st.status === "error" && !st.items.length ? <ErrorState message={st.error} onRetry={() => loadMore(true)} />
         : st.status === "loading" ? <div className="item-grid">{Array.from({ length: 12 }, (_, i) => <div className="item-card" key={i}><Skeleton h="auto" r={12} style={{ aspectRatio: "1" }} /><Skeleton w="80%" h={12} style={{ marginTop: 10 }} /><Skeleton w="40%" h={10} style={{ marginTop: 6 }} /></div>)}</div>
@@ -235,6 +223,6 @@ export default function Market() {
           </div>
         )}
       </Modal>
-    </div>
+    </LnPage>
   );
 }

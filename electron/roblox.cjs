@@ -217,6 +217,14 @@ async function lookupUser(username) {
   return { id: u.id, name: u.name, displayName: u.displayName, verified: u.hasVerifiedBadge, avatar: heads[u.id] ?? null };
 }
 
+// Name, display name and headshot for up to 100 users at once (public profile data only). Used by Constellation.
+async function usersBrief(userIds) {
+  const ids = [...new Set((userIds || []).map(Number).filter((n) => Number.isSafeInteger(n) && n > 0))].slice(0, 100);
+  if (!ids.length) return [];
+  const [r, heads] = await Promise.all([get("https://users.roblox.com/v1/users", { method: "POST", body: JSON.stringify({ userIds: ids, excludeBannedUsers: true }) }), headshots(ids).catch(() => ({}))]);
+  return r.data.map((u) => ({ id: u.id, name: u.name, displayName: u.displayName, verified: !!u.hasVerifiedBadge, avatar: heads[u.id] ?? null }));
+}
+
 async function searchUsers(keyword) {
   const k = String(keyword || "").trim();
   if (k.length < 3) return [];
@@ -478,6 +486,30 @@ async function serverRegion(cookie, placeId, jobId) {
   throw new Error("Roblox didn't answer in time");
 }
 
+// Your own private servers and the ones friends gave you access to, with the access code to join each.
+async function privateServers(cookie) {
+  const tab = async (t) => {
+    const r = await authed(cookie, `https://games.roblox.com/v1/private-servers/my-private-servers?privateServersTab=${t}&itemsPerPage=100`);
+    if (!r.ok) throw new Error(`Couldn't load private servers (${r.status})`);
+    return ((await r.json()).data || []).map((x) => ({ ...x, mine: t === 0 }));
+  };
+  const list = (await Promise.all([tab(0), tab(1)])).flat().filter((x) => x.active !== false);
+  const codes = {}, icons = {};
+  await Promise.all([...new Set(list.map((x) => x.placeId))].map(async (pid) => {
+    const r = await authed(cookie, `https://games.roblox.com/v1/games/${Number(pid)}/private-servers?limit=100`).catch(() => null);
+    if (r?.ok) for (const s of (await r.json()).data || []) if (s.accessCode) codes[s.vipServerId] = s.accessCode;
+  }));
+  const uids = [...new Set(list.map((x) => x.universeId))];
+  if (uids.length) {
+    const r = await fetch(`https://thumbnails.roblox.com/v1/games/icons?universeIds=${uids.join(",")}&size=150x150&format=Png`).catch(() => null);
+    if (r?.ok) for (const i of (await r.json()).data || []) icons[i.targetId] = i.imageUrl;
+  }
+  return list.map((x) => ({
+    id: x.privateServerId, placeId: x.placeId, universeId: x.universeId, name: x.name, game: x.universeName || x.placeName || "",
+    owner: x.ownerName || "", mine: x.mine, accessCode: codes[x.privateServerId] || null, icon: icons[x.universeId] || null,
+  }));
+}
+
 async function resolveShareLink(cookie, code) {
   const res = await authed(cookie, "https://apis.roblox.com/sharelinks/v1/resolve-link", {
     method: "POST", body: JSON.stringify({ linkId: String(code), linkType: "Server" }),
@@ -708,4 +740,4 @@ async function logout(cookie) {
   await authed(cookie, "https://auth.roblox.com/v2/logout", { method: "POST", body: "{}" }).catch(() => {});
 }
 
-module.exports = { gameEvents, serverFaces, friendPresence, avatarImage, onCookieRotated, itemDetails, buyItem, chatConversations, chatMessages, chatSend, chatRead, chatStart, searchMany, genreGames, news, avatar3d, avatarState, inventory, outfits, setWearing, setAvatarType, wearOutfit, redraw, placeUniverse, sorts, search, gameDetails, lookupUser, searchUsers, presence, servers, userProfile, gameMedia, gameMediaMany, badges, catalog, ipRegion, me, friends, authTicket, logout, robux, serverRegion, resolveShareLink };
+module.exports = { usersBrief, gameEvents, serverFaces, friendPresence, avatarImage, onCookieRotated, itemDetails, buyItem, chatConversations, chatMessages, chatSend, chatRead, chatStart, searchMany, genreGames, news, avatar3d, avatarState, inventory, outfits, setWearing, setAvatarType, wearOutfit, redraw, placeUniverse, sorts, search, gameDetails, lookupUser, searchUsers, presence, servers, userProfile, gameMedia, gameMediaMany, badges, catalog, ipRegion, me, friends, authTicket, logout, robux, serverRegion, resolveShareLink, privateServers };

@@ -4,6 +4,7 @@ import { useApp } from "../lib/store";
 import { ago, cleanName, duration, totalSeconds } from "../lib/format";
 import { Empty, Img, Select } from "../components/ui";
 import { PopularShelf } from "../components/PopularShelf";
+import { LnPage, LnPanel, LnRow } from "../components/LnPage";
 
 export function ViewToggle() {
   const { settings, updateSettings } = useApp();
@@ -55,10 +56,23 @@ export default function Library() {
   const total = totalSeconds(games.map((g) => g.seconds));
 
   return (
-    <div className="page library">
-      <div className="page-head row">
-        <div><h1>Library</h1><p>{games.length} games · {duration(total)} played in total</p></div>
-      </div>
+    <LnPage title="Library" sub="Every game you've played, launched or saved." className="library"
+      side={games.length > 0 && <>
+        <LnPanel title="Your stats">
+          <div className="ln-stat-grid">
+            <div className="ln-stat"><b>{games.length}</b><small>games</small></div>
+            <div className="ln-stat"><b>{duration(total) || "0m"}</b><small>played in total</small></div>
+            <div className="ln-stat"><b>{games.filter((g) => g.seconds > 0).length}</b><small>played with Moony</small></div>
+            <div className="ln-stat"><b>{favorites.length}</b><small>favorites</small></div>
+          </div>
+        </LnPanel>
+        <LnPanel title="Most played">
+          {[...games].filter((g) => g.seconds > 0).sort((a, b) => b.seconds - a.seconds).slice(0, 6).map((g, i) => (
+            <LnRow key={g.universeId} rank={i + 1} icon={<Img src={g.icon} />} title={cleanName(g.name || "Game")} detail={duration(g.seconds)} onClick={() => openGame(g)}
+              right={<button className="ln-join" onClick={(e) => { e.stopPropagation(); play(g); }}>Play</button>} />
+          ))}
+        </LnPanel>
+      </>}>
       <div className="lib-bar">
         <label className="search-field">
           <Search size={15} />
@@ -97,6 +111,6 @@ export default function Library() {
           })}
         </div>
       )}
-    </div>
+    </LnPage>
   );
 }

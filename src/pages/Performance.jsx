@@ -4,6 +4,7 @@ import { useApp } from "../lib/store";
 import { cleanName, duration } from "../lib/format";
 import { Empty } from "../components/ui";
 import { fflagsApi } from "../lib/bridge";
+import { CleanUp, PerfInsights } from "../components/PerfInsights";
 
 const avg = (a) => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : null);
 const col = (samples, i) => samples.map((s) => s[i]).filter((v) => v != null && v >= 0);
@@ -27,6 +28,7 @@ function Spark({ samples, i, max, color, h = 70 }) {
 }
 
 const pingClass = (p) => (p == null ? "" : p < 90 ? "good" : p < 180 ? "ok" : "bad");
+import { LnPage, LnPanel } from "../components/LnPage";
 
 export default function Performance() {
   const { settings, updateSettings, nowPlaying, setPage, toast } = useApp();
@@ -52,9 +54,12 @@ export default function Performance() {
   const st = sel ? stats(sel.samples) : null;
 
   return (
-    <div className="page perf-page">
-      <div className="page-head"><h1>Boost FPS</h1><p>Make Roblox run smoother while you play, and see how your FPS and ping held up in each game.</p></div>
-
+    <LnPage title="Boost FPS" sub="Make Roblox run smoother while you play, and see how your FPS and ping held up in each game." className="perf-page"
+      side={<>
+        <LnPanel><FpsLimit /></LnPanel>
+        {settings.boost && <LnPanel title="While you play"><CloseApps /></LnPanel>}
+        <LnPanel><CleanUp /></LnPanel>
+      </>}>
       <section className={"boost-hero" + (settings.boost ? " on" : "")}>
         <span className="boost-hero-ic" aria-hidden><Rocket size={26} /></span>
         <div className="grow">
@@ -67,9 +72,6 @@ export default function Performance() {
         </button>
       </section>
 
-      <FpsLimit />
-
-      {settings.boost && <CloseApps />}
 
       {(last || compare) && <div className="perf-tiles">
         <div className="perf-tile"><Signal size={15} /><small>Ping now</small><b className={pingClass(last?.[1] > 0 ? last[1] : null)}>{last?.[1] > 0 ? `${last[1]} ms` : "—"}</b>{!(last?.[1] > 0) && <small>Shows while you play</small>}</div>
@@ -86,6 +88,7 @@ export default function Performance() {
             <div><small>CPU %</small><Spark samples={live.samples} i={2} max={100} color="#ffb84d" /></div>
             <div><small>RAM %</small><Spark samples={live.samples} i={3} max={100} color="#b18cff" /></div>
           </div>
+          <small className="pi-note">FPS isn&apos;t graphed: Moony can&apos;t read Roblox&apos;s frame rate yet. Ping, CPU and RAM are saved with the session.</small>
         </div>
       )}
 
@@ -121,13 +124,12 @@ export default function Performance() {
               <small>Ping</small><Spark samples={sel.samples} i={1} color="#3ff0ff" h={90} />
               <small>CPU %</small><Spark samples={sel.samples} i={2} max={100} color="#ffb84d" />
               <small>RAM %</small><Spark samples={sel.samples} i={3} max={100} color="#b18cff" />
-              {st.spikes > 3 && <p className="perf-tip">Lots of lag spikes. Try Fast join in the server list for a closer server, and pause downloads or streams while you play.</p>}
-              {st.cpu > 85 && <p className="perf-tip">Your CPU was almost maxed out. Lower Roblox's graphics quality or cap your FPS in Tweaks.</p>}
+              <PerfInsights sessions={log.sessions} sel={sel} />
             </div>
           )}
         </div>
       )}
-    </div>
+    </LnPage>
   );
 }
 

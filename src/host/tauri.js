@@ -2,8 +2,10 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { roblox, rustFetch } from "./roblox-web";
+import { fetchLyrics } from "../lib/lyrics";
 import { createTracker } from "./tracker";
 import { createMods } from "./mods";
+import { setupOf, summarize } from "../lib/bestsetup";
 import { isPermissionGranted, requestPermission, sendNotification } from "@tauri-apps/plugin-notification";
 
 const rust = (channel, ...args) => invoke("ipc", { channel, args });
@@ -36,8 +38,6 @@ async function checkUpdates() {
 }
 setInterval(checkUpdates, 15 * 60e3);
 
-// Set while multi-launch is on: never close every Roblox window when one game ends.
-let multiOn = false;
 async function setFps(fps) {
   const n = Number(fps);
   if (!Number.isInteger(n) || n < 0 || n > 1000) return { ok: false, error: "Invalid FPS value" };
@@ -72,33 +72,35 @@ async function withSession(id, fn) {
   }
 }
 
-const PUBLIC = new Set(["gameEvents", "serverFaces", "sorts", "search", "gameDetails", "lookupUser", "searchUsers", "presence", "servers", "userProfile", "gameMedia", "gameMediaMany", "badges", "catalog", "placeUniverse", "searchMany", "genreGames", "news", "avatarImage"]);
+const PUBLIC = new Set(["usersBrief", "gameEvents", "serverFaces", "sorts", "search", "gameDetails", "lookupUser", "searchUsers", "presence", "servers", "userProfile", "gameMedia", "gameMediaMany", "badges", "catalog", "placeUniverse", "searchMany", "genreGames", "news", "avatarImage"]);
 
 const mb = (n) => (n / 1e6).toFixed(n > 1e8 ? 0 : 1);
 let splashTimer = null, splashOff = null;
 const splash = (s) => rust("splash:set", s).catch(() => {});
-async function launch({ placeId, accountId, followUserId, jobId, linkCode, name, icon }) {
+async function launch({ placeId, accountId, followUserId, jobId, linkCode, accessCode, name, icon }) {
   const title = (followUserId ? `Joining ${name || "your friend"}` : name || "Roblox").slice(0, 80);
-  const opened = rust("splash:open", prefs.accent || "#3a66f5", splashOpts()).catch(() => {});
+  const opened = rust("splash:open", prefs.accent || "#ffffff", splashOpts()).catch(() => {});
   opened.then(() => splash({ title, image: /^https:\/\/[a-z0-9.-]*rbxcdn\.com\//i.test(icon || "") ? icon : null, foot: "Moony" }));
   clearTimeout(splashTimer); splashTimer = setTimeout(() => rust("splash:close", 0), 45000);
   splashOff?.(); splashOff = on("launch:progress")((p) => splash(p.total ? { step: `${p.phase} ${mb(p.done)} / ${mb(p.total)} MB`, progress: 8 + (p.done / p.total) * 45, foot: "Updating Roblox" } : { step: p.phase, progress: null }));
-  const r = await launchInner({ placeId, accountId, followUserId, jobId, linkCode });
+  const r = await launchInner({ placeId, accountId, followUserId, jobId, linkCode, accessCode });
   splashOff?.(); splashOff = null;
   if (!r.ok) { if (!r.cancelled) { splash({ step: r.error, error: true, progress: 100 }); rust("splash:close", 3500); } }
   else splash({ step: r.as ? "Loading the game…" : "Opening Roblox…", progress: 85, foot: "Moony bootstrapper" });
   if (r.ok && !r.as) rust("splash:close", 3000);
   return r;
 }
-async function launchInner({ placeId, accountId, followUserId, jobId, linkCode }) {
+async function launchInner({ placeId, accountId, followUserId, jobId, linkCode, accessCode }) {
   const isId = (v) => /^\d+$/.test(String(v));
   if (placeId && !isId(placeId)) return { ok: false, error: "Invalid place" };
   if (followUserId && !isId(followUserId)) return { ok: false, error: "Invalid user" };
   if (jobId && !/^[0-9a-f-]{36}$/i.test(String(jobId))) return { ok: false, error: "Invalid server" };
   if (linkCode && !/^[A-Za-z0-9_-]{4,64}$/.test(String(linkCode))) return { ok: false, error: "Invalid private server link" };
+  if (accessCode && !/^[0-9a-f-]{36}$/i.test(String(accessCode))) return { ok: false, error: "Invalid private server" };
   const signedIn = accountId && (await rust("vault:accounts")).some((a) => a.id === Number(accountId));
   if (!signedIn) {
     if (!placeId) return { ok: false, error: "Sign in to join friends" };
+    if (accessCode) return { ok: false, error: "Sign in to join this private server" };
     await rust("open:url", `roblox://placeId=${placeId}${jobId ? `&gameInstanceId=${jobId}` : ""}${linkCode ? `&linkCode=${linkCode}` : ""}`);
     return { ok: true, as: null };
   }
@@ -110,6 +112,7 @@ async function launchInner({ placeId, accountId, followUserId, jobId, linkCode }
     if (await rust("splash:cancelled")) return { ok: false, cancelled: true };
     const tracker = String(Date.now() * 1000 + Math.floor(Math.random() * 1000));
     const request = followUserId ? `request=RequestFollowUser&userId=${followUserId}`
+      : accessCode ? `request=RequestPrivateGame&placeId=${placeId}&accessCode=${accessCode}`
       : linkCode ? `request=RequestPrivateGame&placeId=${placeId}&linkCode=${linkCode}`
       : jobId ? `request=RequestGameJob&placeId=${placeId}&gameId=${jobId}&isPlayTogetherGame=false`
       : `request=RequestGame&placeId=${placeId}&isPlayTogetherGame=false`;
@@ -151,16 +154,18 @@ setTimeout(() => perfLoad().catch(() => {}), 4000);
 tracker.on("start", (s) => {
   if (perf && perf.jobId === s.jobId) { perf.u = s.universeId || perf.u; return; }
   perf = { jobId: s.jobId, u: s.universeId, start: Date.now(), boost: !!prefs.boost, samples: [] };
+  { const p0 = perf; rust("fflags:get").then((st) => { p0.setup = setupOf(st?.flags || {}); }).catch(() => {}); } // which Tune setup this session ran with
   if (prefs.boost) setTimeout(() => rust("boost:on", prefs.boostClose || []).catch(() => {}), 4000);
   if (prefs.stretchRes) rust("display:set", prefs.stretchRes).catch(() => {});
   if (prefs.lite && !liteOn) { liteOn = true; rust("lite:set", true).catch(() => {}); }
   clearInterval(perfTimer);
   perfTimer = setInterval(async () => {
-    if (!perf) return;
+    const p = perf; // the game can end while we wait below, which sets perf to null
+    if (!p) return;
     const [ping, use] = await Promise.all([rust("net:ping").catch(() => -1), rust("sys:usage").catch(() => null)]);
-    perf.samples.push([Math.round((Date.now() - perf.start) / 1000), ping, use?.cpu ?? null, use?.ram ?? null]);
-    if (perf.samples.length > 1440) perf.samples.shift();
-    emit("perf:live", perf);
+    p.samples.push([Math.round((Date.now() - p.start) / 1000), ping, use?.cpu ?? null, use?.ram ?? null]);
+    if (p.samples.length > 1440) p.samples.shift();
+    if (perf === p) emit("perf:live", p);
   }, 5000);
 });
 tracker.on("end", async () => {
@@ -173,18 +178,17 @@ tracker.on("end", async () => {
   const log = await perfLoad();
   log.sessions.unshift({ ...p, end: Date.now(), name: tracker.summary().games[p.u]?.name || null });
   log.sessions.length = Math.min(log.sessions.length, 20);
+  (log.summaries ||= []).unshift(summarize(log.sessions[0])); log.summaries.length = Math.min(log.summaries.length, 400); // small per-session numbers kept longer for Auto-best
   rust("store:set", "perf", log).catch(() => {});
   emit("perf:update", log);
 });
 tracker.on("server", async (s) => {
   const region = await roblox.ipRegion(s.ip).catch(() => null);
   if (nowPlaying && nowPlaying.jobId === s.jobId) { nowPlaying = { ...nowPlaying, region, ip: s.ip }; emit("game:now", nowPlaying); }
+  if (region?.country) tracker.tagServer(s.jobId, { region: { city: region.city || "", region: region.region || "", country: region.country } });
 });
 tracker.on("end", ({ reason, session }) => {
-  if (reason === "left game" && prefs.autoCloseRoblox !== false) {
-    // 1.2 s is enough for a teleport to log its next join; past that you really left, so Moony comes back first and Roblox is closed behind it.
-    setTimeout(() => { if (tracker.current || multiOn) return; appWin.unminimize().then(() => appWin.setFocus()).catch(() => {}); rust("proc:kill-roblox").catch(() => {}); }, 1200);
-  }
+  // Leaving a game (Roblox closes, Moony comes to the front) is handled in Rust: src-tauri/src/leave_watch.rs.
   const last = nowPlaying;
   nowPlaying = null;
   emit("game:now", null);
@@ -197,7 +201,7 @@ async function handleLink(uri) {
   if (!/^roblox(-player)?:/i.test(String(uri))) return;
   if (/^roblox-player:/i.test(uri)) {
     const parts = Object.fromEntries(uri.replace(/^roblox-player:/i, "").split("+").map((kv) => { const i = kv.indexOf(":"); return [kv.slice(0, i), kv.slice(i + 1)]; }));
-    await rust("splash:open", prefs.accent || "#3a66f5", splashOpts()).catch(() => {});
+    await rust("splash:open", prefs.accent || "#ffffff", splashOpts()).catch(() => {});
     splash({ title: parts.launchmode === "app" ? "Roblox" : "Joining game", step: "Checking for Roblox updates…", progress: 8, foot: "Moony bootstrapper" });
     splashOff?.(); splashOff = on("launch:progress")((p) => splash(p.total ? { step: `${p.phase} ${mb(p.done)} / ${mb(p.total)} MB`, progress: 8 + (p.done / p.total) * 50 } : { step: p.phase, progress: null }));
     try {
@@ -226,39 +230,27 @@ let media = null;
 setInterval(async () => {
   const m = await rust("media:info").catch(() => null);
   if (JSON.stringify(m) !== JSON.stringify(media)) { media = m; emit("media:change", m); hudTick(); } // push song changes to the overlay right away
-  const key = m ? `${m.artist}\u0001${m.title}` : "";
-  if (key !== lyricsKey && prefs.hud?.widgets?.musicctl?.on && prefs.hud.widgets.musicctl.lyrics !== false) { lyricsKey = key; lyrics = null; if (m) loadLyrics(m, key); }
+  const want = !!(prefs.hud?.widgets?.musicctl?.on && prefs.hud.widgets.musicctl.lyrics !== false);
+  const key = m && want ? `${m.artist}\u0001${m.title}` : "";
+  if (key !== lyricsKey) { lyricsKey = key; lyrics = null; if (key) loadLyrics(m, key); }
 }, 700);
-// Synced lyrics from LRCLIB (free, no account). Only the song's title, artist and length are sent.
+// Synced lyrics from LRCLIB (free, no account), fetched through the Rust host (lrclib.net is on its allow list).
+// null = still looking, [] = nothing found. Lines with t: null are plain (unsynced) lyrics.
 let lyrics = null, lyricsKey = "";
 async function loadLyrics(m, key) {
-  try {
-    const q = new URLSearchParams({ track_name: m.title, artist_name: m.artist || "" });
-    if (m.len > 0) q.set("duration", String(Math.round(m.len / 1000)));
-    let r = await rustFetch(`https://lrclib.net/api/get?${q}`, { headers: { "User-Agent": "Moony launcher (moonylauncher.xyz)" } });
-    let j = r.ok ? await r.json() : null;
-    if (!j?.syncedLyrics) { // no exact match: search by name instead
-      r = await rustFetch(`https://lrclib.net/api/search?${new URLSearchParams({ track_name: m.title, artist_name: m.artist || "" })}`, { headers: { "User-Agent": "Moony launcher (moonylauncher.xyz)" } });
-      j = r.ok ? (await r.json()).find((x) => x.syncedLyrics) : null;
-    }
-    if (key === lyricsKey) lyrics = j?.syncedLyrics ? parseLrc(j.syncedLyrics) : [];
-  } catch { if (key === lyricsKey) lyrics = []; }
-}
-export function parseLrc(text) {
-  const out = [];
-  for (const line of text.split(/\r?\n/)) {
-    const m = line.match(/^\[(\d+):(\d+(?:\.\d+)?)\](.*)$/);
-    if (m) out.push({ t: (Number(m[1]) * 60 + Number(m[2])) * 1000, text: m[3].trim() });
-  }
-  return out;
+  const r = await fetchLyrics(rustFetch, m).catch(() => ({ lines: [] }));
+  if (key !== lyricsKey) return;
+  lyrics = r.lines;
+  hudTick(); // show them now instead of on the next second
 }
 let hudPing = null, hudPingAt = 0;
 async function hudTick() {
   const st = await rust("hud:status").catch(() => null);
   if (!st?.showing) return;
   const hp = prefs.hud || {};
-  if (hp.widgets?.ping?.on && Date.now() - hudPingAt > 5000) { hudPingAt = Date.now(); rust("net:ping").then((ms) => { hudPing = ms; }).catch(() => {}); }
-  const system = hp.widgets?.system?.on ? await rust("sys:usage").catch(() => null) : null;
+  const anyOn = (...ids) => ids.some((id) => hp.widgets?.[id]?.on); // several widgets share the same reading
+  if (anyOn("ping", "signal", "pinggraph", "stats") && Date.now() - hudPingAt > 5000) { hudPingAt = Date.now(); rust("net:ping").then((ms) => { hudPing = ms; }).catch(() => {}); }
+  const system = anyOn("system", "gauges", "stats") ? await rust("sys:usage").catch(() => null) : null;
   rust("hud:push", { prefs: hp, now: nowPlaying, media, lyrics, system, ping: hudPing, time: Date.now() }).catch(() => {});
 }
 
@@ -274,7 +266,7 @@ if (window.__TAURI_INTERNALS__ && !window.orbit) {
     runtime: "tauri",
     update: { get: () => rust("update:get"), check: () => rust("update:check"), apply: () => rust("update:apply"), onState: on("update:state") },
     display: { modes: () => rust("display:modes") },
-    multi: { get: () => rust("multi:get"), set: (on) => { multiOn = !!on; return rust("multi:set", on); } },
+    multi: { get: () => rust("multi:get"), set: (on) => rust("multi:set", on) },
     startup: { get: () => rust("startup:get"), set: (on) => rust("startup:set", on) },
     win: {
       minimize: () => appWin.minimize(),
@@ -295,7 +287,7 @@ if (window.__TAURI_INTERNALS__ && !window.orbit) {
     launch: (opts) => launch(typeof opts === "object" ? opts : { placeId: opts }),
     install: () => Promise.resolve(null),
     setFps: (fps) => setFps(fps),
-    splashPreview: async (loading) => { const keep = prefs.loading; prefs.loading = loading; await rust("splash:open", prefs.accent || "#3a66f5", splashOpts()).catch(() => {}); prefs.loading = keep; rust("splash:set", { title: "Preview", step: "Joining server…", progress: 62, foot: "This is how your loading screen looks", channel: "LIVE", version: "" }).catch(() => {}); rust("splash:close", 5000).catch(() => {}); },
+    splashPreview: async (loading) => { const keep = prefs.loading; prefs.loading = loading; await rust("splash:open", prefs.accent || "#ffffff", splashOpts()).catch(() => {}); prefs.loading = keep; rust("splash:set", { title: "Preview", step: "Joining server…", progress: 62, foot: "This is how your loading screen looks", channel: "LIVE", version: "" }).catch(() => {}); rust("splash:close", 5000).catch(() => {}); },
     savePicture: (name, b64) => rust("fs:savePicture", name, b64),
     perf: { get: () => perfLoad(), live: () => Promise.resolve(perf), onLive: on("perf:live"), onUpdate: on("perf:update"), boostNow: () => rust("boost:on", prefs.boostClose || []), apps: () => rust("boost:apps"), clear: () => { perfLog = { sessions: [] }; return rust("store:set", "perf", perfLog); } },
     net: { probe: (host, count) => rust("net:probe", host, count) },
@@ -398,6 +390,7 @@ if (window.__TAURI_INTERNALS__ && !window.orbit) {
       servers: (id, placeId, opts) => withSession(id, (c) => roblox.servers(placeId, opts, c)),
       robux: (id) => withSession(id, (c) => roblox.robux(c, id)),
       region: (id, placeId, jobId) => withSession(id, (c) => roblox.serverRegion(c, placeId, jobId)),
+      privateServers: (id) => withSession(id, (c) => roblox.privateServers(c)),
       resolveLink: (id, code) => withSession(id, (c) => roblox.resolveShareLink(c, code)),
     },
   };
