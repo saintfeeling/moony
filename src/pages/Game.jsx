@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { BestSetupPrompt } from "../components/BestSetup";
+import { LikeThisBut } from "../components/LikeThisBut";
+import { bump } from "../lib/counters";
 import { ArrowLeft, Activity, Award, Clock3, Gauge, Loader2, BadgeCheck, CalendarClock, ChevronLeft, ChevronRight, Copy, ExternalLink, Eye, Heart, Lock, LogIn, Play, RotateCcw, Server, Star, ThumbsUp, UserRound, Users, X } from "lucide-react";
 import { useApp, useAsync } from "../lib/store";
 import { api, isDesktop } from "../lib/bridge";
@@ -132,6 +135,7 @@ function Overview({ g, st, media }) {
   const desc = g.description || "";
   return (
     <>
+      <BestSetupPrompt game={g} />
       <div className="gp-dash">
         <Pulse g={g} />
         <YouHere g={g} />
@@ -166,6 +170,7 @@ function Overview({ g, st, media }) {
       </div>
       <Codes universeId={g.universeId} name={g.name} />
       <Similar g={g} />
+      <LikeThisBut base={g} />
       {view != null && (
         <div className="lightbox" onClick={() => setView(null)}>
           <button className="lb-close" aria-label="Close"><X size={18} /></button>
@@ -378,7 +383,7 @@ function Codes({ universeId, name }) {
   const st = useAsync(() => gameCodes(universeId, name), [universeId, name]);
   const codes = st.data || [];
   if (!codes.length) return null;
-  const copy = (c) => navigator.clipboard.writeText(c).then(() => toast?.(`Copied ${c}`), () => toast?.("Couldn't copy the code. Select it and copy it by hand."));
+  const copy = (c) => navigator.clipboard.writeText(c).then(() => { bump("codesCopied"); toast?.(`Copied ${c}`); }, () => toast?.("Couldn't copy the code. Select it and copy it by hand."));
   return (
     <section className="gp-codes">
       <h4>Codes</h4>

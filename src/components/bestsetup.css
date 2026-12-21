@@ -1,0 +1,20 @@
+/* Auto-best settings prompt: a quiet strip, never a modal. */
+.mr .bs{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:#18181b;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 1px rgba(255,255,255,.07);animation:bs-in .4s cubic-bezier(.2,.8,.2,1) both;margin-bottom:14px}
+.mr .bs-ic{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;color:#09090b;background:linear-gradient(160deg,#fafafa,#a1a1aa);box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
+.mr .bs-tx{display:grid;gap:3px;min-width:0}
+.mr .bs-tx b{font:700 15px/1.2 "Space Grotesk Variable","Space Grotesk",sans-serif;letter-spacing:-.01em;color:#fafafa}
+.mr .bs-tx small{font-size:12.5px;line-height:1.4;color:#a1a1aa}
+.mr .bs-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.mr .bs-act .mr-btn,.mr .bs-act .mr-btn2{padding:8px 14px;font-size:13px}
+.mr .bs-mute{border:0;background:none;color:#63636b;font:inherit;font-size:12px;cursor:pointer;padding:6px 4px}
+.mr .bs-mute:hover{color:#a1a1aa}
+.mr .bs-x{position:absolute;top:8px;right:8px;border:0;background:none;color:#63636b;cursor:pointer;padding:4px;border-radius:6px}
+.mr .bs-x:hover{color:#fafafa}
+/* On the launch screen it sits under the title, narrower, on glass so the art still shows. */
+.mr .bs.compact{grid-template-columns:auto minmax(0,1fr);max-width:min(560px,90vw);margin:4px 0 0;padding:12px 34px 12px 12px;background:rgba(24,24,27,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.mr .bs.compact .bs-ic{width:32px;height:32px;border-radius:9px}
+.mr .bs.compact .bs-act{grid-column:2;justify-content:flex-start}
+@media (max-width:1100px){.mr .bs:not(.compact){grid-template-columns:auto minmax(0,1fr)}.mr .bs:not(.compact) .bs-act{grid-column:2;justify-content:flex-start}}
+@keyframes bs-in{from{opacity:0;transform:translateY(6px)}}
+.mr.reduce-motion .bs{animation:none}
+@media (prefers-reduced-motion:reduce){.mr .bs{animation:none}}

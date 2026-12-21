@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { bump } from "../lib/counters";
 import { Check, Copy, X } from "lucide-react";
 import { cleanName } from "../lib/format";
 import "./codes-frame.css";
@@ -25,7 +26,7 @@ export function CodesFrame({ game, codes, ms = CODES_FRAME_MS, still = false, on
     return () => clearTimeout(t);
   }, [phase, still, onGone]);
 
-  const copy = (c) => navigator.clipboard?.writeText(c).then(() => { setCopied(c); later(() => setCopied((x) => (x === c ? null : x)), 1600); }, () => {});
+  const copy = (c) => navigator.clipboard?.writeText(c).then(() => { bump("codesCopied"); setCopied(c); later(() => setCopied((x) => (x === c ? null : x)), 1600); }, () => {});
   const name = cleanName(game || "this game");
 
   return (

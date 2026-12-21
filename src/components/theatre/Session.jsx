@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { BestSetupPrompt } from "../BestSetup";
 import { Play, X } from "lucide-react";
 import { useApp } from "../../lib/store";
 import { cachedCopy } from "../../lib/bridge";
@@ -21,6 +22,7 @@ export function LaunchTakeover() {
         <span className="mr-lbl">Starting Roblox</span>
         <h1 className="mr-title">{cleanName(launching.name || "your game")}</h1>
         <i className="mr-takeover-line" />
+        <BestSetupPrompt game={launching} compact />
         <button className="mr-btn2" onClick={() => setLaunching(null)}>Hide</button>
       </div>
     </div>
