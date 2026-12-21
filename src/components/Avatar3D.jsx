@@ -101,9 +101,11 @@ export function Avatar3D({ userId, fallback, version = 0, height = 420, tag = ""
     // Draw nothing while the viewer is off screen or the window is hidden; the home stage runs at 30 fps.
     let raf, last = performance.now(), seen = true;
     const vis = new IntersectionObserver(([e]) => { seen = e.isIntersecting; }); vis.observe(el);
+    let idle = 0;
     const loop = (now = performance.now()) => {
+      if (document.documentElement.classList.contains("moony-bg")) { idle = setTimeout(() => { last = performance.now(); loop(); }, 1000); return; } // hidden or behind a game: no frame loop
       raf = requestAnimationFrame(loop);
-      if (!seen || document.hidden || document.documentElement.classList.contains("moony-bg") || (stage && now - last < 32)) return;
+      if (!seen || document.hidden || (stage && now - last < 32)) return;
       const dt = Math.min(0.05, (now - last) / 1000); last = now; api.current.time.value += dt; if (stage) dance(api.current, api.current.time.value); controls.update(); renderer.render(scene, camera); };
     loop();
     const ro = new ResizeObserver(() => {
@@ -185,7 +187,7 @@ export function Avatar3D({ userId, fallback, version = 0, height = 420, tag = ""
 
     return () => {
       disposed = true;
-      cancelAnimationFrame(raf);
+      cancelAnimationFrame(raf); clearTimeout(idle);
       ro.disconnect(); vis.disconnect();
       controls.dispose();
       scene.traverse((o) => { o.geometry?.dispose(); if (o.material) [].concat(o.material).forEach((mm) => { mm.map?.dispose(); mm.dispose(); }); });

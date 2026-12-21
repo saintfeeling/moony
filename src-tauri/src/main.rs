@@ -81,6 +81,8 @@ async fn ipc(app: tauri::AppHandle, channel: String, args: Vec<Value>) -> Result
         "multi:get" => Ok(serde_json::json!(multi::get())),
         "startup:get" => Ok(tray::startup_get()),
         "startup:set" => Ok(tray::startup_set(a(0).as_bool().unwrap_or(false))),
+        "win:visible" => { let w = app.get_webview_window("main"); Ok(json!(w.map(|w| w.is_visible().unwrap_or(true) && !w.is_minimized().unwrap_or(false)).unwrap_or(true))) }
+        "win:hide" => { if let Some(w) = app.get_webview_window("main") { let _ = w.hide(); } sync_visible(&app); Ok(json!(true)) }
         "app:argv" => Ok(json!(std::env::args().collect::<Vec<_>>())),
         "feedback:send" => {
             let Some(hook) = option_env!("MOONY_FEEDBACK_WEBHOOK") else { return Err("Feedback isn't set up yet. Post it in the Moony Discord instead!".into()) };
@@ -228,6 +230,16 @@ async fn ipc(app: tauri::AppHandle, channel: String, args: Vec<Value>) -> Result
     }
 }
 
+/// Tells the main window whether anyone can see it (shown and not minimised). A hidden WebView2 window
+/// still runs its CSS animations and composites every frame (measured ~0.9 of a core in the tray), so the
+/// page pauses decorative motion on this signal. Timers keep running, so the overlay and tracker still work.
+pub(crate) fn sync_visible(app: &tauri::AppHandle) {
+    let Some(w) = app.get_webview_window("main") else { return };
+    let on = w.is_visible().unwrap_or(true) && !w.is_minimized().unwrap_or(false);
+    static LAST: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(2);
+    if LAST.swap(on as u8, std::sync::atomic::Ordering::SeqCst) != on as u8 { let _ = tauri::Emitter::emit_to(app, "main", "win:visible", on); }
+}
+
 static RADIUS: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(16);
 #[cfg(windows)]
 fn round(w: &tauri::WebviewWindow) {
@@ -338,6 +350,7 @@ pub(crate) fn show_main(app: &tauri::AppHandle) {
         let _ = w.unminimize();
         let _ = w.show();
         let _ = w.set_focus();
+        sync_visible(app);
         return;
     }
     let config = app.config().app.windows.iter().find(|c| c.label == "main").cloned();
@@ -384,7 +397,7 @@ fn main() {
             leave_watch::init(app.handle());
             if let Err(e) = tray::start(app.handle()) { eprintln!("tray: {e}"); }
             // Started with Windows: stay in the tray until opened.
-            if std::env::args().any(|a| a == "--hidden") { if let Some(w) = app.get_webview_window("main") { let _ = w.hide(); } }
+            if std::env::args().any(|a| a == "--hidden") { if let Some(w) = app.get_webview_window("main") { let _ = w.hide(); } sync_visible(app.handle()); }
             if let Some(w) = app.get_webview_window("main") { round(&w); }
             updater::start(app.handle().clone());
             #[cfg(debug_assertions)]
@@ -398,11 +411,14 @@ fn main() {
             tauri::RunEvent::WindowEvent { label, event, .. } if label == "main" => match event {
                 tauri::WindowEvent::Resized(_) | tauri::WindowEvent::ScaleFactorChanged { .. } => {
                     if let Some(w) = app.get_webview_window("main") { round(&w); }
+                    sync_visible(app);
                 }
+                tauri::WindowEvent::Focused(_) => sync_visible(app),
                 tauri::WindowEvent::CloseRequested { api, .. } => {
                     if close_to_tray(app) {
                         api.prevent_close();
                         if let Some(w) = app.get_webview_window("main") { let _ = w.hide(); }
+                        sync_visible(app);
                     } else {
                         quit(app);
                     }

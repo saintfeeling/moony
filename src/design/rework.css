@@ -2467,5 +2467,5 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
 .mr :is(.dx-field, .search-field, .set-search, .mr-search form) input, .mr :is(.dx-field, .search-field, .set-search, .mr-search form) input:is(:focus, :focus-visible, :hover){border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;min-width:0;flex:1}
 .mr :is(.dx-field, .search-field, .set-search):focus-within{outline:2px solid rgba(255,255,255,.5);outline-offset:1px}
 
-/* A game is running and Moony is behind it: freeze decorative motion so the webview stops repainting. */
+/* Moony is hidden, minimised, or behind a running game: freeze decorative motion so the webview stops repainting. */
 html.moony-bg *, html.moony-bg *::before, html.moony-bg *::after { animation-play-state: paused !important; }

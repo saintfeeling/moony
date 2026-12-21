@@ -19,5 +19,6 @@ pub fn set(app: &tauri::AppHandle, on: bool) -> bool {
         }
     });
     if !on { let _ = w.show(); let _ = w.unminimize(); }
+    crate::sync_visible(app);
     true
 }

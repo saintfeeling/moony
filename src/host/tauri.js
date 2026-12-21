@@ -149,9 +149,9 @@ tracker.on("start", async (s) => {
 });
 // While a game runs and Moony isn't the window in front, the main window goes quiet: CSS animations pause,
 // videos pause, and canvas loops (snow, 3D avatar) check the class and skip their frames. Roblox gets the GPU.
-let paused = [];
+let paused = [], winVisible = true;
 function bgCheck() {
-  const on = !!nowPlaying && !document.hasFocus();
+  const on = !winVisible || (!!nowPlaying && !document.hasFocus());
   const root = document.documentElement;
   if (on === root.classList.contains("moony-bg")) return;
   root.classList.toggle("moony-bg", on);
@@ -159,6 +159,11 @@ function bgCheck() {
   else { paused.forEach((v) => v.play?.().catch(() => {})); paused = []; }
 }
 window.addEventListener("focus", bgCheck); window.addEventListener("blur", bgCheck);
+// Hidden in the tray or minimised: Rust says so (the page itself isn't told), and the same quiet mode applies.
+if (window.__TAURI_INTERNALS__) {
+  rust("win:visible").then((v) => { winVisible = v !== false; bgCheck(); }).catch(() => {});
+  listen("win:visible", (e) => { winVisible = e.payload !== false; bgCheck(); });
+}
 tracker.on("start", () => setTimeout(bgCheck, 0));
 tracker.on("end", () => setTimeout(bgCheck, 0));
 let perf = null, perfLog = null, perfTimer = null, liteOn = false;
@@ -306,7 +311,7 @@ if (window.__TAURI_INTERNALS__ && !window.orbit) {
       minimize: () => appWin.minimize(),
       toggleMaximize: () => appWin.toggleMaximize(),
       close: () => appWin.close(),
-      hide: () => appWin.hide(),
+      hide: () => rust("win:hide"),
       isMaximized: () => appWin.isMaximized(),
       onMaximized: (cb) => { let un; appWin.onResized(async () => cb(await appWin.isMaximized())).then((u) => (un = u)); return () => un?.(); },
       resizeStart: (edge) => appWin.startResizeDragging({ n: "North", s: "South", e: "East", w: "West", ne: "NorthEast", nw: "NorthWest", se: "SouthEast", sw: "SouthWest" }[edge] || "SouthEast"),

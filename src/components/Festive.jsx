@@ -73,8 +73,11 @@ export function Particles({ kind = "snow", density = 1, className = "snow" }) {
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
     resize();
+    let idle = 0;
     const tick = (now) => {
-      const minGap = document.documentElement.classList.contains("moony-bg") ? 1000 : document.hasFocus() ? 32 : 100; // in game: nearly stopped
+      // Hidden or behind a game: no frame loop at all (a waiting rAF still wakes the compositor every vsync), check again in 1 s.
+      if (document.documentElement.classList.contains("moony-bg")) { idle = setTimeout(() => { last = performance.now(); raf = requestAnimationFrame(tick); }, 1000); return; }
+      const minGap = document.hasFocus() ? 32 : 100;
       if (now - last < minGap) { raf = requestAnimationFrame(tick); return; }
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
@@ -88,10 +91,10 @@ export function Particles({ kind = "snow", density = 1, className = "snow" }) {
       ctx.globalAlpha = 1;
       raf = requestAnimationFrame(tick);
     };
-    const vis = () => { cancelAnimationFrame(raf); if (!document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+    const vis = () => { cancelAnimationFrame(raf); clearTimeout(idle); if (!document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); } };
     document.addEventListener("visibilitychange", vis);
     raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener("visibilitychange", vis); };
+    return () => { cancelAnimationFrame(raf); clearTimeout(idle); ro.disconnect(); document.removeEventListener("visibilitychange", vis); };
   }, [kind, density]);
   return <canvas ref={ref} className={className} aria-hidden />;
 }
