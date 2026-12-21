@@ -59,7 +59,7 @@ export function OverlayScrollbar() {
       clearTimeout(idle);
       idle = setTimeout(() => { if (!drag && !hover) r.dataset.on = ""; }, IDLE_MS);
     };
-    const use = (el) => {
+    const track = (el) => {
       if (el === target) return;
       if (target) ro.unobserve(target);
       target = el;
@@ -68,12 +68,12 @@ export function OverlayScrollbar() {
     const onScroll = (e) => {
       const el = e.target === document ? null : e.target;
       if (!scrollableY(el) || !root.contains(el)) return;
-      use(el); paint(); wake();
+      track(el); paint(); wake();
     };
     const onMove = (e) => {
       if (drag || r.contains(e.target)) return; // over the thumb itself: keep the current target
       const el = scrollerFrom(e.target, root);
-      if (el !== target) { use(el); paint(); }
+      if (el !== target) { track(el); paint(); }
       if (!el) return;
       const near = el.getBoundingClientRect().right - e.clientX < NEAR_EDGE;
       if (near !== hover) { hover = near; r.dataset.hover = near ? "1" : ""; }
@@ -106,7 +106,7 @@ export function OverlayScrollbar() {
     th.addEventListener("pointerleave", onLeave);
     // Start on the page scroller so the first wheel turn already has a thumb.
     const page = root.querySelector(".content");
-    if (page) { use(scrollerFrom(page.querySelector(".page") || page, root) || page); paint(); }
+    if (page) { track(scrollerFrom(page.querySelector(".page") || page, root) || page); paint(); }
     return () => {
       document.removeEventListener("scroll", onScroll, { capture: true });
       root.removeEventListener("pointermove", onMove);
