@@ -2459,14 +2459,7 @@ from{transform:translateY(-8px);opacity:0}}
 :root{color-scheme:dark}
 html,body{overflow:hidden!important;scrollbar-width:none}
 html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
-/* custom scrollbar: standard scrollbar-color/width would make WebView2 ignore the ::-webkit styles */
-.mr,.mr *{scrollbar-color:auto}
-.mr *::-webkit-scrollbar{width:12px;height:12px;background:transparent}
-.mr *::-webkit-scrollbar-track{background:transparent;margin:10px}
-.mr *::-webkit-scrollbar-thumb{background-color:rgba(255,255,255,.18);border-radius:99px;border:4px solid transparent;background-clip:padding-box;min-height:48px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
-.mr *::-webkit-scrollbar-thumb:hover{border-width:3px;background-color:rgba(255,255,255,.34)}
-.mr *::-webkit-scrollbar-thumb:active{background-color:rgba(255,255,255,.45)}
-.mr *::-webkit-scrollbar-button,.mr *::-webkit-scrollbar-corner{display:none;background:transparent;width:0;height:0}
+/* scrollbars: native ones are hidden, Moony draws its own (components/scroll-area.css + ScrollArea.jsx) */
 /* Tab bars inside the page's tab strip: one bar, not a lighter box inside a darker one. */
 .mr .ln-tabs :is(.segmented, .underline-tabs, .dx2-sorts, .hx2-tabs, .twx-tabs){background:transparent;box-shadow:none;backdrop-filter:none;padding:0}
 .mr .ln-tabs{padding:4px}

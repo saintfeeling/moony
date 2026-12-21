@@ -1,0 +1,70 @@
+/* Wrapped: a story of sections, big Space Grotesk numbers, monochrome. */
+.mr .wx-story { display: flex; flex-direction: column; gap: 18px; padding-bottom: 40px; }
+.mr .wx-sec { position: relative; padding: 32px clamp(22px, 3.4vw, 44px); border-radius: 22px; background: var(--p1, #111113); border: 1px solid var(--ln, rgba(255, 255, 255, .07)); overflow: hidden; opacity: 0; transform: translateY(18px); transition: opacity .6s ease-out, transform .7s cubic-bezier(.2, .7, 0, 1); }
+.mr .wx-sec.in { opacity: 1; transform: none; }
+.mr .wx-h { margin: 0 0 6px; font: 700 clamp(24px, 3vw, 34px)/1.1 "Space Grotesk Variable", "Space Grotesk", sans-serif; letter-spacing: -.02em; color: var(--tx, #fafafa); text-transform: none; }
+.mr .wx-sub { margin: 0 0 22px; color: var(--t2, #a1a1aa); font-size: 14.5px; line-height: 1.55; max-width: 60ch; }
+.mr .wx-sub b, .mr .wx-lede b { color: var(--tx, #fafafa); font-weight: 600; }
+.mr .wx-num { font-family: "Space Grotesk Variable", "Space Grotesk", sans-serif; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--tx, #fafafa); }
+
+/* Hero */
+.mr .wx-hero { padding-top: 40px; padding-bottom: 44px; background: radial-gradient(120% 90% at 100% 0%, #232327 0%, #111113 55%); }
+.mr .wx-kicker { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, .06); color: var(--t2, #a1a1aa); font-size: 13px; font-weight: 500; }
+.mr .wx-big { display: flex; align-items: baseline; gap: 14px; margin: 18px 0 8px; }
+.mr .wx-big b { font: 700 clamp(84px, 13vw, 168px)/.9 "Space Grotesk Variable", "Space Grotesk", sans-serif; letter-spacing: -.05em; font-variant-numeric: tabular-nums; color: #fafafa; }
+.mr .wx-big span { font: 600 clamp(20px, 2.4vw, 30px) "Space Grotesk Variable", "Space Grotesk", sans-serif; color: var(--t2, #a1a1aa); }
+.mr .wx-lede { margin: 0; font-size: clamp(16px, 1.6vw, 19px); line-height: 1.5; color: var(--t2, #a1a1aa); max-width: 46ch; }
+
+/* Top games */
+.mr .wx-champ { display: flex; align-items: center; gap: 22px; margin: 16px 0 6px; }
+.mr .wx-champ-art { width: clamp(96px, 12vw, 132px); aspect-ratio: 1; border-radius: 22px; object-fit: cover; flex: none; background: var(--p3, #232327); display: grid; place-items: center; color: var(--t2, #a1a1aa); }
+.mr .wx-sec.in .wx-champ-art { animation: wx-pop .7s .15s cubic-bezier(.2, .9, .2, 1.2) both; }
+.mr .wx-champ-name { display: block; font: 700 clamp(26px, 3.4vw, 40px)/1.05 "Space Grotesk Variable", "Space Grotesk", sans-serif; letter-spacing: -.02em; color: #fafafa; }
+.mr .wx-champ p { margin: 8px 0 0; color: var(--t2, #a1a1aa); font-size: 14.5px; }
+.mr .wx-list { list-style: none; margin: 22px 0 0; padding: 18px 0 0; border-top: 1px solid var(--ln, rgba(255, 255, 255, .07)); display: grid; gap: 12px; }
+.mr .wx-list li { display: grid; grid-template-columns: 22px 40px 1fr auto; align-items: center; gap: 14px; }
+.mr .wx-rank { font: 700 15px "Space Grotesk Variable", "Space Grotesk", sans-serif; color: var(--t3, #63636b); text-align: right; }
+.mr .wx-list img, .mr .wx-noart { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; background: var(--p3, #232327); display: block; }
+.mr .wx-bar { min-width: 0; }
+.mr .wx-bar b { display: block; font-size: 14px; font-weight: 600; color: var(--tx, #fafafa); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 6px; }
+.mr .wx-bar em { display: block; height: 6px; border-radius: 3px; background: #fafafa; width: var(--w); transform-origin: left; transform: scaleX(0); transition: transform .9s cubic-bezier(.2, .7, 0, 1); transition-delay: calc(.25s + var(--i) * 80ms); }
+.mr .wx-sec.in .wx-bar em { transform: none; }
+.mr .wx-list li:nth-child(n+2) .wx-bar em { opacity: .55; }
+
+/* Rhythm: 24 bars, one per hour */
+.mr .wx-clock { display: grid; grid-template-columns: repeat(24, 1fr); align-items: end; gap: 4px; height: 150px; }
+.mr .wx-clock i { height: var(--h); border-radius: 4px 4px 2px 2px; background: rgba(250, 250, 250, .2); transform-origin: bottom; transform: scaleY(0); transition: transform .7s cubic-bezier(.2, .7, 0, 1); transition-delay: calc(var(--i) * 22ms); }
+.mr .wx-clock i.pk { background: #fafafa; }
+.mr .wx-sec.in .wx-clock i { transform: none; }
+.mr .wx-clock-axis { display: flex; justify-content: space-between; margin-top: 10px; font-size: 12px; color: var(--t3, #63636b); font-variant-numeric: tabular-nums; }
+
+/* Records */
+.mr .wx-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 16px; }
+.mr .wx-tile { display: flex; flex-direction: column; gap: 6px; padding: 20px; border-radius: 16px; background: var(--p2, #18181b); border: 1px solid var(--ln, rgba(255, 255, 255, .07)); color: var(--t2, #a1a1aa); }
+.mr .wx-tile svg { color: var(--t2, #a1a1aa); margin-bottom: 6px; }
+.mr .wx-tile b { font: 700 40px/1 "Space Grotesk Variable", "Space Grotesk", sans-serif; letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: #fafafa; }
+.mr .wx-tile span { font-size: 13px; line-height: 1.45; }
+
+/* Share card */
+.mr .wx-share { display: grid; grid-template-columns: minmax(220px, 340px) 1fr; gap: 32px; align-items: center; }
+.mr .wx-share .wrapped-card { width: 100%; height: auto; border-radius: 16px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .1); }
+.mr .wx-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* Empty */
+.mr .wx-empty { display: grid; justify-items: center; text-align: center; gap: 12px; padding: 70px 24px; border-radius: 22px; background: var(--p1, #111113); border: 1px solid var(--ln, rgba(255, 255, 255, .07)); }
+.mr .wx-empty h2 { margin: 10px 0 0; font: 700 28px/1.15 "Space Grotesk Variable", "Space Grotesk", sans-serif; letter-spacing: -.02em; color: #fafafa; }
+.mr .wx-empty p { margin: 0; max-width: 52ch; color: var(--t2, #a1a1aa); font-size: 14.5px; line-height: 1.6; }
+.mr .wx-empty-art { display: flex; align-items: flex-end; gap: 6px; height: 72px; }
+.mr .wx-empty-art i { width: 12px; border-radius: 4px; background: rgba(250, 250, 250, .14); animation: wx-breathe 2.4s ease-in-out infinite; }
+.mr .wx-empty-art i:nth-child(1) { height: 30%; } .mr .wx-empty-art i:nth-child(2) { height: 55%; animation-delay: .15s; } .mr .wx-empty-art i:nth-child(3) { height: 40%; animation-delay: .3s; }
+.mr .wx-empty-art i:nth-child(4) { height: 85%; animation-delay: .45s; background: rgba(250, 250, 250, .3); } .mr .wx-empty-art i:nth-child(5) { height: 60%; animation-delay: .6s; }
+.mr .wx-empty-art i:nth-child(6) { height: 45%; animation-delay: .75s; } .mr .wx-empty-art i:nth-child(7) { height: 25%; animation-delay: .9s; }
+
+@keyframes wx-pop { from { transform: scale(.7) rotate(-6deg); opacity: 0; } }
+@keyframes wx-breathe { 50% { opacity: .45; } }
+@media (max-width: 860px) { .mr .wx-share { grid-template-columns: 1fr; } .mr .wx-share .wrapped-card { max-width: 320px; } }
+@media (prefers-reduced-motion: reduce) {
+  .mr .wx-sec, .mr .wx-bar em, .mr .wx-clock i { transition: none; opacity: 1; transform: none; }
+  .mr .wx-sec.in .wx-champ-art, .mr .wx-empty-art i { animation: none; }
+}
+.mr.reduce-motion .wx-sec, .mr.reduce-motion .wx-bar em, .mr.reduce-motion .wx-clock i { transition: none; opacity: 1; transform: none; }

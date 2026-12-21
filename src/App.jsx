@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { OverlayScrollbar } from "./components/ScrollArea";
 import { AppBackdrop } from "./components/AppBackdrop";
 import { RotateCcw, WifiOff, X } from "lucide-react";
 import { AppProvider, useApp, ACCENTS } from "./lib/store";
@@ -190,6 +191,7 @@ function Frame() {
       <FriendsPanel open={panel === "friends"} onClose={closePanel} />
       <SearchOverlay open={panel === "search"} onClose={closePanel} />
       <OfflineBar />
+      <OverlayScrollbar />
       <main className={"content slide-" + dir.current + (page === "game" ? " flush" : "")} key={key}>
         <ErrorBoundary resetKey={key}>
         <Suspense fallback={<PageLoading />}>

@@ -1,0 +1,12 @@
+/* Native scrollbars off everywhere in the app; OverlayScrollbar draws Moony's own. */
+.mr, .mr * { scrollbar-width: none !important; }
+.mr::-webkit-scrollbar, .mr *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+.msb { position: fixed; z-index: 40; width: 12px; display: flex; justify-content: center; pointer-events: none; opacity: 0; transition: opacity .35s ease-out; }
+.msb[data-on="1"] { opacity: 1; transition-duration: .12s; }
+.msb-thumb { width: 4px; border-radius: 99px; background: rgba(250, 250, 250, .28); pointer-events: none; will-change: transform; transition: width .15s ease-out, background-color .15s ease-out; }
+.msb[data-on="1"] .msb-thumb { pointer-events: auto; cursor: default; }
+.msb[data-hover="1"] .msb-thumb { width: 8px; background: rgba(250, 250, 250, .45); }
+.msb[data-drag="1"] .msb-thumb { width: 8px; background: rgba(250, 250, 250, .62); }
+@media (prefers-reduced-motion: reduce) { .msb, .msb-thumb { transition: none; } }
+.reduce-motion .msb, .reduce-motion .msb-thumb { transition: none; }

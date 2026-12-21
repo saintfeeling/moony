@@ -86,6 +86,8 @@ export function createTracker(rust, emit) {
     on: (k, f) => handlers[k].push(f),
     summary,
     setMeta(universeId, meta) { Object.assign((data.games[universeId] ||= { seconds: 0, sessions: 0, lastPlayed: Date.now() }), meta); save(); emit("playtime:update", summary()); },
+    // Extra facts about a server in the Recent servers list (where it was), saved with it.
+    tagServer(jobId, extra) { const h = (data.history || []).find((x) => x.jobId === jobId); if (!h) return; Object.assign(h, extra); save(); emit("playtime:update", summary()); },
     get current() { return current; },
   };
 }
