@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Play, Server, Info, RotateCw, TrendingUp, TrendingDown } from "lucide-react";
 import { useApp, useAsync } from "../lib/store";
-import { api, apiFresh } from "../lib/bridge";
+import { api, apiFresh, cachedCopy } from "../lib/bridge";
 import { sfx } from "../lib/sounds";
 import { cleanName, compact } from "../lib/format";
 import { pickHero } from "../lib/theatre";
@@ -10,6 +10,9 @@ import { NewsBanner } from "../components/Community";
 import { GameDock } from "../components/theatre/GameDock";
 
 const popularOf = (sorts) => sorts.find((s) => s.id === "top-playing-now")?.games ?? [];
+// The last hero is kept so the next start shows it instantly while fresh data loads.
+const LAST = "moony.home.last";
+const lastHero = () => { try { return JSON.parse(localStorage.getItem(LAST)); } catch { return null; } };
 const greeting = () => { const h = new Date().getHours(); return h < 5 ? "Up late" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; };
 
 // A number that glides to its new value instead of jumping.
@@ -33,7 +36,10 @@ export default function Home() {
   const { friends, recent, sorts, loadSorts, play, joinFriend, openGame, setHeroArt, launchAs, settings } = useApp();
   const still = !!settings.reduceMotion;
   const popular = popularOf(sorts.data);
-  const hero = useMemo(() => pickHero({ friends: friends.data, recent, popular }), [friends.data, recent, popular]);
+  const fresh = useMemo(() => pickHero({ friends: friends.data, recent, popular }), [friends.data, recent, popular]);
+  const [saved] = useState(lastHero);
+  const hero = fresh || saved;
+  useEffect(() => { if (fresh?.game) try { localStorage.setItem(LAST, JSON.stringify({ kind: fresh.kind === "friends" ? "recent" : fresh.kind, game: fresh.game })); } catch { /* storage full */ } }, [fresh]);
   const [picked, setPicked] = useState(null);
   // A game picked in the dock replaces the automatic hero until it is gone from the dock.
   const dock = useMemo(() => [...new Map((recent.length ? recent : popular).map((g) => [g.universeId, g])).values()].slice(0, 8), [recent, popular]);
@@ -49,7 +55,9 @@ export default function Home() {
   }, [game?.universeId, game?.placeId]);
   // The hero slowly drifts through the game's screenshots, crossfading every few seconds.
   const [failed, setFailed] = useState([]);
-  const shots = useMemo(() => [...(media.data?.length ? media.data : game?.banner ? [game.banner] : [])].filter((u) => !failed.includes(u)).slice(0, 6), [media.data, game?.banner, failed]);
+  // Until the call answers, use the saved screenshots so the hero is never blank on start.
+  const known = useMemo(() => (media.data?.length ? media.data : (game?.universeId && cachedCopy("gameMedia", game.universeId)) || []), [media.data, game?.universeId]);
+  const shots = useMemo(() => [...(known.length ? known : game?.banner ? [game.banner] : [])].filter((u) => !failed.includes(u)).slice(0, 6), [known, game?.banner, failed]);
   const [slide, setSlide] = useState(0);
   useEffect(() => { setSlide(0); }, [game?.universeId]);
   useEffect(() => {
@@ -108,13 +116,14 @@ export default function Home() {
                 : <button className="mr-btn2" onClick={() => openGame(game)}><Info size={16} />Details</button>}
             </>}
           </div>
-        </> : sorts.status === "loading" ? <div className="mr-hero-wait"><span /><span /><span /></div> : <>
+        </> : sorts.status === "loading" ? <div className="mr-hero-wait" aria-label="Loading"><span className="skeleton w-greet" /><span className="skeleton w-eyebrow" /><span className="skeleton w-title" /><span className="skeleton w-live" /><div><span className="skeleton w-btn" /><span className="skeleton w-btn2" /></div></div> : <>
           <div className="mr-lbl mr-hero-eyebrow">Offline</div>
           <h1 className="mr-title mr-hero-title">Can't reach Roblox</h1>
-          <p className="mr-hero-note">Games will show up here once you're back online.</p>
+          <p className="mr-hero-note">Check your internet, then press Retry. Games you've played will show up here.</p>
           <div className="mr-hero-btns"><button className="mr-btn mr-hero-main" onClick={loadSorts}><RotateCw size={16} />Retry</button></div>
         </>}
       </section>
+      {!dock.length && sorts.status === "loading" && <div className="mr-dock" aria-hidden><div className="mr-lbl">Your games</div><div className="mr-dock-row">{Array.from({ length: 6 }, (_, i) => <span key={i} className="mr-tile skeleton" />)}</div></div>}
       {dock.length > 0 && <GameDock games={dock} selectedId={game?.universeId} onSelect={(g) => setPicked(g.universeId)} />}
     </div>
   );

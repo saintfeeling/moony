@@ -37,7 +37,7 @@ export function FriendsPanel({ open, onClose }) {
       <aside className="mr-slide mr-panel" ref={ref} role="dialog" aria-label="Friends">
         <div className="mr-slide-head"><span className="mr-title">Friends</span><button className="mr-ic" aria-label="Close friends" onClick={onClose}><X size={17} /></button></div>
         <div className="mr-slide-body">
-          {friends?.status === "loading" && !all.length && <p className="mr-note">Loading friends...</p>}
+          {friends?.status === "loading" && !all.length && Array.from({ length: 7 }, (_, i) => <div className="mr-fr" key={i} aria-hidden><span className="mr-fr-main"><span className="skeleton" style={{ width: 34, height: 34, borderRadius: 17 }} /><span><span className="skeleton" style={{ width: 120 - i * 7, height: 11 }} /><span className="skeleton" style={{ width: 70, height: 9, marginTop: 6 }} /></span></span></div>)}
           {friends?.status !== "loading" && !all.length && <p className="mr-note">Sign in to see your friends here.</p>}
           {on.length > 0 && <><span className="mr-lbl">Online · {on.length}</span>{on.map(row)}</>}
           {off.length > 0 && <><span className="mr-lbl">Offline · {off.length}</span>{off.map(row)}</>}

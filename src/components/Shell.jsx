@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, ChevronDown, Info, Minus, UserPlus, UsersRound, X, AlertCircle, Gauge, WifiOff } from "lucide-react";
 import { useApp } from "../lib/store";
 import { win } from "../lib/bridge";
-import { cleanName } from "../lib/format";
+import { friendly } from "../lib/errors";
 import { Avatar, Img } from "./ui";
 import { Logo } from "./Logo";
 
@@ -146,28 +146,14 @@ export function OfflineBar() {
   );
 }
 
-export function LaunchBar() {
-  const { launching, setLaunching } = useApp();
-  if (!launching) return null;
-  return (
-    <div className="launch-bar" key={launching.at} role="status">
-      {launching.icon && <img src={launching.icon} alt="" />}
-      <div className="grow"><small>Starting Roblox</small><b>{cleanName(launching.name || "your game")}</b></div>
-      <button className="icon-btn" aria-label="Hide" onClick={() => setLaunching(null)}><X size={14} /></button>
-      <i className="launch-fill" />
-    </div>
-  );
-}
-
 export function Toasts() {
   const { toasts } = useApp();
   return (
     <div className="toasts">
-      <LaunchBar />
       {toasts.map((t) => (
         <div key={t.id} className={"toast " + t.kind}>
           {t.kind === "error" ? <AlertCircle size={16} /> : t.kind === "success" ? <CheckCircle2 size={16} /> : <Info size={16} />}
-          <span>{t.text}</span>
+          <span>{t.kind === "error" ? friendly(t.text) : t.text}</span>
           {t.action && <button className="toast-action" onClick={t.action.run}>{t.action.label}</button>}
           {t.pct != null ? <i className="toast-bar" style={{ transform: `scaleX(${t.pct / 100})` }} /> : t.ms ? <i key={t.kind + t.text} className="toast-bar timer" style={{ animationDuration: t.ms + "ms" }} /> : null}
         </div>

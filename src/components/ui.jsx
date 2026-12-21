@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, ChevronDown, UserRound, X } from "lucide-react";
+import { friendly } from "../lib/errors";
 
 export function Toggle({ checked, onChange, label }) {
   return (
@@ -170,7 +171,7 @@ export function Empty({ icon: Icon, title, text, action }) {
 export function ErrorState({ message, onRetry }) {
   return (
     <div className="error-state">
-      <span>Couldn't reach Roblox: {message}</span>
+      <span>{friendly(message)}</span>
       {onRetry && <button className="btn ghost sm" onClick={onRetry}>Try again</button>}
     </div>
   );

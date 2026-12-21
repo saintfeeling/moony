@@ -20,6 +20,7 @@ import { SearchOverlay } from "./components/theatre/SearchOverlay";
 import Home from "./pages/Home";
 import { Boot } from "./components/Boot";
 import { FriendAlerts } from "./components/theatre/FriendAlerts";
+import { LaunchTakeover, SessionRecap } from "./components/theatre/Session";
 import { PAGES } from "./lib/pages";
 import { splitNav } from "./lib/theatre";
 
@@ -218,6 +219,8 @@ function Frame() {
         </ErrorBoundary>
       </main>
       <RejoinPrompt />
+      <SessionRecap />
+      <LaunchTakeover />
       <Tour />
       <WhatsNew />
       <div className="eng-stack"><FoundUs /><FeedbackNudge onOpen={() => setFb(true)} /></div>
