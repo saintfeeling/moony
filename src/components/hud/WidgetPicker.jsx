@@ -42,8 +42,7 @@ export default function WidgetPicker({ widgets, state, style, sel, onToggle, onS
           {g === "PC" && widgets.fps?.on && fpsState === "admin" && (
             <div className="hp-card na">
               <span className="hp-mini na"><ShieldAlert size={18} /></span>
-              <span className="hp-txt"><b>FPS needs administrator</b><small>Windows only lets admin apps see another game&apos;s frames. Restart Moony as administrator to turn the FPS widget on.</small></span>
-              <button className="btn secondary sm" onClick={() => window.orbit.fps.elevate()}>Restart as admin</button>
+              <span className="hp-txt"><b>FPS needs administrator</b><small>Windows only shares game frames with admin apps.</small><button className="btn secondary sm hp-admin" onClick={() => window.orbit.fps.elevate()}>Restart as admin</button></span>
             </div>
           )}
         </div>

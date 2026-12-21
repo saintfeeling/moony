@@ -83,3 +83,5 @@
 }
 /* Same placement maths as the real overlay (hud.css): anchor side, overall size and widget size */
 .mr .hx2-stage .hud-widget-pos{transform:translate(var(--ax,-50%),-50%) scale(calc(var(--hud-scale,1) * var(--w-scale,1)));transform-origin:var(--ao,50%) 50%}
+
+.hp-admin { align-self: flex-start; margin-top: 6px; }

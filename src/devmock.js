@@ -35,6 +35,7 @@ if (import.meta.env.DEV && typeof window !== "undefined" && !window.orbit && loc
     })(),
     playtime: { get: () => Promise.resolve({ games: { 66654135: { seconds: 40000 + Number(localStorage.getItem("moony:mock-hours") || 0) * 3600 }, 1686885941: { seconds: 22000 }, 383310974: { seconds: 9000 } }, days: Object.fromEntries([0, 1, 2, 3, 6].map((n) => [new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), 2400 + n * 300])), history: [], sessions: [], now: null }), onUpdate: () => () => {}, onNow: () => () => {} },
     hud: { status: () => Promise.resolve({ showing: false, roblox: false, size: { width: 1920, height: 1080 } }), onStatus: () => () => {} },
+    fps: { get: () => Promise.resolve({ state: localStorage.getItem("moony:mock-fps") || "ok" }), elevate: () => Promise.resolve(false) },
     // Blocky stand-in avatar so the 3D viewer works in the dev mock.
     avatar: {
       model3d: () => {
