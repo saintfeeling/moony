@@ -147,6 +147,20 @@ tracker.on("start", async (s) => {
   if (tracker.current?.jobId === s.jobId) emit("game:now", nowPlaying);
   updateDiscord();
 });
+// While a game runs and Moony isn't the window in front, the main window goes quiet: CSS animations pause,
+// videos pause, and canvas loops (snow, 3D avatar) check the class and skip their frames. Roblox gets the GPU.
+let paused = [];
+function bgCheck() {
+  const on = !!nowPlaying && !document.hasFocus();
+  const root = document.documentElement;
+  if (on === root.classList.contains("moony-bg")) return;
+  root.classList.toggle("moony-bg", on);
+  if (on) { paused = [...document.querySelectorAll("video")].filter((v) => !v.paused); paused.forEach((v) => v.pause()); }
+  else { paused.forEach((v) => v.play?.().catch(() => {})); paused = []; }
+}
+window.addEventListener("focus", bgCheck); window.addEventListener("blur", bgCheck);
+tracker.on("start", () => setTimeout(bgCheck, 0));
+tracker.on("end", () => setTimeout(bgCheck, 0));
 let perf = null, perfLog = null, perfTimer = null, liteOn = false;
 async function perfLoad() { if (!perfLog) perfLog = (await rust("store:get", "perf").catch(() => null)) || { sessions: [] }; return perfLog; }
 // Read the history in the background soon after start, so the Performance page opens instantly.
@@ -226,32 +240,49 @@ async function handleLink(uri) {
   }
 }
 
-let media = null;
-setInterval(async () => {
-  const m = await rust("media:info").catch(() => null);
-  if (JSON.stringify(m) !== JSON.stringify(media)) { media = m; emit("media:change", m); hudTick(); } // push song changes to the overlay right away
-  const want = !!(prefs.hud?.widgets?.musicctl?.on && prefs.hud.widgets.musicctl.lyrics !== false);
-  const key = m && want ? `${m.artist}\u0001${m.title}` : "";
-  if (key !== lyricsKey) { lyricsKey = key; lyrics = null; if (key) loadLyrics(m, key); }
-}, 700);
+// Music: read the media session only when something shows it (a music widget on the visible overlay,
+// or the overlay page open in Moony). The overlay moves the time bar and lyrics itself between reads.
+let media = null, hudShowing = false;
+const MUSIC = ["music", "musicctl", "visualizer"];
+const musicWanted = () => (hudShowing && MUSIC.some((id) => prefs.hud?.widgets?.[id]?.on)) || (local.get("media:change")?.size > 0 && !document.hidden);
+async function mediaTick() {
+  if (musicWanted()) {
+    const m = await rust("media:info").catch(() => null);
+    if (JSON.stringify(m) !== JSON.stringify(media)) { media = m; emit("media:change", m); hudTick(); } // song changes reach the overlay right away
+    const want = !!(prefs.hud?.widgets?.musicctl?.on && prefs.hud.widgets.musicctl.lyrics !== false);
+    const key = m && want ? `${m.artist}\u0001${m.title}` : "";
+    if (key !== lyricsKey) { lyricsKey = key; lyrics = lyricsCache.get(key) ?? null; if (key && !lyricsCache.has(key)) loadLyrics(m, key); else if (key) hudTick(); }
+  }
+  setTimeout(mediaTick, musicWanted() ? 1500 : 4000);
+}
 // Synced lyrics from LRCLIB (free, no account), fetched through the Rust host (lrclib.net is on its allow list).
-// null = still looking, [] = nothing found. Lines with t: null are plain (unsynced) lyrics.
+// null = still looking, [] = nothing found. Lines with t: null are plain (unsynced) lyrics. Kept per song, so a
+// song played again (or the same song after a pause) never fetches twice.
 let lyrics = null, lyricsKey = "";
+const lyricsCache = new Map();
 async function loadLyrics(m, key) {
-  const r = await fetchLyrics(rustFetch, m).catch(() => ({ lines: [] }));
+  const r = await fetchLyrics(rustFetch, m).catch(() => null);
+  if (r) { lyricsCache.set(key, r.lines); if (lyricsCache.size > 40) lyricsCache.delete(lyricsCache.keys().next().value); }
   if (key !== lyricsKey) return;
-  lyrics = r.lines;
+  lyrics = r?.lines || [];
   hudTick(); // show them now instead of on the next second
 }
-let hudPing = null, hudPingAt = 0;
+let hudPing = null, hudPingAt = 0, hudSys = null, hudSysAt = 0, hudFps = null, lastPush = "";
+// Runs once a second only while the overlay is on screen (Rust tells us through hud:status), and pushes
+// to the overlay only when something it shows changed, so the overlay doesn't re-render for nothing.
 async function hudTick() {
-  const st = await rust("hud:status").catch(() => null);
-  if (!st?.showing) return;
+  if (!hudShowing) return;
   const hp = prefs.hud || {};
   const anyOn = (...ids) => ids.some((id) => hp.widgets?.[id]?.on); // several widgets share the same reading
   if (anyOn("ping", "signal", "pinggraph", "stats") && Date.now() - hudPingAt > 5000) { hudPingAt = Date.now(); rust("net:ping").then((ms) => { hudPing = ms; }).catch(() => {}); }
-  const system = anyOn("system", "gauges", "stats") ? await rust("sys:usage").catch(() => null) : null;
-  rust("hud:push", { prefs: hp, now: nowPlaying, media, lyrics, system, ping: hudPing, time: Date.now() }).catch(() => {});
+  if (anyOn("system", "gauges", "stats") && Date.now() - hudSysAt > 1900) { hudSysAt = Date.now(); hudSys = await rust("sys:usage").catch(() => hudSys); }
+  hudFps = anyOn("fps") ? await rust("fps:get").catch(() => null) : null;
+  const time = anyOn("clock", "bigclock", "session", "card", "stats", "breaks", "date") ? Date.now() : Math.floor(Date.now() / 60000) * 60000;
+  const state = { prefs: hp, now: nowPlaying, media, lyrics, system: hudSys, ping: hudPing, fps: hudFps, time };
+  const key = JSON.stringify(state);
+  if (key === lastPush) return;
+  lastPush = key;
+  rust("hud:push", state).catch(() => {});
 }
 
 if (window.__TAURI_INTERNALS__ && !window.orbit) {
@@ -259,6 +290,9 @@ if (window.__TAURI_INTERNALS__ && !window.orbit) {
   document.addEventListener("click", (e) => { const a = e.target.closest?.("a[href^='https://']"); if (a) { e.preventDefault(); rust("open:url", a.href).catch(() => {}); } }, true);
   tracker.start();
   setInterval(hudTick, 1000);
+  rust("hud:status").then((st) => { hudShowing = !!st?.showing; }).catch(() => {});
+  listen("hud:status", (e) => { const was = hudShowing; hudShowing = !!e.payload?.showing; if (hudShowing && !was) { lastPush = ""; hudTick(); } });
+  mediaTick();
   rust("app:argv").then((argv) => argv.slice(1).forEach(handleLink)).catch(() => {});
   listen("app:argv", (e) => (e.payload || []).slice(1).forEach(handleLink));
   window.orbit = {
@@ -309,6 +343,7 @@ if (window.__TAURI_INTERNALS__ && !window.orbit) {
     setRadius: (r) => rust("ui:radius", Number(r) || 0),
     protocol: { get: () => rust("protocol:get"), set: (v) => rust("protocol:set", !!v) },
     media: { get: () => rust("media:info"), onChange: on("media:change"), control: (a) => rust("media:control", a) },
+    fps: { get: () => rust("fps:get"), elevate: () => rust("fps:elevate") },
     hud: { status: () => rust("hud:status"), onStatus: on("hud:status"), edit: (b) => rust("hud:edit", !!b), onEdited: on("hud:edited") },
     market: {
       details: (acc, item) => withSession(acc, (c) => roblox.itemDetails(c, acc, item)),

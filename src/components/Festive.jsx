@@ -74,7 +74,7 @@ export function Particles({ kind = "snow", density = 1, className = "snow" }) {
     ro.observe(canvas);
     resize();
     const tick = (now) => {
-      const minGap = document.hasFocus() ? 32 : 100;
+      const minGap = document.documentElement.classList.contains("moony-bg") ? 1000 : document.hasFocus() ? 32 : 100; // in game: nearly stopped
       if (now - last < minGap) { raf = requestAnimationFrame(tick); return; }
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;

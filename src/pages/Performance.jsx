@@ -88,7 +88,7 @@ export default function Performance() {
             <div><small>CPU %</small><Spark samples={live.samples} i={2} max={100} color="#ffb84d" /></div>
             <div><small>RAM %</small><Spark samples={live.samples} i={3} max={100} color="#b18cff" /></div>
           </div>
-          <small className="pi-note">FPS isn&apos;t graphed: Moony can&apos;t read Roblox&apos;s frame rate yet. Ping, CPU and RAM are saved with the session.</small>
+          <small className="pi-note">Ping, CPU and RAM are saved with the session. For live FPS and 1% lows, turn on the FPS widget in the in-game overlay.</small>
         </div>
       )}
 

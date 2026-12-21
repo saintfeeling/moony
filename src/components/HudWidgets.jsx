@@ -12,6 +12,7 @@ export const WIDGETS = {
   bigclock: { label: "Big clock", desc: "Large time with the date and a seconds bar", group: "Time", isNew: true },
   date: { label: "Date", desc: "Today's day and date", group: "Time" },
   breaks: { label: "Break reminder", desc: "A nudge to rest your eyes every hour", group: "Time" },
+  fps: { label: "FPS", desc: "Roblox's real frame rate and 1% low", group: "PC", isNew: true },
   ping: { label: "Ping", desc: "Your connection's response time to Roblox", group: "PC" },
   pinggraph: { label: "Ping graph", desc: "Ping over the last minute as a small line", group: "PC", isNew: true },
   system: { label: "CPU and RAM", desc: "How busy your PC is, with bars", group: "PC" },
@@ -112,6 +113,18 @@ export function HudWidget({ id, state, demo, opts = {} }) {
       return <div className="hw hw-mark"><Logo size={15} /><span>Made with <b>Moony</b></span></div>;
     case "date":
       return <Tile label={L ? new Date(t).toLocaleDateString(undefined, { weekday: "long" }) : null} icon="cal" showLabel={L}><b>{new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</b></Tile>;
+    case "fps": {
+      const f = demo && !state?.fps ? { state: "ok", fps: 144, low: 97 } : state?.fps;
+      const ok = f?.state === "ok";
+      const note = !f ? "…" : f.state === "admin" ? "Needs admin" : f.state === "paused" ? "Paused" : f.state === "error" ? "Unavailable" : ok ? null : "…";
+      const cls = ok ? (f.fps >= 55 ? "good" : f.fps >= 30 ? "ok" : "bad") : "";
+      return (
+        <div className={"hw hw-fps " + cls}>
+          <span className="hw-tx">{L && <small>FPS</small>}{ok ? <b>{f.fps}</b> : <b className="dim">{note}</b>}</span>
+          {ok && <span className="hw-fps-low"><small>1% low</small><em>{f.low}</em></span>}
+        </div>
+      );
+    }
     case "ping":
       return <PingWidget ms={demo ? 42 : state?.ping} L={L} />;
     case "pinggraph":
@@ -143,40 +156,46 @@ export function HudWidget({ id, state, demo, opts = {} }) {
 export function Visualizer({ bars = 36, media, demo }) {
   const canvas = useRef(null);
   const [live, setLive] = useState(false);
+  const playing = !!media?.playing;
+  // Draws at most 30 times a second and only while music plays; when it stops, one still frame and no loop.
+  // The level is read from Rust at the same pace, never faster than the frames that use it.
   useEffect(() => {
-    let raf, stopped = false, tauriLevel = null, smooth = 0;
-    if (window.__TAURI_INTERNALS__) {
-      const poll = async () => { if (stopped) return; try { tauriLevel = await window.__TAURI_INTERNALS__.invoke("ipc", { channel: "media:level", args: [] }); } catch { /* best effort */ } setTimeout(poll, 60); };
-      poll(); setLive(true);
-    }
+    let raf, timer, stopped = false, tauriLevel = null, smooth = 0, last = 0, col = null;
+    const tauri = !!window.__TAURI_INTERNALS__;
+    if (tauri) setLive(true);
+    const animate = tauri ? playing : true; // the HUD page preview keeps its gentle idle wave
+    const poll = async () => { if (stopped) return; try { tauriLevel = await window.__TAURI_INTERNALS__.invoke("ipc", { channel: "media:level", args: [] }); } catch { /* best effort */ } timer = setTimeout(poll, 50); };
+    if (tauri && playing) poll();
     const draw = (tm) => {
       const c = canvas.current;
-      if (c) {
+      if (c && tm - last >= 32) {
+        last = tm;
         const g = c.getContext("2d");
-        const W = (c.width = c.clientWidth * devicePixelRatio), H = (c.height = c.clientHeight * devicePixelRatio);
+        const W = Math.round(c.clientWidth * devicePixelRatio), H = Math.round(c.clientHeight * devicePixelRatio);
+        if (c.width !== W || c.height !== H) { c.width = W; c.height = H; col = null; } // resizing a canvas reallocates it: only when it changed
+        col ||= getComputedStyle(c).getPropertyValue("--viz").trim() || "#3a66f5";
         g.clearRect(0, 0, W, H);
         const bw = W / bars;
-        const col = getComputedStyle(c).getPropertyValue("--viz").trim() || "#3a66f5";
+        g.fillStyle = col;
         for (let i = 0; i < bars; i++) {
           let v;
-          if (tauriLevel != null) {
+          if (tauri && tauriLevel != null && playing) {
             if (i === 0) smooth += (Math.min(1, tauriLevel * 1.6) - smooth) * 0.35;
             const shape = 0.55 + 0.45 * Math.cos((i / bars) * Math.PI * 0.9);
             const wob = 0.65 + 0.35 * Math.sin(tm / 90 + i * 1.7) * Math.sin(tm / 230 + i * 0.6);
             v = Math.max(0.04, smooth * shape * wob);
           } else v = 0.12 + 0.1 * Math.sin(tm / 600 + i * 0.5);
           const h = Math.max(2 * devicePixelRatio, v * H);
-          g.fillStyle = col;
           g.globalAlpha = 0.45 + v * 0.55;
           g.fillRect(i * bw + bw * 0.2, H - h, bw * 0.6, h);
         }
         g.globalAlpha = 1;
       }
-      raf = requestAnimationFrame(draw);
+      if (animate) raf = requestAnimationFrame(draw);
     };
     raf = requestAnimationFrame(draw);
-    return () => { stopped = true; cancelAnimationFrame(raf); };
-  }, [bars]);
+    return () => { stopped = true; cancelAnimationFrame(raf); clearTimeout(timer); };
+  }, [bars, playing]);
   const m = media || (demo ? { title: "Nothing playing", artist: "Play some music to see it here", app: "", playing: false } : null);
   return (
     <div className={"hw hw-viz" + (live ? " live" : "") + (m ? " with-track" : "")}>
@@ -244,27 +263,45 @@ const DEMO_LYRICS = [{ t: 20000, text: "The line before this one" }, { t: 30000,
 
 // Song, artist and the lyrics. No buttons: it's there to read, not to steer (hotkeys still work in game).
 function MusicPlayer({ media, lyrics, showLyrics, demo }) {
-  const m = media || (demo ? DEMO_SONG : null);
+  // The overlay gets a fresh copy of the song every push; keep the same object while nothing about playback changed.
+  const keep = useRef(null);
+  const src = media || (demo ? DEMO_SONG : null);
+  const sameSong = (a, b) => a && b && a.title === b.title && a.artist === b.artist && a.pos === b.pos && a.at === b.at && a.playing === b.playing && a.len === b.len && a.art === b.art;
+  if (!sameSong(keep.current, src)) keep.current = src;
+  const m = keep.current;
   const lines = lyrics || (demo ? DEMO_LYRICS : null);
   const synced = !!lines?.length && lines[0].t != null;
   const [cur, setCur] = useState(-1);
   const bar = useRef(null), track = useRef(null), view = useRef(null);
-  // One frame loop drives the time bar and the current line; React only re-renders when the line changes.
+  // No frame loop: the time bar is one CSS transition to the end of the song, the current line changes on a
+  // timer set for the next line's start, and plain lyrics drift once a second. Re-armed when the song state changes.
   useEffect(() => {
     if (!m) return;
-    let raf;
-    const step = () => {
+    let timer, raf;
+    const b = bar.current;
+    if (b && m.len) {
       const p = positionNow(m);
-      if (bar.current && m.len) bar.current.style.transform = `scaleX(${p / m.len})`;
-      if (synced) { const i = currentLine(lines, p + 250); setCur((c) => (c === i ? c : i)); }
-      else if (lines?.length && m.len && track.current && view.current) { // plain lyrics: drift down with the song
-        const room = track.current.scrollHeight - view.current.clientHeight;
-        if (room > 0) track.current.style.transform = `translateY(${-Math.round(room * Math.min(1, p / m.len))}px)`;
-      }
-      raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
+      b.style.transition = "none";
+      b.style.transform = `scaleX(${p / m.len})`;
+      if (m.playing) raf = requestAnimationFrame(() => { raf = requestAnimationFrame(() => { b.style.transition = `transform ${Math.max(0, m.len - p)}ms linear`; b.style.transform = "scaleX(1)"; }); });
+    }
+    if (synced) {
+      const tick = () => {
+        const p = positionNow(m), i = currentLine(lines, p + 250);
+        setCur((c) => (c === i ? c : i));
+        const next = lines[i + 1];
+        if (m.playing && next) timer = setTimeout(tick, Math.max(40, next.t - 250 - p + 5));
+      };
+      tick();
+    } else if (lines?.length && m.len) { // plain lyrics: drift down with the song
+      const drift = () => {
+        const t = track.current, v = view.current;
+        if (t && v) { const room = t.scrollHeight - v.clientHeight; if (room > 0) t.style.transform = `translateY(${-Math.round(room * Math.min(1, positionNow(m) / m.len))}px)`; }
+        if (m.playing) timer = setTimeout(drift, 1000);
+      };
+      drift();
+    }
+    return () => { clearTimeout(timer); cancelAnimationFrame(raf); };
   }, [m, lines, synced]);
   // Keep the current line in the middle of the lyrics window; the transform transition does the smooth scroll.
   useLayoutEffect(() => {

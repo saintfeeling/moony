@@ -28,7 +28,7 @@ export default function Hud() {
   const box = useRef(null);
   const [tick, setTick] = useState(Date.now());
 
-  useEffect(() => { const t = setInterval(() => setTick(Date.now()), 1000); return () => clearInterval(t); }, []);
+  useEffect(() => { const t = setInterval(() => { if (!document.hidden) setTick(Date.now()); }, 1000); return () => clearInterval(t); }, []);
   useEffect(() => {
     const o = window.orbit; if (!o) return;
     o.hud?.status().then(setStatus); o.media?.get().then(setMedia);
@@ -75,7 +75,7 @@ export default function Hud() {
     setWidget(sel, { x: Math.min(99, Math.max(1, Math.round((w.x + d[0] * m) * 10) / 10)), y: Math.min(99, Math.max(1, Math.round((w.y + d[1] * m) * 10) / 10)) });
   };
 
-  const state = { now: nowPlaying || { name: null, startedAt: tick - 754000, region: null }, media, time: tick, prefs: { friendsOnline: friends.data.filter((f) => f.presence?.type > 0).length, widgets: hud.widgets }, system: { cpu: 23, ram: 61 } };
+  const state = { now: nowPlaying || { name: null, startedAt: tick - 754000, region: null }, media, time: tick, prefs: { friendsOnline: friends.data.filter((f) => f.presence?.type > 0).length, widgets: hud.widgets }, system: { cpu: 23, ram: 61 }, fps: { state: "ok", fps: 144, low: 97 } };
   const selW = sel && hud.widgets[sel];
   // Crosshair for all games, or its own one for a game; a game without its own uses the all-games one.
   const own = xhFor !== "all" ? hud.crosshairs?.[xhFor] : null;

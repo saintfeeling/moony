@@ -22,12 +22,26 @@ function Hud() {
   const [draft, setDraft] = useState(null); // HUD settings being changed in game
   const [drag, setDrag] = useState(null);
   const [sel, setSel] = useState(null);
-  const stateRef = useRef(null);
-  useEffect(() => { window.moonyOverlay?.onState((s) => { stateRef.current = s; setState(s); }); window.moonyOverlay?.onEdit((on) => { setEditing(on); setDraft(on ? structuredClone(stateRef.current?.prefs || {}) : null); setSel(null); }); }, []);
+  const [saved, setSaved] = useState(null); // what Save just stored, shown until the app pushes it back
+  const stateRef = useRef(null), savedRef = useRef(null);
+  useEffect(() => { window.moonyOverlay?.onState((s) => {
+    stateRef.current = s;
+    const sv = savedRef.current;
+    if (sv && (Date.now() - sv.at > 5000 || JSON.stringify(s?.prefs?.widgets) === JSON.stringify(sv.hud.widgets))) { savedRef.current = null; setSaved(null); }
+    setState(s);
+  }); window.moonyOverlay?.onEdit((on) => { setEditing(on); setDraft(on ? structuredClone(stateRef.current?.prefs || {}) : null); setSel(null); }); }, []);
 
+  // Save or cancel: hand input back to Roblox first, keep the new layout on screen (no jump back to the old
+  // one while the app stores it), and store it after.
   const finish = (save) => {
-    if (save && draft) { const hud = { ...draft }; for (const k of ["friendsOnline", "theme", "accent"]) delete hud[k]; ipc("hud:save", hud); } // those three are added by the app, not saved settings
     ipc("hud:edit", false);
+    setEditing(false); setSel(null); setDrag(null);
+    if (save && draft) {
+      const hud = { ...draft }; for (const k of ["friendsOnline", "theme", "accent"]) delete hud[k]; // those three are added by the app, not saved settings
+      savedRef.current = { hud, at: Date.now() }; setSaved(draft);
+      setTimeout(() => ipc("hud:save", hud), 0);
+    }
+    setDraft(null);
   };
   useEffect(() => {
     if (!editing) return;
@@ -37,7 +51,7 @@ function Hud() {
   });
 
   if (!state?.prefs) return null;
-  const p = editing && draft ? draft : state.prefs;
+  const p = editing && draft ? draft : saved ? { ...state.prefs, ...saved } : state.prefs;
   const { widgets = {}, opacity = 0.92, scale = 1, crosshair } = p;
   const set = (patch) => setDraft((d) => ({ ...d, ...patch }));
   const setW = (id, patch) => setDraft((d) => ({ ...d, widgets: { ...d.widgets, [id]: { ...d.widgets[id], ...patch } } }));

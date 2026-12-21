@@ -1,5 +1,5 @@
-import { memo } from "react";
-import { Gauge } from "lucide-react";
+import { memo, useEffect, useState } from "react";
+import { ShieldAlert } from "lucide-react";
 import { HudWidget, WIDGETS, WIDGET_GROUPS } from "../HudWidgets";
 import { Toggle } from "../ui";
 import "../tweaks/tweaks.css";
@@ -20,6 +20,10 @@ const Mini = memo(function Mini({ id, state, opts, style }) {
 
 // Every widget as a card: a small live preview in the current style, its name, what it shows, and a switch.
 export default function WidgetPicker({ widgets, state, style, sel, onToggle, onSelect }) {
+  // Asks the host once whether it can read FPS (it needs admin rights), only while the FPS widget is on.
+  const [fpsState, setFpsState] = useState(null);
+  const fpsOn = !!widgets.fps?.on;
+  useEffect(() => { if (fpsOn) window.orbit?.fps?.get().then((r) => setFpsState(r?.state || null)).catch(() => {}); }, [fpsOn]);
   return (
     <div className="hp-list">
       {WIDGET_GROUPS.map((g) => (
@@ -35,10 +39,11 @@ export default function WidgetPicker({ widgets, state, style, sel, onToggle, onS
               </div>
             );
           })}
-          {g === "PC" && (
+          {g === "PC" && widgets.fps?.on && fpsState === "admin" && (
             <div className="hp-card na">
-              <span className="hp-mini na"><Gauge size={18} /></span>
-              <span className="hp-txt"><b>FPS counter</b><small>Roblox doesn't share its frame rate with other apps, so Moony can't show it. Press Shift+F5 in Roblox for its own.</small></span>
+              <span className="hp-mini na"><ShieldAlert size={18} /></span>
+              <span className="hp-txt"><b>FPS needs administrator</b><small>Windows only lets admin apps see another game&apos;s frames. Restart Moony as administrator to turn the FPS widget on.</small></span>
+              <button className="btn secondary sm" onClick={() => window.orbit.fps.elevate()}>Restart as admin</button>
             </div>
           )}
         </div>

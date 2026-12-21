@@ -49,6 +49,13 @@ html:has(#hud), html:has(#hud) body, #hud { margin: 0; height: 100%; background:
 .hw-pg { flex-direction: row; align-items: center; gap: 10px; }
 .hw-pg > div { display: flex; flex-direction: column; color: #fff; }
 .hw-pg.good > div b { color: #5ad19a; } .hw-pg.ok > div b { color: #f5c451; } .hw-pg.bad > div b { color: #ff6b7a; }
+/* FPS: the number big and tabular so it doesn't jitter, the 1% low as a quieter second reading */
+.hw-fps { flex-direction: row; align-items: center; gap: 12px; }
+.hw-fps b { font-variant-numeric: tabular-nums; min-width: 3ch; }
+.hw-fps b.dim { color: #a1a1aa; font-size: 13px; min-width: 0; }
+.hw-fps.good b { color: #5ad19a; } .hw-fps.ok b { color: #f5c451; } .hw-fps.bad b { color: #ff6b7a; }
+.hw-fps-low { display: flex; flex-direction: column; padding-left: 12px; border-left: 1px solid rgba(255, 255, 255, .14); }
+.hw-fps-low em { font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; color: #e4e4e7; }
 .hw-bat { flex-direction: row; align-items: center; gap: 7px; }
 .hw-bat small { color: #5ad19a; }
 .bat-ico { position: relative; width: 22px; height: 11px; border: 1.5px solid rgba(255, 255, 255, .8); border-radius: 3px; padding: 1px; }
@@ -171,10 +178,10 @@ html:has(#hud), html:has(#hud) body, #hud { margin: 0; height: 100%; background:
 .mp-note { padding: 14px 0 6px; text-align: center; font-size: 12.5px; color: #63636b; }
 .mp-lyrics { position: relative; height: 150px; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
 .mp-track { transition: transform .5s cubic-bezier(.2, 0, 0, 1); will-change: transform; padding: 4px 0; }
-.mp-lyrics.plain .mp-track { transition: none; }
+.mp-lyrics.plain .mp-track { transition: transform 1s linear; }
 .mp-track p { margin: 0; padding: 4px 2px; font: 600 14px/1.35 "Space Grotesk Variable", "Space Grotesk", Inter, sans-serif; color: #63636b; transition: color .3s ease-out, opacity .3s ease-out, scale .3s ease-out; transform-origin: left center; text-wrap: balance; }
 .mp-track p.past { opacity: .55; }
-.mp-track p.now { color: #fafafa; font-size: 16px; font-weight: 700; }
+.mp-track p.now { color: #fafafa; scale: 1.1; }
 .mp-lyrics.plain .mp-track p { color: #a1a1aa; font-weight: 500; font-size: 13px; }
 @keyframes mp-in { from { opacity: 0; transform: translateY(4px); } }
 @keyframes mp-line { from { opacity: 0; transform: translateY(8px); filter: blur(3px); } }

@@ -34,7 +34,7 @@ export function PerfInsights({ sessions, sel }) {
                 <div key={k} className="pi-row" role="row"><span>{name}</span><strong>{n(cmp.off[k], unit)}</strong><strong>{n(cmp.on[k], unit)}</strong>{delta(cmp.off[k], cmp.on[k], unit) || <span />}</div>
               ))}
             </div>
-            <small className="pi-note">Compared with {cmp.count} {cmp.count === 1 ? "session" : "sessions"} {cmp.sameGame ? "of this game" : "of other games"} {sel.boost ? "without" : "with"} Boost. FPS isn't shown: Moony can't read Roblox's frame rate yet.</small>
+            <small className="pi-note">Compared with {cmp.count} {cmp.count === 1 ? "session" : "sessions"} {cmp.sameGame ? "of this game" : "of other games"} {sel.boost ? "without" : "with"} Boost.</small>
           </>
         ) : <small className="pi-note">Play this game once with Boost on and once with it off, and the difference shows here.</small>}
       </div>

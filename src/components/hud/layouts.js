@@ -2,7 +2,7 @@
 // ax says which side of the widget sits on that point: "0%" left edge, "-50%" centre, "-100%" right edge.
 
 // Rough on-screen height of each widget at scale 1, in px, so stacks don't overlap.
-const H = { game: 42, session: 42, region: 42, friends: 42, card: 60, clock: 42, bigclock: 64, date: 42, breaks: 48, ping: 42, pinggraph: 52, system: 46, gauges: 72, signal: 42, battery: 34, music: 40, musicctl: 250, visualizer: 74, text: 42, watermark: 28, stats: 36 };
+const H = { game: 42, session: 42, region: 42, friends: 42, card: 60, clock: 42, bigclock: 64, date: 42, breaks: 48, ping: 42, pinggraph: 52, system: 46, gauges: 72, signal: 42, battery: 34, music: 40, musicctl: 250, visualizer: 74, text: 42, watermark: 28, stats: 36, fps: 46 };
 const GAP = 10, EDGE = 24, COL = 360;
 
 const order = (ws) => Object.entries(ws).filter(([, w]) => w.on).map(([k]) => k);

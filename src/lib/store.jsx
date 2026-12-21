@@ -74,6 +74,7 @@ export const DEFAULT_SETTINGS = {
       signal: { on: false, x: 4, y: 32 },
       pinggraph: { on: false, x: 7, y: 39 },
       music: { on: false, x: 14, y: 93 },
+      fps: { on: false, x: 3, y: 46 },
     },
   },
   christmas: true,

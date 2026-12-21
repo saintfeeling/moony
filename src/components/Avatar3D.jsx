@@ -103,7 +103,7 @@ export function Avatar3D({ userId, fallback, version = 0, height = 420, tag = ""
     const vis = new IntersectionObserver(([e]) => { seen = e.isIntersecting; }); vis.observe(el);
     const loop = (now = performance.now()) => {
       raf = requestAnimationFrame(loop);
-      if (!seen || document.hidden || (stage && now - last < 32)) return;
+      if (!seen || document.hidden || document.documentElement.classList.contains("moony-bg") || (stage && now - last < 32)) return;
       const dt = Math.min(0.05, (now - last) / 1000); last = now; api.current.time.value += dt; if (stage) dance(api.current, api.current.time.value); controls.update(); renderer.render(scene, camera); };
     loop();
     const ro = new ResizeObserver(() => {
