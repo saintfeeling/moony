@@ -18,6 +18,7 @@ pub fn is_launcher(name: &str) -> bool {
 
 /// Start watching (no-op if a watcher is already running).
 pub fn arm() {
+    crate::leave_watch::arm();
     if ARMED.swap(true, Ordering::SeqCst) { return; }
     std::thread::spawn(|| {
         let mut deadline = Instant::now() + NEVER_STARTED;
@@ -38,7 +39,7 @@ pub fn arm() {
 }
 
 #[cfg(windows)]
-fn list() -> Vec<(u32, String)> {
+pub(crate) fn list() -> Vec<(u32, String)> {
     use windows::Win32::Foundation::CloseHandle;
     use windows::Win32::System::Diagnostics::ToolHelp::{CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS};
     let mut out = Vec::new();
@@ -57,10 +58,10 @@ fn list() -> Vec<(u32, String)> {
     out
 }
 #[cfg(not(windows))]
-fn list() -> Vec<(u32, String)> { Vec::new() }
+pub(crate) fn list() -> Vec<(u32, String)> { Vec::new() }
 
 #[cfg(windows)]
-fn kill(pid: u32) {
+pub(crate) fn kill(pid: u32) {
     use windows::Win32::Foundation::CloseHandle;
     use windows::Win32::System::Threading::{OpenProcess, TerminateProcess, PROCESS_TERMINATE};
     unsafe {
@@ -71,7 +72,7 @@ fn kill(pid: u32) {
     }
 }
 #[cfg(not(windows))]
-fn kill(_pid: u32) {}
+pub(crate) fn kill(_pid: u32) {}
 
 #[cfg(test)]
 mod tests {
