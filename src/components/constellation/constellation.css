@@ -70,6 +70,22 @@
 /* Roles. Founder: silver to pale violet. Developer: steel blue to white to silver. Quiet, slow. */
 .mr .cst-founder{--r-shine:linear-gradient(100deg,#d4d4dc 0%,#ffffff 22%,#c9c0f2 40%,#e9e9ef 58%,#ffffff 76%,#d4d4dc 100%);--r-ring:rgba(232,230,245,.7);--r-glow:rgba(190,180,240,.38);--r-tint:rgba(201,192,242,.08);--r-edge:rgba(214,210,240,.16);--r-edge-hi:rgba(214,210,240,.34);--r-orbit:rgba(201,192,242,.4);--r-pill:#e6e4f2;--r-pill-edge:rgba(214,210,240,.28)}
 .mr .cst-developer{--r-shine:linear-gradient(100deg,#8fb3d9 0%,#d6e6f7 20%,#ffffff 36%,#c7ccd4 54%,#9dbbe0 74%,#8fb3d9 100%);--r-ring:rgba(178,206,236,.72);--r-glow:rgba(110,160,220,.36);--r-tint:rgba(120,168,224,.08);--r-edge:rgba(160,195,235,.17);--r-edge-hi:rgba(160,195,235,.36);--r-orbit:rgba(150,190,236,.45);--r-pill:#dbe7f5;--r-pill-edge:rgba(160,195,235,.3)}
+.mr .cst-staff{--r-shine:linear-gradient(100deg,#b9bec7 0%,#f4f7fb 18%,#ffffff 30%,#c3c9d2 50%,#eef2f7 70%,#b9bec7 100%);--r-ring:rgba(226,232,240,.75);--r-glow:rgba(200,210,225,.3);--r-tint:rgba(210,220,235,.07);--r-edge:rgba(215,222,232,.17);--r-edge-hi:rgba(215,222,232,.36);--r-orbit:rgba(235,240,248,.5);--r-pill:#eef1f5;--r-pill-edge:rgba(215,222,232,.3)}
+.mr .cst-moderator{--r-shine:linear-gradient(100deg,#5f9ea0 0%,#a9d6d4 22%,#e8f6f5 38%,#7fb5b4 56%,#c4e4e2 76%,#5f9ea0 100%);--r-ring:rgba(126,190,188,.72);--r-glow:rgba(70,160,158,.32);--r-tint:rgba(90,170,168,.08);--r-edge:rgba(120,190,188,.17);--r-edge-hi:rgba(120,190,188,.36);--r-orbit:rgba(140,205,202,.45);--r-pill:#cfeceb;--r-pill-edge:rgba(120,190,188,.3)}
+.mr .cst-partner{--r-shine:linear-gradient(100deg,#b8975a 0%,#ecd9a8 20%,#fff6dc 36%,#c9a96a 54%,#f1e2b6 74%,#b8975a 100%);--r-ring:rgba(232,208,150,.72);--r-glow:rgba(214,180,110,.32);--r-tint:rgba(220,190,120,.08);--r-edge:rgba(225,200,140,.17);--r-edge-hi:rgba(225,200,140,.36);--r-orbit:rgba(240,215,160,.45);--r-pill:#f1e4c2;--r-pill-edge:rgba(225,200,140,.3)}
+.mr .cst-creator{--r-shine:linear-gradient(100deg,#c48a7a 0%,#f0c2b4 20%,#ffe7ee 38%,#d99c92 56%,#f8d3dc 76%,#c48a7a 100%);--r-ring:rgba(240,190,185,.72);--r-glow:rgba(225,140,150,.3);--r-tint:rgba(230,150,160,.08);--r-edge:rgba(235,175,175,.17);--r-edge-hi:rgba(235,175,175,.36);--r-orbit:rgba(248,200,210,.45);--r-pill:#f7dadb;--r-pill-edge:rgba(235,175,175,.3)}
+.mr .cst-supporter{--r-shine:linear-gradient(100deg,#b9a8e6 0%,#e2d8fb 22%,#ffffff 38%,#c6b7ee 58%,#f1ecff 78%,#b9a8e6 100%);--r-ring:rgba(206,192,245,.75);--r-glow:rgba(170,150,235,.38);--r-tint:rgba(180,160,240,.08);--r-edge:rgba(200,185,245,.17);--r-edge-hi:rgba(200,185,245,.36);--r-orbit:rgba(215,200,250,.5);--r-pill:#e7e0fb;--r-pill-edge:rgba(200,185,245,.3)}
+.mr .cst-booster{--r-shine:linear-gradient(100deg,#e05fbf 0%,#f59bd8 20%,#fbe0f4 36%,#b77cf0 56%,#f48fd6 76%,#e05fbf 100%);--r-ring:rgba(244,127,255,.7);--r-glow:rgba(220,100,230,.34);--r-tint:rgba(230,110,220,.08);--r-edge:rgba(235,140,230,.18);--r-edge-hi:rgba(235,140,230,.38);--r-orbit:rgba(250,160,240,.5);--r-pill:#f7d2f1;--r-pill-edge:rgba(235,140,230,.32)}
+.mr .cst-og{--r-shine:linear-gradient(100deg,#55565c 0%,#6d6e75 30%,#f2f3f6 44%,#8a8b92 52%,#5c5d63 66%,#55565c 100%);--r-ring:rgba(150,152,160,.7);--r-glow:rgba(120,122,130,.25);--r-tint:rgba(130,132,140,.06);--r-edge:rgba(150,152,160,.18);--r-edge-hi:rgba(170,172,180,.36);--r-orbit:rgba(225,227,232,.45);--r-pill:#c9cad0;--r-pill-edge:rgba(150,152,160,.32)}
+.mr .cst-tester{--r-shine:linear-gradient(100deg,#9fd8bf 0%,#d4f3e5 22%,#ffffff 38%,#b2e3cc 58%,#e6faf0 78%,#9fd8bf 100%);--r-ring:rgba(176,230,204,.72);--r-glow:rgba(120,210,170,.3);--r-tint:rgba(130,215,175,.07);--r-edge:rgba(165,225,195,.17);--r-edge-hi:rgba(165,225,195,.36);--r-orbit:rgba(190,240,215,.45);--r-pill:#d6f3e5;--r-pill-edge:rgba(165,225,195,.3)}
+.mr .cst-og .cst-shimmer{background-size:320% 100%;animation-duration:11s}
+.mr .cst-moderator .cst-shimmer,.mr .cst-tester .cst-shimmer{animation-duration:9s}
+.mr .cst-staff .cst-av::after,.mr .cst-og .cst-av::after{animation-duration:14s}
+.mr .cst-partner .cst-av::after,.mr .cst-creator .cst-av::after{animation-direction:reverse}
+.mr .cst-booster .cst-shimmer{animation-duration:5.5s}
+.mr .cst-supporter .cst-av{animation:cst-pulse 3.6s ease-in-out infinite}
+@keyframes cst-pulse{50%{box-shadow:0 0 0 2px #09090b,0 0 0 3.5px var(--r-ring),0 0 28px 6px var(--r-glow)}}
+.mr .cst-plainrole{--r-pill:#d4d4d8;--r-pill-edge:rgba(255,255,255,.14)}
 .mr .cst-roled .cst-shimmer{background:var(--r-shine);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;animation:cst-shimmer 7s linear infinite}
 .mr .cst-developer .cst-shimmer{animation-duration:8.5s}
 .mr .cst-role{display:inline-flex;align-items:center;justify-self:start;margin-top:5px;padding:3px 9px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));box-shadow:inset 0 0 0 1px var(--r-pill-edge),inset 0 1px 0 rgba(255,255,255,.12);color:var(--r-pill);font:600 11.5px/1.1 "Space Grotesk Variable","Space Grotesk",sans-serif;letter-spacing:.01em;white-space:nowrap}
@@ -85,5 +101,5 @@
 .mr .cst-retry{display:inline-flex;align-items:center;gap:7px}
 @keyframes cst-shimmer{to{background-position:-250% 0}}
 @keyframes cst-orbit{to{transform:rotate(360deg)}}
-.mr.reduce-motion .cst-shimmer,.mr.reduce-motion .cst-roled .cst-av::after{animation:none}
-@media (prefers-reduced-motion:reduce){.mr .cst-roled .cst-shimmer,.mr .cst-roled .cst-av::after{animation:none}}
+.mr.reduce-motion .cst-shimmer,.mr.reduce-motion .cst-roled .cst-av,.mr.reduce-motion .cst-roled .cst-av::after{animation:none}
+@media (prefers-reduced-motion:reduce){.mr .cst-roled .cst-shimmer,.mr .cst-roled .cst-av,.mr .cst-roled .cst-av::after{animation:none}}

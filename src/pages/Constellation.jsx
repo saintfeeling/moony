@@ -44,19 +44,32 @@ export function OptIn({ compact = false }) {
 }
 
 // Roles come only from the worker (it keeps the list), so nobody can give themselves one from the app.
-const ROLE = { founder: { label: "Founder", title: "Founder of Moony", rank: 2 }, developer: { label: "Developer", title: "Moony developer", rank: 1 } };
-const roleOf = (p) => (ROLE[p?.role] ? p.role : null);
+// Pinned in this order. Unknown roles from the worker still show, as a plain pill without an effect.
+const ROLE_LIST = [
+  ["founder", "Founder", "Founder of Moony"], ["developer", "Developer", "Moony developer"],
+  ["staff", "Staff", "Moony staff"], ["moderator", "Moderator", "Moony moderator"], ["partner", "Partner", "Moony partner"],
+  ["creator", "Creator", "Moony creator"], ["supporter", "Supporter", "Supports Moony"], ["booster", "Server booster", "Boosts the Moony Discord"],
+  ["og", "OG", "One of the first Moony players"], ["tester", "Early tester", "Tested Moony early"],
+];
+const ROLE = Object.fromEntries(ROLE_LIST.map(([id, label, title], i) => [id, { label, title, rank: ROLE_LIST.length - i }]));
+const roleId = (p) => (typeof p?.role === "string" && /^[a-z0-9_-]{1,24}$/.test(p.role) ? p.role : null);
+const roleOf = (p) => (ROLE[roleId(p)] ? roleId(p) : null);
 const rankOf = (p) => ROLE[roleOf(p)]?.rank || 0;
 const pinRoles = (list) => [...list].sort((a, b) => rankOf(b) - rankOf(a));
-const roleClass = (p) => (roleOf(p) ? ` cst-roled cst-${roleOf(p)}` : "");
-const RolePill = ({ role }) => (role ? <span className="cst-role" title={ROLE[role].title}>{ROLE[role].label}</span> : null);
+const roleClass = (p) => (roleOf(p) ? ` cst-roled cst-${roleOf(p)}` : roleId(p) ? " cst-plainrole" : "");
+const RolePill = ({ p }) => {
+  const id = roleId(p);
+  if (!id) return null;
+  const r = ROLE[id] || { label: id.charAt(0).toUpperCase() + id.slice(1).replace(/[-_]/g, " "), title: id };
+  return <span className="cst-role" title={r.title}>{r.label}</span>;
+};
 
 function PlayerCard({ p, onOpen }) {
   const top = showcase(p.top || p.achievements || []).slice(0, 3).map((id) => byAchId[id]).filter(Boolean);
   return (
     <button className={"cst-card" + roleClass(p)} onClick={() => onOpen(p)}>
       <span className="cst-av">{p.avatar ? <img src={p.avatar} alt="" loading="lazy" /> : null}</span>
-      <span className="cst-who"><b className={roleOf(p) ? "cst-shimmer" : undefined}>{p.displayName || p.name}</b><small>@{p.name}</small>{roleOf(p) && <RolePill role={roleOf(p)} />}</span>
+      <span className="cst-who"><b className={roleOf(p) ? "cst-shimmer" : undefined}>{p.displayName || p.name}</b><small>@{p.name}</small><RolePill p={p} /></span>
       <span className="cst-card-foot">
         <span className="cst-mini">{top.length ? top.map((a) => <Badge3D key={a.id} a={a} size={28} />) : <em>No badges yet</em>}</span>
         <span className="cst-count"><b>{p.count}</b> / {ACHIEVEMENTS.length}</span>
@@ -86,7 +99,7 @@ function ProfileSheet({ seed, onClose }) {
           <span className="cst-av big">{p.avatar ? <img src={p.avatar} alt="" /> : null}</span>
           <div>
             <h2 className={roleOf(p) ? "cst-shimmer" : undefined}>{p.displayName || p.name}</h2>
-            {roleOf(p) && <RolePill role={roleOf(p)} />}
+            <RolePill p={p} />
             <small>@{p.name}{since ? ` · On Moony since ${since}` : ""}</small>
           </div>
         </header>
