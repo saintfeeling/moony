@@ -4,6 +4,7 @@ import { useApp } from "../lib/store";
 import { CHANGELOG } from "../lib/changelog";
 import pkg from "../../package.json";
 import { Logo } from "./Logo";
+import { Toggle } from "./ui";
 
 const VERSION = pkg.version;
 const send = (payload) => window.orbit?.feedback?.send({ ...payload, version: VERSION }) ?? Promise.reject(new Error("Desktop app only"));
@@ -89,11 +90,14 @@ export function FeedbackModal({ onClose }) {
   const [kind, setKind] = useState("idea");
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const canAttach = !!window.orbit?.feedback?.report;
+  const [logs, setLogs] = useState(true);
+  const attach = kind === "bug" && canAttach && logs;
   const submit = async (e) => {
     e.preventDefault();
     if (text.trim().length < 3) return;
     setBusy(true);
-    try { await send({ kind, text: text.trim().slice(0, 1500) }); toast("Thanks! Your feedback was sent 💜", "success"); onClose(); }
+    try { if (attach) await window.orbit.feedback.report({ text: text.trim().slice(0, 1500) }); else await send({ kind, text: text.trim().slice(0, 1500) }); toast("Thanks! Your feedback was sent 💜", "success"); onClose(); }
     catch (err) { toast(err.message || "Couldn't send feedback. Try again later.", "error"); }
     finally { setBusy(false); }
   };
@@ -103,7 +107,8 @@ export function FeedbackModal({ onClose }) {
       <form onSubmit={submit}>
         <div className="eng-kinds">{KINDS.map(([k, Icon, label]) => <button type="button" key={k} className={"eng-kind" + (kind === k ? " on" : "")} onClick={() => setKind(k)}><Icon size={16} />{label}</button>)}</div>
         <textarea className="input eng-text" autoFocus maxLength={1500} placeholder={kind === "bug" ? "What happened, and what did you expect?" : kind === "idea" ? "What should Moony add or change?" : "What do you like about Moony?"} value={text} onChange={(e) => setText(e.target.value)} />
-        <p className="eng-note">Don't include passwords or personal info. Only your message, the type and your Moony version are sent.</p>
+        {kind === "bug" && canAttach && <label className="eng-attach"><Toggle checked={logs} onChange={setLogs} label="Attach logs" /><span><b>Attach Roblox and Moony logs</b><small>The end of your latest Roblox log and Moony's own log, so we can see what went wrong.</small></span></label>}
+        <p className="eng-note">Don't include passwords or personal info. {attach ? "Your message, the two logs and your Moony version are sent." : "Only your message, the type and your Moony version are sent."}</p>
         <div className="eng-actions"><button type="button" className="btn ghost" onClick={onClose}>Cancel</button><button className="btn primary" disabled={busy || text.trim().length < 3}><Send size={14} /> {busy ? "Sending…" : "Send"}</button></div>
       </form>
     </Modal>

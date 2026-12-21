@@ -2393,3 +2393,57 @@ from{transform:translateY(-8px);opacity:0}}
 
 @media (max-width:999px){.mr .mr-stage{grid-template-columns:1fr}.mr .mr-week-num>b{font-size:52px}}
 @media (prefers-reduced-motion:reduce){.mr :is(.mr-card,.dt-tile,.mr-week-bars i){transition:none}}
+
+/* Batch 3: server map, closest region, boost before/after, lag reasons, clean-up, bug report logs */
+.mr .smap{border:1px solid var(--ln);border-radius:16px;background:var(--p1);overflow:hidden}
+.mr .smap-svg{display:block;width:100%;height:auto;aspect-ratio:96/40;padding:14px 14px 4px;box-sizing:border-box}
+.mr .smap-land{fill:var(--t3);opacity:.45}
+.mr .smap-dot{cursor:pointer;outline:none}
+.mr .smap-dot circle:last-child{fill:var(--tx);transition:transform .18s cubic-bezier(.2,.8,.2,1);transform-box:fill-box;transform-origin:center}
+.mr .smap-halo{fill:none;stroke:var(--tx);stroke-width:.18;opacity:0;transition:opacity .18s}
+.mr .smap-dot:hover circle:last-child,.mr .smap-dot:focus-visible circle:last-child{transform:scale(1.15)}
+.mr .smap-dot:hover .smap-halo,.mr .smap-dot:focus-visible .smap-halo,.mr .smap-dot.on .smap-halo{opacity:.6}
+.mr .smap-foot{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--ln);min-height:58px;box-sizing:border-box}
+.mr .smap-foot b{display:flex;align-items:center;gap:6px;font-size:14px}
+.mr .smap-foot small{display:block;color:var(--t2);font-size:12px;margin-top:2px}
+.mr .smap-off{display:flex;gap:14px;align-items:flex-start;padding:22px;color:var(--t2)}
+.mr .smap-off b{color:var(--tx);font-size:15px}
+.mr .smap-off p{margin:4px 0 0;font-size:13px;line-height:1.5}
+
+.mr .rsug{display:flex;flex-direction:column;gap:12px;padding:16px 18px;border:1px solid var(--ln);border-radius:16px;background:var(--p1);margin-bottom:16px}
+.mr .rsug-head{display:flex;align-items:center;gap:14px}
+.mr .rsug-head b{font:700 18px/1.2 "Space Grotesk",Inter,sans-serif}
+.mr .rsug-head small{display:block;color:var(--t2);font-size:13px;margin-top:3px}
+.mr .rsug-on{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--t2)}
+.mr .rsug-bars{display:grid;gap:6px}
+.mr .rsug-row{display:grid;grid-template-columns:120px 1fr 60px;align-items:center;gap:12px;font-size:13px;color:var(--t2)}
+.mr .rsug-row i{height:6px;border-radius:3px;background:var(--p3);overflow:hidden}
+.mr .rsug-row em{display:block;height:100%;background:var(--t3);border-radius:3px}
+.mr .rsug-row b{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.mr .rsug-row.top{color:var(--tx)}
+.mr .rsug-row.top em{background:var(--tx)}
+
+.mr .pi-why,.mr .pi-boost{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--p2)}
+.mr .pi-why > b,.mr .pi-boost > b{font:700 14px "Space Grotesk",Inter,sans-serif}
+.mr .pi-why ul{margin:6px 0 0;padding-left:18px;display:grid;gap:4px;font-size:13px;line-height:1.45;color:var(--t2)}
+.mr .pi-grid{display:grid;grid-template-columns:1fr auto auto 64px;column-gap:18px;row-gap:6px;margin-top:8px;align-items:baseline}
+.mr .pi-grid > small{color:var(--t3);font-size:11.5px;text-align:right}
+.mr .pi-row{display:contents;font-size:13px}
+.mr .pi-row > span:first-child{color:var(--t2)}
+.mr .pi-row strong{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.mr .pi-row em{font-style:normal;font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+.mr .pi-row em.good{color:var(--tx)}
+.mr .pi-row em.bad{color:var(--t3)}
+.mr .pi-note{display:block;color:var(--t3);font-size:12px;line-height:1.45;margin-top:8px}
+
+.mr .cu{display:grid;gap:10px}
+.mr .cu-list{display:grid;gap:6px}
+.mr .cu-list > div{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t2)}
+.mr .cu-list b{margin-left:auto;color:var(--tx);font-weight:600;font-variant-numeric:tabular-nums}
+.mr .cu small,.mr .cu-off{color:var(--t3);font-size:12px;line-height:1.45;margin:0}
+
+.mr .eng-attach{display:flex;gap:10px;align-items:flex-start;margin-top:10px;cursor:pointer}
+.mr .eng-attach b{display:block;font-size:13px}
+.mr .eng-attach small{display:block;color:var(--t2);font-size:12px;margin-top:2px}
+.mr .rsug-msg{flex-direction:row;align-items:center;gap:10px;font-size:14px}
+.mr .cu h2{margin:0;font-size:16px}

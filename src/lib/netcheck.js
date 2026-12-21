@@ -15,3 +15,18 @@ export function verdict({ router, roblox, server }) {
   if (server?.avg != null && roblox?.avg != null && server.avg - roblox.avg > 90) return { tone: "ok", title: "The game server is far away", text: `Your connection is good (${roblox.avg} ms to Roblox) but this server is ${server.avg} ms. Use Best server on the game page to hop somewhere closer.` };
   return { tone: "good", title: "Your connection looks good", text: "Router, internet and Roblox all answered quickly and steadily. If a game still lags, it's likely the server itself or your PC." };
 }
+
+// Closest region: time small HTTPS requests to cloud data centres near Roblox's, per region. Real round trips, no guesses.
+export const REGION_PROBES = { na: ["us-east-1", "us-west-2"], eu: ["eu-central-1", "eu-west-2"], asia: ["ap-southeast-1", "ap-northeast-1"], oce: ["ap-southeast-2"], sa: ["sa-east-1"] };
+export async function timeRegion(dc, rounds = 4) {
+  const url = `https://dynamodb.${dc}.amazonaws.com/ping`;
+  const times = [];
+  for (let i = 0; i < rounds; i++) {
+    const t = performance.now();
+    try { await fetch(`${url}?t=${Date.now()}`, { mode: "no-cors", cache: "no-store" }); } catch { return null; }
+    times.push(performance.now() - t);
+  }
+  return Math.round(Math.min(...times.slice(1))); // the first round pays for the connection setup
+}
+// { na: 120, eu: 30, ... } -> regions fastest first, ignoring ones that didn't answer.
+export const rankRegions = (ms) => Object.entries(ms).filter(([, v]) => v != null).sort((a, b) => a[1] - b[1]).map(([value, v]) => ({ value, ms: v }));

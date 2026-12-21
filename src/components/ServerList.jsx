@@ -4,14 +4,15 @@ import { pickServer } from "../lib/servers";
 import { useApp } from "../lib/store";
 import { api, auth } from "../lib/bridge";
 import { Empty, ErrorState, Segmented, Skeleton, Toggle } from "./ui";
+import { ServerMap, regionCache } from "./ServerMap";
 
 const SORTS = [
   { value: "most", label: "Most players" },
   { value: "least", label: "Fewest players" },
   { value: "ping", label: "Best ping" },
 ];
+const VIEWS = [{ value: "cards", label: "List" }, { value: "map", label: "Map" }];
 
-const regionCache = new Map();
 const COUNTRY = { US: "US", GB: "UK", DE: "Germany", NL: "Netherlands", FR: "France", SG: "Singapore", JP: "Japan", AU: "Australia", IN: "India", BR: "Brazil", HK: "Hong Kong", PL: "Poland" };
 const regionLabel = (r) => (r.country === "US" ? `US · ${r.region}` : `${COUNTRY[r.country] || r.country}${r.city ? ` · ${r.city}` : ""}`);
 
@@ -92,6 +93,7 @@ export function ServerList({ game, compact = false }) {
   };
   const [sort, setSort] = useState("most");
   const [hideFull, setHideFull] = useState(true);
+  const [view, setView] = useState("cards");
   const [st, setSt] = useState({ status: "loading", list: [], next: null, error: null });
 
   const order = sort === "least" ? "Asc" : "Desc";
@@ -131,6 +133,7 @@ export function ServerList({ game, compact = false }) {
       </div>
 
       <div className="servers-bar">
+        <Segmented value={view} onChange={setView} options={VIEWS} />
         <Segmented value={sort} onChange={setSort} options={SORTS} />
         <label className="inline-toggle"><Toggle checked={hideFull} onChange={setHideFull} label="Hide full servers" /> Hide full</label>
         <span className="grow" />
@@ -141,6 +144,8 @@ export function ServerList({ game, compact = false }) {
       {st.status === "error" && !st.list.length ? <ErrorState message={st.error} onRetry={() => load()} />
         : st.status === "loading" ? (
           <div className="sv-cards">{Array.from({ length: 6 }, (_, i) => <div className="sv-card" key={i}><Skeleton w={150} h={34} r={17} /><Skeleton w="70%" h={12} /><Skeleton w="100%" h={6} r={6} /><Skeleton w="100%" h={32} r={9} /></div>)}</div>
+        ) : view === "map" && list.length ? (
+          <ServerMap game={game} list={list} join={join} joining={joining} />
         ) : !list.length ? (
           <Empty icon={Server} title="No open servers" text={hideFull ? "Every server is full right now. Turn off “Hide full” or try again soon." : "Nobody is playing this game right now."} />
         ) : (
