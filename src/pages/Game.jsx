@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Activity, Award, Clock3, Gauge, Loader2, BadgeCheck, CalendarClock, ChevronLeft, ChevronRight, ExternalLink, Eye, Heart, Lock, LogIn, Play, RotateCcw, Server, Star, ThumbsUp, UserRound, Users, X } from "lucide-react";
+import { ArrowLeft, Activity, Award, Clock3, Gauge, Loader2, BadgeCheck, CalendarClock, ChevronLeft, ChevronRight, Copy, ExternalLink, Eye, Heart, Lock, LogIn, Play, RotateCcw, Server, Star, ThumbsUp, UserRound, Users, X } from "lucide-react";
 import { useApp, useAsync } from "../lib/store";
 import { api, isDesktop } from "../lib/bridge";
 import { ago, cleanName, compact } from "../lib/format";
@@ -11,6 +11,7 @@ import { RichStats } from "../components/Stats";
 import { useImageTint } from "../lib/tint";
 import { Avatar, Empty, ErrorState, Img, Skeleton } from "../components/ui";
 import { CardStack } from "../components/theatre/CardStack";
+import { activeCodes, loadCodes } from "../lib/codes";
 
 const TABS = [["overview", "Overview"], ["servers", "Servers"], ["badges", "Badges"], ["friends", "Friends"], ["stats", "Your stats"]];
 
@@ -127,7 +128,7 @@ function Overview({ g, st, media }) {
     const t = setInterval(() => { if (hover || document.hidden) return; if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 1) dir = -1; else if (el.scrollLeft <= 0) dir = 1; el.scrollLeft += dir; }, 40);
     return () => { clearInterval(t); el.removeEventListener("mouseenter", on); el.removeEventListener("mouseleave", off); };
   }, [media.status]);
-  const shots = media.data || [];
+  const shots = [...new Set(media.data || [])]; // Roblox sometimes lists the same picture twice
   const desc = g.description || "";
   return (
     <>
@@ -163,6 +164,7 @@ function Overview({ g, st, media }) {
           {st.data?.created && <span className="tag">Created {new Date(st.data.created).toLocaleDateString(undefined, { year: "numeric", month: "short" })}</span>}
         </div>
       </div>
+      <Codes universeId={g.universeId} />
       <Similar g={g} />
       {view != null && (
         <div className="lightbox" onClick={() => setView(null)}>
@@ -367,6 +369,28 @@ function HeroFriends({ g }) {
       <span className="mr-stack">{here.slice(0, 3).map((f) => <Avatar key={f.id} src={f.avatar} size={26} alt={f.displayName} status={2} />)}</span>
       {here.length === 1 ? `${here[0].displayName} is here` : `${here[0].displayName} and ${here.length - 1} more are here`} · Join
     </button>
+  );
+}
+
+// Active codes for this game from moonylauncher.xyz/codes.json. Hidden when there are none.
+function Codes({ universeId }) {
+  const { toast } = useApp();
+  const st = useAsync(() => loadCodes(), []);
+  const codes = activeCodes(st.data, universeId);
+  if (!codes.length) return null;
+  const copy = (c) => navigator.clipboard.writeText(c).then(() => toast?.(`Copied ${c}`), () => toast?.("Couldn't copy the code. Select it and copy it by hand."));
+  return (
+    <section className="gp-codes">
+      <h4>Codes</h4>
+      <ul>
+        {codes.map((c) => (
+          <li key={c.code}>
+            <span><b>{c.code}</b>{c.reward && <small>{c.reward}</small>}</span>
+            <button className="btn secondary sm" onClick={() => copy(c.code)}><Copy size={12} /> Copy</button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

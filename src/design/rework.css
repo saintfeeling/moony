@@ -2345,6 +2345,13 @@ from{transform:translateY(-8px);opacity:0}}
 .mr .gp-similar{margin-top:28px;max-width:560px}
 .mr .gp-similar h4{font-family:"Space Grotesk Variable","Space Grotesk",sans-serif;font-size:22px;font-weight:700;letter-spacing:-.03em;margin:0 0 14px}
 .mr .gp-similar .mr-cards{height:250px}
+.mr .gp-codes{margin-top:28px;max-width:560px}
+.mr .gp-codes h4{font-family:"Space Grotesk Variable","Space Grotesk",sans-serif;font-size:22px;font-weight:700;letter-spacing:-.03em;margin:0 0 12px}
+.mr .gp-codes ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.mr .gp-codes li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line,rgba(255,255,255,.1));border-radius:10px}
+.mr .gp-codes li span{display:grid;gap:2px;min-width:0}
+.mr .gp-codes li b{font-family:ui-monospace,Consolas,monospace;font-size:15px;overflow-wrap:anywhere}
+.mr .gp-codes li small{opacity:.6;font-size:12.5px}
 .mr .gp-sim-card{position:relative;display:block;padding:0;text-align:left;isolation:isolate}
 .mr .gp-sim-art{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
 .mr .gp-sim-card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 35%,rgba(9,9,11,.92))}
