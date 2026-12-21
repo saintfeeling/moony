@@ -3,6 +3,9 @@
 #[path = "../../src-tauri/src/rbx.rs"]
 #[allow(dead_code)]
 mod rbx;
+// rbx.rs looks up running Roblox clients through the app's launcher_guard; the installer never launches games.
+#[allow(dead_code)]
+mod launcher_guard { pub fn list() -> Vec<(u32, String)> { Vec::new() } }
 #[path = "../../src-tauri/src/webview2.rs"]
 mod webview2;
 
