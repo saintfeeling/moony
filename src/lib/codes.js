@@ -17,3 +17,37 @@ export function loadCodes() {
   cache ??= fetch(CODES_URL, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   return cache;
 }
+
+// Codes from the well-known code sites (Roblox Den, Beebom), fetched by the desktop host to avoid CORS.
+// Only codes the sites list as active come back; in the browser there is no host, so it's always [].
+const host = (channel, ...args) => (typeof window !== "undefined" && window.__TAURI_INTERNALS__ ? window.__TAURI_INTERNALS__.invoke("ipc", { channel, args }) : Promise.resolve([]));
+const siteCache = new Map();
+export function siteCodes(name) {
+  if (!name) return Promise.resolve([]);
+  if (!siteCache.has(name)) siteCache.set(name, host("codes:fetch", name).then((v) => (Array.isArray(v) ? v : [])).catch(() => []));
+  return siteCache.get(name);
+}
+
+// codes.json wins over the sites; one entry per code (case-insensitive); anything malformed is skipped.
+export function mergeCodes(own = [], sites = []) {
+  const seen = new Set();
+  const out = [];
+  for (const c of [...own.map((x) => ({ ...x, source: x.source || "Moony" })), ...sites]) {
+    if (!c || typeof c.code !== "string" || !c.code.trim()) continue;
+    const k = c.code.trim().toLowerCase();
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push({ code: c.code.trim(), reward: typeof c.reward === "string" ? c.reward : "", source: c.source || "" });
+  }
+  return out;
+}
+
+// Everything known for one game: codes.json plus the sites.
+export async function gameCodes(universeId, name) {
+  const [json, sites] = await Promise.all([loadCodes(), siteCodes(name)]);
+  return mergeCodes(activeCodes(json, universeId), sites);
+}
+
+// In-game frame (desktop only): shows the codes in a small always-on-top window for 4 minutes.
+export const showCodesInGame = (payload) => host("codes:show", payload).catch(() => null);
+export const hideCodesInGame = () => host("codes:hide").catch(() => null);

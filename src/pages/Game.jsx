@@ -11,7 +11,7 @@ import { RichStats } from "../components/Stats";
 import { useImageTint } from "../lib/tint";
 import { Avatar, Empty, ErrorState, Img, Skeleton } from "../components/ui";
 import { CardStack } from "../components/theatre/CardStack";
-import { activeCodes, loadCodes } from "../lib/codes";
+import { gameCodes } from "../lib/codes";
 
 const TABS = [["overview", "Overview"], ["servers", "Servers"], ["badges", "Badges"], ["friends", "Friends"], ["stats", "Your stats"]];
 
@@ -164,7 +164,7 @@ function Overview({ g, st, media }) {
           {st.data?.created && <span className="tag">Created {new Date(st.data.created).toLocaleDateString(undefined, { year: "numeric", month: "short" })}</span>}
         </div>
       </div>
-      <Codes universeId={g.universeId} />
+      <Codes universeId={g.universeId} name={g.name} />
       <Similar g={g} />
       {view != null && (
         <div className="lightbox" onClick={() => setView(null)}>
@@ -372,11 +372,11 @@ function HeroFriends({ g }) {
   );
 }
 
-// Active codes for this game from moonylauncher.xyz/codes.json. Hidden when there are none.
-function Codes({ universeId }) {
+// Active codes for this game: moonylauncher.xyz/codes.json plus the code sites. Hidden when there are none.
+function Codes({ universeId, name }) {
   const { toast } = useApp();
-  const st = useAsync(() => loadCodes(), []);
-  const codes = activeCodes(st.data, universeId);
+  const st = useAsync(() => gameCodes(universeId, name), [universeId, name]);
+  const codes = st.data || [];
   if (!codes.length) return null;
   const copy = (c) => navigator.clipboard.writeText(c).then(() => toast?.(`Copied ${c}`), () => toast?.("Couldn't copy the code. Select it and copy it by hand."));
   return (
@@ -385,7 +385,7 @@ function Codes({ universeId }) {
       <ul>
         {codes.map((c) => (
           <li key={c.code}>
-            <span><b>{c.code}</b>{c.reward && <small>{c.reward}</small>}</span>
+            <span><b>{c.code}</b>{(c.reward || c.source) && <small>{c.reward}{c.reward && c.source && c.source !== "Moony" ? " · " : ""}{c.source !== "Moony" && c.source}</small>}</span>
             <button className="btn secondary sm" onClick={() => copy(c.code)}><Copy size={12} /> Copy</button>
           </li>
         ))}

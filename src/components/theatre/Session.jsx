@@ -4,6 +4,7 @@ import { useApp } from "../../lib/store";
 import { cachedCopy } from "../../lib/bridge";
 import { cleanName, duration } from "../../lib/format";
 import { Img } from "../ui";
+import { gameCodes, showCodesInGame } from "../../lib/codes";
 
 // Best art we already have for a game, without a network call.
 const artFor = (g, heroArt) => (g?.universeId && cachedCopy("gameMedia", g.universeId)?.[0]) || heroArt || g?.icon || null;
@@ -47,8 +48,23 @@ export function NowPill() {
 }
 
 // When Roblox closes, a card sums up the session: time, game and the friends who were in it.
+// When a game starts, its working codes (codes.json + code sites) show in game for 4 minutes. Once per session.
+function useCodesInGame(nowPlaying) {
+  const { settings } = useApp();
+  const shown = useRef(null);
+  const on = settings.codesInGame !== false;
+  const still = !!settings.reduceMotion;
+  useEffect(() => {
+    const id = nowPlaying?.universeId;
+    if (!on || !id || shown.current === `${id}:${nowPlaying.startedAt}`) return;
+    shown.current = `${id}:${nowPlaying.startedAt}`;
+    gameCodes(id, nowPlaying.name).then((codes) => { if (codes.length) showCodesInGame({ game: nowPlaying.name, codes, still }); });
+  }, [nowPlaying?.universeId, nowPlaying?.startedAt, on]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
 export function SessionRecap() {
   const { nowPlaying, friends, play, launching } = useApp();
+  useCodesInGame(nowPlaying);
   const last = useRef(null), seen = useRef(new Map());
   const [recap, setRecap] = useState(null);
   useEffect(() => {

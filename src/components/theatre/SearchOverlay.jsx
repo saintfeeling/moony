@@ -33,7 +33,7 @@ export function SearchOverlay({ open, onClose }) {
       <div className="mr-search mr-panel" ref={ref} role="dialog" aria-label="Search" onKeyDown={arrows}>
         <form onSubmit={submit}>
           <Search size={18} />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search every game on Roblox" aria-label="Search games" autoComplete="off" spellCheck={false} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search games" aria-label="Search games" autoComplete="off" spellCheck={false} />
           <kbd>Esc</kbd>
         </form>
         {d && <div className="mr-sr-list">

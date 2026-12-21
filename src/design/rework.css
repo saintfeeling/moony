@@ -2454,3 +2454,15 @@ from{transform:translateY(-8px);opacity:0}}
 .mr .eng-attach small{display:block;color:var(--t2);font-size:12px;margin-top:2px}
 .mr .rsug-msg{flex-direction:row;align-items:center;gap:10px;font-size:14px}
 .mr .cu h2{margin:0;font-size:16px}
+
+/* Window edge: the document never scrolls, and every scroller gets a thin dark bar (no native white one in WebView2). */
+:root{color-scheme:dark}
+html,body{overflow:hidden!important;scrollbar-width:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
+.mr [style*="overflow"],.mr .content>.page,.mr .content>.page.mr-home,.mr .su-games,.mr .su-list{scrollbar-color:rgba(255,255,255,.16) transparent}
+/* Tab bars inside the page's tab strip: one bar, not a lighter box inside a darker one. */
+.mr .ln-tabs :is(.segmented, .underline-tabs, .dx2-sorts, .hx2-tabs, .twx-tabs){background:transparent;box-shadow:none;backdrop-filter:none;padding:0}
+.mr .ln-tabs{padding:4px}
+/* Search fields: the pill is the box; the input inside has no border, outline or fill of its own. */
+.mr :is(.dx-field, .search-field, .set-search, .mr-search form) input, .mr :is(.dx-field, .search-field, .set-search, .mr-search form) input:is(:focus, :focus-visible, :hover){border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;min-width:0;flex:1}
+.mr :is(.dx-field, .search-field, .set-search):focus-within{outline:2px solid rgba(255,255,255,.5);outline-offset:1px}

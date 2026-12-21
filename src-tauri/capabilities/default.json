@@ -3,7 +3,8 @@
   "windows": [
     "main",
     "splash",
-    "hud"
+    "hud",
+    "codes"
   ],
   "permissions": [
     "core:default",
@@ -19,6 +20,7 @@
     "core:window:allow-start-resize-dragging",
     "core:event:default",
     "notification:default",
-    "dialog:allow-open"
+    "dialog:allow-open",
+    "core:window:allow-set-size"
   ]
 }

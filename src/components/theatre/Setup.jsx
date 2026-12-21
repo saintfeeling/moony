@@ -4,17 +4,24 @@ import { useApp } from "../../lib/store";
 import { win } from "../../lib/bridge";
 import { BG_STYLES, bgGradient } from "../../lib/themes";
 import { REGIONS } from "../../lib/regions";
+import { REGION_PROBES, rankRegions, timeRegion } from "../../lib/netcheck";
 import { Logo } from "../Logo";
 import "./setup.css";
 
-// First run: Moony talks you through sign-in, a look, your games and what to tune. Shows once (settings.tourDone);
+// First run: Moony talks you through sign-in, a look, your games and what to tune. Shows once for everyone (settings.setupV1Done, so people who finished the old tour see it too);
 // Settings > Updates has "Run setup again", which clears the flag.
 
 const MONO = { bg: "#09090b", ac: "#ffffff", ac2: "#a1a1aa" };
 const LOOKS = [["auto", "Plain", "Clean graphite, the default"], ...BG_STYLES.filter(([id]) => id !== "none")];
 const STEPS = ["hi", "account", "look", "games", "focus", "done"];
 
-// A rough guess at the nearest region from the PC's time zone, used as the starting pick for "Lower ping".
+// Fastest region by real round trips (first probe of each region, in parallel); null if nothing answered.
+async function measureRegion() {
+  const entries = await Promise.all(Object.entries(REGION_PROBES).map(async ([r, dcs]) => [r, await timeRegion(dcs[0], 3).catch(() => null)]));
+  return rankRegions(Object.fromEntries(entries))[0]?.value || null;
+}
+
+// Fallback guess at the nearest region from the PC's time zone, used until (or if) the measurement answers.
 function guessRegion() {
   const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch { return ""; } })();
   if (/^(Australia|Pacific)\//.test(tz)) return "oce";
@@ -110,7 +117,7 @@ function WindowBar() {
 
 export function Setup() {
   const { settings } = useApp();
-  if (settings.tourDone) return null;
+  if (settings.setupV1Done && settings.tourDone !== false) return null;
   return <SetupFlow />;
 }
 
@@ -124,6 +131,13 @@ function SetupFlow() {
   const [focus, setFocus] = useState([]);
   const [region, setRegion] = useState(() => (settings.regionLock && settings.regionLock !== "any" ? settings.regionLock : guessRegion()));
   const [off, setOff] = useState({}); // settings the user unticked
+  const regionPicked = useRef(false);
+  useEffect(() => {
+    if (settings.regionLock && settings.regionLock !== "any") return;
+    let live = true;
+    measureRegion().then((r) => { if (live && r && !regionPicked.current) setRegion(r); });
+    return () => { live = false; };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const stageRef = useRef(null);
   const id = STEPS[step];
 
@@ -133,7 +147,7 @@ function SetupFlow() {
     if (applyFocus) applyChoices();
     setLeaving(true);
     setPage("home");
-    setTimeout(() => updateSettings({ tourDone: true }), still ? 0 : 520);
+    setTimeout(() => updateSettings({ tourDone: true, setupV1Done: true }), still ? 0 : 520);
   };
   const applyChoices = () => {
     const patch = {};
@@ -274,7 +288,7 @@ function SetupFlow() {
                   {it.region && on && (
                     <div className="su-regions" role="radiogroup" aria-label="Region">
                       {REGIONS.filter((r) => r.value !== "any").map((r) => (
-                        <button key={r.value} data-opt role="radio" aria-checked={region === r.value} className={region === r.value ? "on" : ""} onClick={() => setRegion(r.value)}>{r.label}</button>
+                        <button key={r.value} data-opt role="radio" aria-checked={region === r.value} className={region === r.value ? "on" : ""} onClick={() => { regionPicked.current = true; setRegion(r.value); }}>{r.label}</button>
                       ))}
                     </div>
                   )}
