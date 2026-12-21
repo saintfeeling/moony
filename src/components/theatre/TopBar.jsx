@@ -10,6 +10,7 @@ import { Logo } from "../Logo";
 import { Robux } from "../RobuxIcon";
 import { MoreMenu } from "./MoreMenu";
 import { NowPill } from "./Session";
+import { Notifications } from "./Notifications";
 
 const NARROW = "(max-width: 999px)";
 const useNarrow = () => {
@@ -43,6 +44,7 @@ export function TopBar({ onSearch, onFriends }) {
       </div>
       <span className="mr-fill" data-tauri-drag-region />
       <NowPill />
+      <Notifications />
       <button className="mr-ic" data-search-btn aria-label="Search" onClick={onSearch}><Search size={17} /></button>
       <button className="mr-pill" data-friends-btn onClick={onFriends} aria-label={`Friends, ${online} online`}><Users size={15} /><b>{online}</b></button>
       {robux != null && <span className="mr-pill static" title="Robux"><Robux size={14} /><b>{robux.toLocaleString()}</b></span>}

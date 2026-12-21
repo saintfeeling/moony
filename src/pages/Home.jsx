@@ -8,6 +8,7 @@ import { pickHero } from "../lib/theatre";
 import { Avatar } from "../components/ui";
 import { NewsBanner } from "../components/Community";
 import { GameDock } from "../components/theatre/GameDock";
+import { HomeStage } from "../components/theatre/HomeStage";
 
 const popularOf = (sorts) => sorts.find((s) => s.id === "top-playing-now")?.games ?? [];
 // The last hero is kept so the next start shows it instantly while fresh data loads.
@@ -31,7 +32,7 @@ function Count({ n }) {
 
 const names = (fs) => fs.length === 1 ? fs[0].displayName : fs.length === 2 ? `${fs[0].displayName} and ${fs[1].displayName}` : `${fs[0].displayName}, ${fs[1].displayName} and ${fs.length - 2} more`;
 
-// Theatre Home: one game fills the window, your games sit in a dock along the bottom.
+// Theatre Home: one game fills the window, your games sit in a dock along the bottom; friends, your week and news wait below.
 export default function Home() {
   const { friends, recent, sorts, loadSorts, play, joinFriend, openGame, setHeroArt, launchAs, settings } = useApp();
   const still = !!settings.reduceMotion;
@@ -125,6 +126,7 @@ export default function Home() {
       </section>
       {!dock.length && sorts.status === "loading" && <div className="mr-dock" aria-hidden><div className="mr-lbl">Your games</div><div className="mr-dock-row">{Array.from({ length: 6 }, (_, i) => <span key={i} className="mr-tile skeleton" />)}</div></div>}
       {dock.length > 0 && <GameDock games={dock} selectedId={game?.universeId} onSelect={(g) => setPicked(g.universeId)} />}
+      <HomeStage />
     </div>
   );
 }

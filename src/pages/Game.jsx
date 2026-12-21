@@ -10,6 +10,7 @@ import { GamePlaytime } from "../components/Playtime";
 import { RichStats } from "../components/Stats";
 import { useImageTint } from "../lib/tint";
 import { Avatar, Empty, ErrorState, Img, Skeleton } from "../components/ui";
+import { CardStack } from "../components/theatre/CardStack";
 
 const TABS = [["overview", "Overview"], ["servers", "Servers"], ["badges", "Badges"], ["friends", "Friends"], ["stats", "Your stats"]];
 
@@ -28,7 +29,7 @@ export default function Game({ seed }) {
   useEffect(() => setTab(seed.tab || "overview"), [seed.universeId, seed.tab]);
 
   return (
-    <div className={"game-page" + (tint ? " tinted" : "")} style={tint ? { "--gp-tint": tint.join(" ") } : undefined}>
+    <div className={"game-page gp-poster" + (tint ? " tinted" : "")} style={tint ? { "--gp-tint": tint.join(" ") } : undefined}>
       <Img src={(media.data && media.data[0]) || g.banner || g.icon} className="gp-ambient" />
       <div className="gp-hero">
         <Reel shots={media.data?.length ? media.data : [g.banner || g.icon]} />
@@ -43,6 +44,7 @@ export default function Game({ seed }) {
               {g.rating != null && <span><ThumbsUp size={13} /> {g.rating}%</span>}
               {g.genre && <span>{g.genre}</span>}
             </div>
+            <HeroFriends g={g} />
           </div>
           <div className="gp-actions">
             <button className={"btn glass lg icon-only" + (fav ? " fav-on" : "")} onClick={() => toggleFavorite(g)} aria-label="Favorite"><Heart size={17} fill={fav ? "currentColor" : "none"} /></button>
@@ -161,6 +163,7 @@ function Overview({ g, st, media }) {
           {st.data?.created && <span className="tag">Created {new Date(st.data.created).toLocaleDateString(undefined, { year: "numeric", month: "short" })}</span>}
         </div>
       </div>
+      <Similar g={g} />
       {view != null && (
         <div className="lightbox" onClick={() => setView(null)}>
           <button className="lb-close" aria-label="Close"><X size={18} /></button>
@@ -349,6 +352,39 @@ function FriendsHere({ g }) {
           {here.length > 3 && <small className="gp-note">+{here.length - 3} more in the Friends tab</small>}
         </div>
       )}
+    </section>
+  );
+}
+
+// Friends inside this game, shown on the poster itself.
+const inGame = (g, friends) => (friends || []).filter((f) => f.presence?.type === 2 && (Number(f.presence.placeId) === Number(g.placeId) || (g.name && f.presence.lastLocation && cleanName(f.presence.lastLocation) === cleanName(g.name))));
+function HeroFriends({ g }) {
+  const { friends, joinFriend } = useApp();
+  const here = inGame(g, friends.data);
+  if (!here.length) return null;
+  return (
+    <button className="gp-hf" onClick={() => joinFriend(here[0])}>
+      <span className="mr-stack">{here.slice(0, 3).map((f) => <Avatar key={f.id} src={f.avatar} size={26} alt={f.displayName} status={2} />)}</span>
+      {here.length === 1 ? `${here[0].displayName} is here` : `${here[0].displayName} and ${here.length - 1} more are here`} · Join
+    </button>
+  );
+}
+
+// "If you like this": popular games in the same genre, as a stack of large cards.
+function Similar({ g }) {
+  const { openGame } = useApp();
+  const list = useAsync(() => (g.genre ? api("genreGames", g.genre).catch(() => []) : []), [g.genre]);
+  const picks = (list.data || []).filter((x) => x.universeId !== g.universeId && (x.rating ?? 80) >= 70).sort((a, b) => (b.playing || 0) - (a.playing || 0)).slice(0, 8);
+  if (!picks.length) return null;
+  return (
+    <section className="gp-similar">
+      <h4>If you like this</h4>
+      <CardStack label="Similar games" items={picks} keyOf={(x) => x.universeId} render={(x) => (
+        <button className="gp-sim-card" onClick={() => openGame(x)}>
+          <Img src={x.banner || x.icon} className="gp-sim-art" />
+          <span className="gp-sim-tx"><b className="mr-title">{cleanName(x.name)}</b><small>{compact(x.playing)} playing{x.rating != null ? ` · ${x.rating}% like it` : ""}</small></span>
+        </button>
+      )} />
     </section>
   );
 }
