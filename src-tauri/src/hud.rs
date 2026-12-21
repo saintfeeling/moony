@@ -70,12 +70,30 @@ fn music_key() -> Option<&'static str> {
 #[cfg(not(windows))]
 fn music_key() -> Option<&'static str> { None }
 
+/// When edit mode last ended (ms since start), so the watcher keeps the overlay up while focus goes back to Roblox.
+static EDIT_END: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+fn since_start() -> u64 { static T0: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new(); T0.get_or_init(std::time::Instant::now).elapsed().as_millis() as u64 }
+
+/// Give keyboard and mouse back to the Roblox window in one step (we own the foreground, so Windows allows it).
+#[cfg(windows)]
+fn focus_roblox() {
+    use windows::core::{w, PCWSTR};
+    use windows::Win32::UI::WindowsAndMessaging::{FindWindowW, SetForegroundWindow};
+    unsafe { if let Ok(h) = FindWindowW(PCWSTR::null(), w!("Roblox")) { if !h.0.is_null() { let _ = SetForegroundWindow(h); } } }
+}
+#[cfg(not(windows))]
+fn focus_roblox() {}
+
 pub fn set_edit(app: &tauri::AppHandle, on: bool) {
     let Some(w) = app.get_webview_window("hud") else { return };
     if on && !w.is_visible().unwrap_or(false) { return; }
+    if !on && !EDIT.load(Ordering::SeqCst) { return; }
     EDIT.store(on, Ordering::SeqCst);
+    if !on { EDIT_END.store(since_start().max(1), Ordering::SeqCst); }
+    // Leaving edit mode: click-through and Roblox in front together, before anything repaints.
+    // The window is never hidden, moved or rebuilt here; the overlay keeps the saved layout on screen.
     let _ = w.set_ignore_cursor_events(!on);
-    if on { let _ = w.set_focus(); }
+    if on { let _ = w.set_focus(); } else { focus_roblox(); }
     let _ = app.emit_to("hud", "overlay:edit", on);
     let _ = app.emit("hud:status", status());
 }
@@ -88,6 +106,7 @@ pub fn start(app: tauri::AppHandle) {
         let mut held = false;
         let mut music_held: Option<&str> = None;
         let mut n = 0u32;
+        let mut rect = (0, 0, 0, 0);
         loop {
             std::thread::sleep(std::time::Duration::from_millis(50));
             let down = hotkey_down();
@@ -102,12 +121,16 @@ pub fn start(app: tauri::AppHandle) {
             let fg = foreground();
             let editing = EDIT.load(Ordering::SeqCst);
             // While editing, the overlay itself is in front, so it counts as Roblox being open.
-            let roblox = fg.as_ref().map(|(t, _, _, w, _, min)| (t == "Roblox" || (editing && t == "Moony HUD")) && !min && *w > 200).unwrap_or(false);
+            // Also for 3 s after editing ends, while Windows hands focus back to Roblox; hiding then showing here was the flicker after Save.
+            let end = EDIT_END.load(Ordering::SeqCst);
+            let grace = editing || (end > 0 && since_start() - end < 3000);
+            let roblox = fg.as_ref().map(|(t, _, _, w, _, min)| (t == "Roblox" || (grace && t == "Moony HUD")) && !min && *w > 200).unwrap_or(false);
             let want = roblox && ENABLED.load(Ordering::SeqCst);
             let changed = { let mut s = STATE.lock().unwrap(); let c = s.0 != roblox || s.1 != want; *s = (roblox, want); c };
             if want {
                 if let (Some(w), Some((title, x, y, ww, hh, _))) = (window(&app), fg) {
-                    if title == "Roblox" {
+                    if title == "Roblox" && rect != (x, y, ww, hh) { // only when Roblox moved, so the overlay isn't re-laid out twice a second
+                        rect = (x, y, ww, hh);
                         let _ = w.set_position(tauri::PhysicalPosition::new(x, y));
                         let _ = w.set_size(tauri::PhysicalSize::new(ww as u32, hh as u32));
                     }
@@ -115,7 +138,7 @@ pub fn start(app: tauri::AppHandle) {
                 }
             } else {
                 if editing { EDIT.store(false, Ordering::SeqCst); }
-                if let Some(w) = app.get_webview_window("hud") { if w.is_visible().unwrap_or(false) { let _ = w.set_ignore_cursor_events(true); let _ = w.hide(); } }
+                if let Some(w) = app.get_webview_window("hud") { if w.is_visible().unwrap_or(false) { let _ = w.set_ignore_cursor_events(true); let _ = w.hide(); rect = (0, 0, 0, 0); } }
             }
             if changed { let _ = app.emit("hud:status", status()); }
         }

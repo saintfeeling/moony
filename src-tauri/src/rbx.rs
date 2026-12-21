@@ -52,7 +52,9 @@ pub async fn latest(channel: Option<&str>) -> Result<(String, String), String> {
 
 async fn latest_fresh(channel: Option<&str>) -> Result<(String, String), String> {
     let ch = match channel { Some(c) if !c.is_empty() && c != "production" && c.chars().all(|x| x.is_ascii_alphanumeric() || x == '_' || x == '-') => format!("/channel/{c}"), _ => String::new() };
-    let v: Value = reqwest::get(format!("https://clientsettings.roblox.com/v2/client-version/WindowsPlayer{ch}")).await.map_err(|e| e.to_string())?
+    // No timeout here used to hold a launch for a minute or more on a flaky connection.
+    let c = reqwest::Client::builder().timeout(std::time::Duration::from_secs(8)).build().map_err(|e| e.to_string())?;
+    let v: Value = c.get(format!("https://clientsettings.roblox.com/v2/client-version/WindowsPlayer{ch}")).send().await.map_err(|e| e.to_string())?
         .json().await.map_err(|e| e.to_string())?;
     Ok((v["clientVersionUpload"].as_str().unwrap_or_default().to_lowercase(), v["version"].as_str().unwrap_or_default().to_string()))
 }
@@ -217,7 +219,11 @@ pub async fn ensure(app: &tauri::AppHandle, pinned: Option<String>, channel: Opt
         let dir = install(&p, &p, true, emit).await?;
         return Ok(json!({ "dir": dir, "version": p, "guid": p, "pinned": true, "channel": channel.unwrap_or("production".into()) }));
     }
-    let (guid, version) = match latest(channel.as_deref()).await {
+    // With a working install on disk, don't make the player wait more than 2.5 s for the version check:
+    // launch what's there and let the next launch pick up the update.
+    let have = list().into_iter().any(|v| v["complete"].as_bool() == Some(true));
+    let check = if have { tokio::time::timeout(std::time::Duration::from_millis(2500), latest(channel.as_deref())).await.unwrap_or_else(|_| Err("version check timed out".into())) } else { latest(channel.as_deref()).await };
+    let (guid, version) = match check {
         Ok(v) => v,
         Err(e) => {
             let any = list().into_iter().find(|v| v["complete"].as_bool() == Some(true));
@@ -230,6 +236,49 @@ pub async fn ensure(app: &tauri::AppHandle, pinned: Option<String>, channel: Opt
     Ok(json!({ "dir": dir, "version": version, "guid": guid, "updated": fresh, "channel": channel.unwrap_or("production".into()) }))
 }
 
+fn log(app: &tauri::AppHandle, line: &str) {
+    use std::io::Write;
+    use tauri::Manager;
+    let Ok(p) = app.path().app_data_dir() else { return };
+    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(p.join("moony.log")) { let _ = writeln!(f, "[launch] {line}"); }
+}
+
+fn client_pids() -> Vec<u32> { crate::launcher_guard::list().into_iter().filter(|(_, n)| n.eq_ignore_ascii_case("RobloxPlayerBeta.exe")).map(|(p, _)| p).collect() }
+
+/// Starts the client and watches it: if it quits within a few seconds without a game window
+/// (a previous Roblox still closing, the singleton handing off to nothing), start it once more.
+pub fn launch_watched(app: &tauri::AppHandle, dir: &Path, ticket: &str, launcher_url: &str, tracker: &str) -> Result<(), String> {
+    let t0 = std::time::Instant::now();
+    let before = client_pids();
+    let mut child = spawn(dir, ticket, launcher_url, tracker)?;
+    log(app, &format!("spawned pid {} in {} ms (clients already running: {})", child.id(), t0.elapsed().as_millis(), before.len()));
+    let (app, dir, ticket, url, tr) = (app.clone(), dir.to_path_buf(), ticket.to_string(), launcher_url.to_string(), tracker.to_string());
+    std::thread::spawn(move || {
+        for _ in 0..40 {
+            std::thread::sleep(std::time::Duration::from_millis(250));
+            if let Ok(Some(code)) = child.try_wait() {
+                if client_pids().iter().any(|p| !before.contains(p)) { break; } // handed off to a new client: fine
+                log(&app, &format!("client exited early ({code}) after {} ms, retrying", t0.elapsed().as_millis()));
+                std::thread::sleep(std::time::Duration::from_millis(1200));
+                match spawn(&dir, &ticket, &url, &tr) { Ok(c) => log(&app, &format!("retry pid {}", c.id())), Err(e) => log(&app, &format!("retry failed: {e}")) }
+                return;
+            }
+        }
+        log(&app, &format!("client up, watched {} ms", t0.elapsed().as_millis()));
+    });
+    Ok(())
+}
+
+fn spawn(dir: &Path, ticket: &str, launcher_url: &str, tracker: &str) -> Result<std::process::Child, String> {
+    let exe = dir.join("RobloxPlayerBeta.exe");
+    if !exe.exists() { return Err("Roblox Player not found".into()); }
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis();
+    std::process::Command::new(exe).current_dir(dir)
+        .args(["--app", "-t", ticket, "-j", launcher_url, "-b", tracker, &format!("--launchtime={now}"), "--rloc", "en_us", "--gloc", "en_us"])
+        .spawn().map_err(|e| e.to_string())
+}
+
+#[allow(dead_code)]
 pub fn launch(dir: &Path, ticket: &str, launcher_url: &str, tracker: &str) -> Result<(), String> {
     let exe = dir.join("RobloxPlayerBeta.exe");
     if !exe.exists() { return Err("Roblox Player not found".into()); }

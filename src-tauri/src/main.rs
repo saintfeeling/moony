@@ -12,6 +12,7 @@ mod discord;
 mod display;
 mod lite;
 mod flags;
+mod fps;
 mod fsx;
 mod http;
 mod hud;
@@ -62,6 +63,8 @@ async fn ipc(app: tauri::AppHandle, channel: String, args: Vec<Value>) -> Result
         "codes:show" => codes::show(&app, a(0)),
         "codes:hide" => { codes::hide(&app); Ok(json!(true)) }
         "sys:usage" => Ok(hud::usage()),
+        "fps:get" => Ok(fps::get()),
+        "fps:elevate" => Ok(json!(fps::relaunch_elevated(&app))),
         "boost:on" => { let close: Vec<String> = a(0).as_array().map(|v| v.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default(); Ok(tokio::task::spawn_blocking(move || boost::on(&close)).await.unwrap_or(Value::Null)) }
         "boost:apps" => Ok(tokio::task::spawn_blocking(boost::apps).await.unwrap_or(Value::Null)),
         "net:probe" => { let (h, n) = (a(0).as_str().unwrap_or("").to_string(), a(1).as_u64().unwrap_or(10)); Ok(tokio::task::spawn_blocking(move || net::probe(&h, n)).await.unwrap_or(Value::Null)) }
@@ -150,7 +153,7 @@ async fn ipc(app: tauri::AppHandle, channel: String, args: Vec<Value>) -> Result
             let o = a(0);
             let dir = std::path::PathBuf::from(o["dir"].as_str().unwrap_or_default());
             if !dir.starts_with(rbx::root()) { return Err("Unknown Roblox folder".into()); }
-            let r = rbx::launch(&dir, o["ticket"].as_str().unwrap_or_default(), o["launcherUrl"].as_str().unwrap_or_default(), o["tracker"].as_str().unwrap_or_default());
+            let r = rbx::launch_watched(&app, &dir, o["ticket"].as_str().unwrap_or_default(), o["launcherUrl"].as_str().unwrap_or_default(), o["tracker"].as_str().unwrap_or_default());
             if r.is_ok() { launcher_guard::arm(); }
             r.map(|_| json!(true))
         }
@@ -273,15 +276,9 @@ fn read_log(prev: Option<&str>, offset: i64) -> Value {
     json!({ "file": path, "size": size, "offset": from, "text": text })
 }
 
+// A process snapshot instead of spawning tasklist.exe (the tracker asks every 2 s while a game runs).
 fn process_running(name: &str) -> bool {
-    use std::process::Command;
-    #[cfg(windows)]
-    use std::os::windows::process::CommandExt;
-    let mut c = Command::new("tasklist");
-    c.args(["/FI", &format!("IMAGENAME eq {name}"), "/NH"]);
-    #[cfg(windows)]
-    c.creation_flags(0x0800_0000);
-    c.output().map(|o| String::from_utf8_lossy(&o.stdout).to_lowercase().contains(&name.to_lowercase())).unwrap_or(false)
+    launcher_guard::list().iter().any(|(_, n)| n.eq_ignore_ascii_case(name))
 }
 
 /// The newest RobloxStudioBeta.exe in Roblox's own folder or a bootstrapper's (Bloxstrap, Fishstrap, Voidstrap).
@@ -369,6 +366,9 @@ fn main() {
         unsafe { MessageBoxW(None, PCWSTR(t.as_ptr()), PCWSTR(c.as_ptr()), MB_OK | MB_ICONERROR); }
         return;
     }
+    // Restarted as administrator for the FPS counter: let the old process release the single-instance lock first.
+    if std::env::args().any(|a| a == "--relaunch") { std::thread::sleep(std::time::Duration::from_millis(1500)); }
+    fps::cleanup();
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
             show_main(app);
