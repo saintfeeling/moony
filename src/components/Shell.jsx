@@ -1,4 +1,4 @@
-import { IcHome, IcDiscover, IcLibrary, IcFavorites, IcFriends, IcParty, IcServers, IcPerformance, IcNetwork, IcHud, IcTweaks, IcThemes, IcAvatar, IcVersions, IcAccounts, IcSettings } from "./NavIcons";
+import { IcHome, IcDiscover, IcLibrary, IcFavorites, IcFriends, IcParty, IcServers, IcPerformance, IcNetwork, IcHud, IcTweaks, IcThemes, IcAvatar, IcVersions, IcAccounts, IcSettings, IcAchievements, IcConstellation } from "./NavIcons";
 import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, ChevronDown, Info, UserPlus, UsersRound, AlertCircle, WifiOff } from "lucide-react";
 import { useApp } from "../lib/store";
@@ -20,6 +20,8 @@ export const NAV = [
   { id: "tweaks", label: "Game tweaks", icon: IcTweaks, group: 3, more: true, desc: "Extra Roblox settings, like an FPS cap and graphics options" },
   { id: "themes", label: "Themes", icon: IcThemes, group: 2, desc: "Background style, your own background and sounds" },
   { id: "avatar", label: "Avatar", icon: IcAvatar, group: 2, desc: "Change your avatar and make pictures with auras" },
+  { id: "achievements", label: "Achievements", icon: IcAchievements, group: 2, more: true, desc: "Badges you earn by playing through Moony" },
+  { id: "constellation", label: "Constellation", icon: IcConstellation, group: 1, desc: "Other Moony players and the badges they've earned" },
   { id: "versions", label: "Roblox version", icon: IcVersions, group: 3, more: true, desc: "Use an older Roblox version or keep the one you have" },
   { id: "accounts", label: "Accounts", icon: IcAccounts, group: 4, desc: "Sign in and switch accounts" },
   { id: "settings", label: "Settings", icon: IcSettings, group: 4, desc: "Theme, launching, notifications, Discord" },

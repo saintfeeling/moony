@@ -22,6 +22,8 @@ export const PAGES = {
   network: () => import("../pages/Network"),
   party: () => import("../pages/Party"),
   wrapped: () => import("../pages/Wrapped"),
+  achievements: () => import("../pages/Achievements"),
+  constellation: () => import("../pages/Constellation"),
 };
 
 export const prefetch = (id) => { PAGES[id]?.().catch(() => { /* loaded again on click */ }); };

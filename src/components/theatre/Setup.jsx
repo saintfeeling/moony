@@ -13,7 +13,7 @@ import "./setup.css";
 
 const MONO = { bg: "#09090b", ac: "#ffffff", ac2: "#a1a1aa" };
 const LOOKS = [["auto", "Plain", "Clean graphite, the default"], ...BG_STYLES.filter(([id]) => id !== "none")];
-const STEPS = ["hi", "account", "look", "games", "focus", "done"];
+const STEPS = ["hi", "account", "look", "games", "focus", "stars", "done"];
 
 // Fastest region by real round trips (first probe of each region, in parallel); null if nothing answered.
 async function measureRegion() {
@@ -300,6 +300,24 @@ function SetupFlow() {
       </>
     );
     primary = { label: onCount ? `Turn on ${onCount} and continue` : "Continue", onClick: () => { applyChoices(); go(5); } };
+  } else if (id === "stars") {
+    const on = !!settings.constellation;
+    body = (
+      <>
+        <Line still={still} text="Want other Moony players to see you?" sub="Constellation is a list of people who use Moony. If you join, others see your Roblox name, avatar, the Moony badges you earn and when you started. Nothing else, and you can leave any time in Settings." />
+        <div className="su-ans su-acct" role="radiogroup" aria-label="Show me in Constellation" onKeyDown={arrowNav}>
+          <button data-opt role="radio" aria-checked={on} className={"su-big" + (on ? " on" : "")} disabled={!launchAs} onClick={() => updateSettings({ constellation: true })}>
+            <span><b>Yes, show me</b><small>{launchAs ? `As ${launchAs.displayName} (@${launchAs.name})` : "Sign in first to join. You can turn it on later in Settings."}</small></span>
+            {on && <Check size={20} />}
+          </button>
+          <button data-opt role="radio" aria-checked={!on} className={"su-big quiet" + (!on ? " on" : "")} onClick={() => updateSettings({ constellation: false })}>
+            <span><b>No thanks</b><small>Stay private. This is the default.</small></span>
+            {!on && <Check size={20} />}
+          </button>
+        </div>
+      </>
+    );
+    primary = { label: "Continue", onClick: () => go(6) };
   } else {
     body = <Line still={still} text={first ? `You're all set, ${first}.` : "You're all set."} sub="Everything here can be changed in Settings. Have fun out there." />;
     primary = { label: "Start playing", onClick: () => finish(false) };

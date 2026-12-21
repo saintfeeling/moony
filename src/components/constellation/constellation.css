@@ -1,0 +1,68 @@
+/* Constellation */
+.mr .cst-search{display:flex;align-items:center;gap:8px;width:min(300px,60vw);padding:0 12px;height:40px;border-radius:12px;background:#111113;color:#63636b;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.mr .cst-search:focus-within{color:#fafafa;box-shadow:inset 0 0 0 1px rgba(255,255,255,.24)}
+.mr .cst-search input{flex:1;min-width:0;height:auto;padding:0;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;color:#fafafa;font:inherit;font-size:13.5px;outline:none}
+.mr .cst-search button{border:0;background:none;color:#63636b;cursor:pointer;display:grid;place-items:center;padding:4px}
+
+.mr .cst-opt{display:grid;gap:0;padding:4px 18px;border-radius:18px;background:#111113;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.mr .cst-opt-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px 0}
+.mr .cst-opt-row+.cst-opt-row{border-top:1px solid rgba(255,255,255,.07)}
+.mr .cst-opt-row>div{display:grid;gap:3px;min-width:0}
+.mr .cst-opt-row b{font-size:14px;color:#fafafa;font-weight:600}
+.mr .cst-opt-row small{font-size:12.5px;color:#a1a1aa;line-height:1.4}
+.mr .cst-opt-note{margin:0;padding:10px 0 12px;border-top:1px solid rgba(255,255,255,.07);color:#63636b;font-size:12px;line-height:1.45}
+
+.mr .cst-total{margin:4px 0 -4px;color:#63636b;font-size:12.5px}
+.mr .cst-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.mr .cst-card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 12px;align-items:center;padding:14px;border:0;border-radius:18px;background:linear-gradient(180deg,#141416,#111113);color:inherit;font:inherit;text-align:left;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 0 0 1px rgba(255,255,255,.05);transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s;animation:cst-in .4s cubic-bezier(.2,.8,.2,1) both}
+.mr .cst-card:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 1px rgba(255,255,255,.16)}
+.mr .cst-card:active{transform:scale(.98)}
+.mr .cst-card:focus-visible{outline:2px solid #fafafa;outline-offset:2px}
+.mr .cst-av{display:block;width:52px;height:52px;border-radius:50%;overflow:hidden;background:#232327;box-shadow:0 0 0 2px #09090b,0 0 0 3px rgba(255,255,255,.12)}
+.mr .cst-av img{width:100%;height:100%;object-fit:cover;display:block}
+.mr .cst-av.big{width:84px;height:84px}
+.mr .cst-who{display:grid;gap:2px;min-width:0}
+.mr .cst-who b{font:700 15px "Space Grotesk Variable","Space Grotesk",sans-serif;letter-spacing:-.01em;color:#fafafa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mr .cst-who small{font-size:12px;color:#63636b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mr .cst-card-foot{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,.06)}
+.mr .cst-mini{display:flex;gap:6px;align-items:center;min-height:34px}
+.mr .cst-mini em{font-style:normal;font-size:12px;color:#63636b}
+.mr .cst-count{font-size:12px;color:#63636b;font-variant-numeric:tabular-nums}
+.mr .cst-count b{font:700 16px "Space Grotesk Variable","Space Grotesk",sans-serif;color:#fafafa}
+
+.mr .cst-empty{display:grid;justify-items:center;gap:8px;padding:56px 20px;border-radius:20px;background:#111113;text-align:center;color:#fafafa}
+.mr .cst-empty.small{padding:28px 20px}
+.mr .cst-empty b{font:700 18px "Space Grotesk Variable","Space Grotesk",sans-serif;letter-spacing:-.015em}
+.mr .cst-empty small{color:#a1a1aa;font-size:13px;max-width:380px}
+.mr .cst-empty .mr-btn2{margin-top:6px}
+.mr .cst-sky{width:180px;height:auto;color:#fafafa;margin-bottom:8px}
+.mr .cst-sky circle{animation:cst-twinkle 3.2s ease-in-out infinite}
+.mr .cst-sky circle:nth-child(odd){animation-delay:1.2s}
+
+.mr .cst-scrim{position:fixed;inset:0;z-index:120;background:rgba(9,9,11,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:cst-fade .2s ease both}
+.mr .cst-sheet{position:absolute;top:12px;right:12px;bottom:12px;width:min(440px,calc(100vw - 24px));display:flex;flex-direction:column;gap:16px;padding:22px;overflow-y:auto;border-radius:22px;background:#111113;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 30px 80px -20px rgba(0,0,0,.9);animation:cst-sheet .35s cubic-bezier(.2,.8,.2,1) both;scrollbar-width:none}
+.mr .cst-close{position:absolute;top:14px;right:14px}
+.mr .cst-sheet-head{display:flex;align-items:center;gap:16px;padding-right:36px}
+.mr .cst-sheet-head h2{margin:0;font:700 26px/1.1 "Space Grotesk Variable","Space Grotesk",sans-serif;letter-spacing:-.03em;word-break:break-word}
+.mr .cst-sheet-head small{display:block;margin-top:4px;color:#a1a1aa;font-size:12.5px}
+.mr .cst-sheet-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mr .cst-sheet-stats div{display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:#18181b}
+.mr .cst-sheet-stats b{font:700 20px "Space Grotesk Variable","Space Grotesk",sans-serif}
+.mr .cst-sheet-stats small{font-size:11.5px;color:#63636b}
+.mr .cst-top{display:grid;gap:2px;padding:12px 14px;border:0;border-radius:14px;background:#18181b;color:inherit;font:inherit;text-align:left;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.mr .cst-top:hover{background:#232327}
+.mr .cst-top small{font-size:11.5px;color:#63636b}
+.mr .cst-top b{font-size:14.5px;color:#fafafa}
+.mr .cst-sheet h3{margin:4px 0 -4px;font:700 16px "Space Grotesk Variable","Space Grotesk",sans-serif}
+.mr .cst-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}
+.mr .cst-slot{display:grid;justify-items:center;gap:6px;padding:10px 4px 8px;border-radius:14px;background:#141416}
+.mr .cst-slot small{font-size:10.5px;line-height:1.2;color:#a1a1aa;text-align:center;min-height:13px}
+.mr .cst-slot.off{opacity:.55}
+.mr .cst-roblox{align-self:flex-start;margin-top:auto;text-decoration:none}
+
+@keyframes cst-in{from{opacity:0;transform:translateY(8px)}}
+@keyframes cst-fade{from{opacity:0}}
+@keyframes cst-sheet{from{opacity:0;transform:translateX(24px)}}
+@keyframes cst-twinkle{0%,100%{opacity:1}50%{opacity:.35}}
+.mr.reduce-motion :is(.cst-card,.cst-scrim,.cst-sheet,.cst-sky circle){animation:none}
+@media (prefers-reduced-motion:reduce){.mr :is(.cst-card,.cst-scrim,.cst-sheet,.cst-sky circle){animation:none}}

@@ -25,6 +25,8 @@ import { FriendAlerts } from "./components/theatre/FriendAlerts";
 import { LaunchTakeover, SessionRecap } from "./components/theatre/Session";
 import { PAGES } from "./lib/pages";
 import { splitNav } from "./lib/theatre";
+import { AchievementWatcher } from "./components/achievements/Watcher";
+import { ConstellationSync } from "./components/constellation/ConstellationSync";
 
 const Discover = lazy(PAGES.discover);
 const Favorites = lazy(PAGES.favorites);
@@ -48,6 +50,8 @@ const Performance = lazy(PAGES.performance);
 const Network = lazy(PAGES.network);
 const Party = lazy(PAGES.party);
 const Wrapped = lazy(PAGES.wrapped);
+const Achievements = lazy(PAGES.achievements);
+const Constellation = lazy(PAGES.constellation);
 const PageLoading = () => <div className="page"><Skeleton w={180} h={26} /><Skeleton w="45%" h={12} style={{ marginTop: 12 }} /></div>;
 
 // Beta test builds (installer/build.ps1 -Beta) are marked loudly so nobody mistakes them for a release.
@@ -211,6 +215,8 @@ function Frame() {
         {page === "network" && <Network />}
         {page === "party" && <Party />}
         {page === "wrapped" && <Wrapped />}
+        {page === "achievements" && <Achievements />}
+        {page === "constellation" && <Constellation />}
         {page === "library" && <Library />}
         {page === "favorites" && <Favorites />}
         {page === "friends" && <Friends />}
@@ -236,6 +242,8 @@ function Frame() {
       <MomoBuddy />
       <Boot />
       <FriendAlerts />
+      <AchievementWatcher />
+      <ConstellationSync />
     </div>
   );
 }
