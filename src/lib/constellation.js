@@ -2,6 +2,7 @@
 // What's sent: achievement ids, member-since date and (only if you tick it) your top game. Never names, avatars,
 // playtime, servers, friends or settings; the directory shows names and avatars by asking Roblox for them by id.
 import { ACHIEVEMENT_IDS } from "./achievements.js";
+import { workerFetch } from "./workerFetch.js";
 
 export const CST_URL = "https://moony-bot.exodus-apez.workers.dev/constellation";
 const KEY = "moony:constellationKey";
@@ -27,7 +28,7 @@ export function buildProfile({ unlocked = {}, playtime = {}, showTopGame = false
 
 const MESSAGES = { 403: "Another PC already put this Roblox account in Constellation.", 429: "Saved a moment ago. It updates again in a minute.", 413: "That profile is too big." };
 async function call(path, init = {}) {
-  const r = await fetch(CST_URL + path, { ...init, headers: { "content-type": "application/json", ...(init.method && init.method !== "GET" ? { "x-constellation-secret": secret() } : {}) } });
+  const r = await workerFetch(CST_URL + path, { ...init, headers: { "content-type": "application/json", ...(init.method && init.method !== "GET" ? { "x-constellation-secret": secret() } : {}) } });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { const e = new Error(MESSAGES[r.status] || (r.status === 404 ? "Not in Constellation" : "Constellation didn't answer. Try again later.")); e.status = r.status; throw e; }
   return j;

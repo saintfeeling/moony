@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { ExternalLink, Search, X } from "lucide-react";
+import { ExternalLink, RotateCw, Search, X } from "lucide-react";
 import { useApp } from "../lib/store";
 import { api } from "../lib/bridge";
 import { cleanName } from "../lib/format";
@@ -43,12 +43,33 @@ export function OptIn({ compact = false }) {
   );
 }
 
+// Roles come only from the worker (it keeps the list), so nobody can give themselves one from the app.
+const ROLE = { founder: { label: "Founder", title: "Founder of Moony" } };
+const roleOf = (p) => (ROLE[p?.role] ? p.role : null);
+const pinRoles = (list) => [...list].sort((a, b) => (roleOf(b) ? 1 : 0) - (roleOf(a) ? 1 : 0));
+
+// A silver crescent holding a small three-point crown.
+function FounderMark({ size = 14 }) {
+  const id = useId().replace(/:/g, "");
+  return (
+    <svg className="cst-mark" width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <defs>
+        <linearGradient id={`${id}g`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset=".55" stopColor="#c9ccd6" /><stop offset="1" stopColor="#b9b0e6" /></linearGradient>
+        <mask id={`${id}m`}><rect width="24" height="24" fill="#fff" /><circle cx="16.2" cy="11.6" r="6.6" fill="#000" /></mask>
+      </defs>
+      <circle cx="11.5" cy="15" r="8" fill={`url(#${id}g)`} mask={`url(#${id}m)`} />
+      <path d="M5.2 7.4 4.4 2.6l2.4 1.9L8.6 1.4l1.8 3.1 2.4-1.9-.8 4.8Z" fill={`url(#${id}g)`} />
+    </svg>
+  );
+}
+const RolePill = ({ role }) => (role ? <span className="cst-role" title={ROLE[role].title}><FounderMark size={13} />{ROLE[role].label}</span> : null);
+
 function PlayerCard({ p, onOpen }) {
   const top = showcase(p.top || p.achievements || []).slice(0, 3).map((id) => byAchId[id]).filter(Boolean);
   return (
-    <button className="cst-card" onClick={() => onOpen(p)}>
+    <button className={"cst-card" + (roleOf(p) ? " cst-founder" : "")} onClick={() => onOpen(p)}>
       <span className="cst-av">{p.avatar ? <img src={p.avatar} alt="" loading="lazy" /> : null}</span>
-      <span className="cst-who"><b>{p.displayName || p.name}</b><small>@{p.name}</small></span>
+      <span className="cst-who"><b className={roleOf(p) ? "cst-shimmer" : undefined}>{p.displayName || p.name}</b><small>@{p.name}</small>{roleOf(p) && <RolePill role={roleOf(p)} />}</span>
       <span className="cst-card-foot">
         <span className="cst-mini">{top.length ? top.map((a) => <Badge3D key={a.id} a={a} size={28} />) : <em>No badges yet</em>}</span>
         <span className="cst-count"><b>{p.count}</b> / {ACHIEVEMENTS.length}</span>
@@ -72,12 +93,13 @@ function ProfileSheet({ seed, onClose }) {
   // Portalled to the app frame: the page itself animates with a transform, which would trap a fixed sheet inside it.
   return createPortal(
     <div className="cst-scrim" onClick={onClose}>
-      <aside className="cst-sheet" role="dialog" aria-modal="true" aria-label={`${p.displayName || p.name} in Constellation`} onClick={(e) => e.stopPropagation()}>
+      <aside className={"cst-sheet" + (roleOf(p) ? " cst-founder" : "")} role="dialog" aria-modal="true" aria-label={`${p.displayName || p.name} in Constellation`} onClick={(e) => e.stopPropagation()}>
         <button className="cst-close mr-ic" onClick={onClose} aria-label="Close"><X size={16} /></button>
         <header className="cst-sheet-head">
           <span className="cst-av big">{p.avatar ? <img src={p.avatar} alt="" /> : null}</span>
           <div>
-            <h2>{p.displayName || p.name}</h2>
+            <h2 className={roleOf(p) ? "cst-shimmer" : undefined}>{p.displayName || p.name}</h2>
+            {roleOf(p) && <RolePill role={roleOf(p)} />}
             <small>@{p.name}{since ? ` · On Moony since ${since}` : ""}</small>
           </div>
         </header>
@@ -118,12 +140,12 @@ export default function Constellation() {
 
   const load = useCallback(async (cursor = "") => {
     const mock = devMock();
-    if (mock) { const named = await withNames(mock); setSt({ status: "ready", players: named, next: null, total: named.length }); return; }
+    if (mock) { const named = await withNames(mock); setSt({ status: "ready", players: pinRoles(named), next: null, total: named.length }); return; }
     try {
       const r = await listConstellation(cursor, sort);
       const named = await withNames(r.players || []);
-      setSt((o) => ({ status: "ready", players: cursor ? [...o.players, ...named] : named, next: r.next, total: r.total }));
-    } catch (e) { setSt((o) => ({ ...o, status: "error", error: e.message })); }
+      setSt((o) => ({ status: "ready", players: pinRoles(cursor ? [...o.players, ...named] : named), next: r.next, total: r.total }));
+    } catch (e) { setSt((o) => ({ ...o, status: "error", error: e?.status ? e.message : null })); } // network errors ("Failed to fetch") get the friendly line
   }, [sort]);
   useEffect(() => { setSt({ status: "loading", players: [], next: null, total: 0 }); load(); }, [load, settings.constellation]);
 
@@ -156,7 +178,7 @@ export default function Constellation() {
       {st.status === "loading" ? (
         <div className="cst-grid">{Array.from({ length: 8 }, (_, i) => <Skeleton key={i} h={150} r={18} />)}</div>
       ) : st.status === "error" && !st.players.length ? (
-        <div className="cst-empty"><Sky /><b>Constellation didn't load</b><small>{st.error}</small><button className="mr-btn2" onClick={() => load()}>Try again</button></div>
+        <div className="cst-empty" role="alert"><Sky /><b>Couldn't reach Constellation</b><small>{st.error || "Check your connection, then try again."}</small><button className="mr-btn2 cst-retry" onClick={() => { setSt({ status: "loading", players: [], next: null, total: 0 }); load(); }}><RotateCw size={14} /> Try again</button></div>
       ) : !st.players.length ? (
         <div className="cst-empty"><Sky /><b>Nobody's up here yet</b><small>Turn on "Show me in Constellation" above and you'll be the first star.</small></div>
       ) : (

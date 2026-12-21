@@ -1,5 +1,6 @@
 // Settings sync through the moony-bot worker. The sync key is a random secret made on this PC;
 // the worker keeps its hash and refuses any other key for that Roblox account.
+import { workerFetch } from "./workerFetch.js";
 export const SYNC_URL = "https://moony-bot.exodus-apez.workers.dev/sync/";
 const KEY = "moony:syncKey";
 
@@ -18,7 +19,7 @@ export const setSyncKey = (k) => localStorage.setItem(KEY, k.trim());
 
 const MESSAGES = { 403: "This account's settings are locked to another sync key. Paste the key from your other PC.", 404: "Nothing saved for this account yet. Save from a PC first.", 413: "Your settings are too big to sync." };
 async function call(userId, init) {
-  const r = await fetch(SYNC_URL + userId, { ...init, headers: { "content-type": "application/json", "x-sync-secret": syncKey() } });
+  const r = await workerFetch(SYNC_URL + userId, { ...init, headers: { "content-type": "application/json", "x-sync-secret": syncKey() } });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(MESSAGES[r.status] || "The sync server had a problem. Try again later.");
   return j;
