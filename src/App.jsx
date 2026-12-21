@@ -4,7 +4,8 @@ import { RotateCcw, WifiOff, X } from "lucide-react";
 import { AppProvider, useApp, ACCENTS } from "./lib/store";
 import { isDesktop } from "./lib/bridge";
 import { cleanName } from "./lib/format";
-import { NAV, OfflineBar, ResizeHandles, Toasts, Tour, useMaximized } from "./components/Shell";
+import { NAV, OfflineBar, ResizeHandles, Toasts, useMaximized } from "./components/Shell";
+import { Setup } from "./components/theatre/Setup";
 import { paletteVars, voiceFor } from "./lib/themes";
 import { playSound } from "./lib/sounds";
 import { Particles } from "./components/Festive";
@@ -221,7 +222,7 @@ function Frame() {
       <RejoinPrompt />
       <SessionRecap />
       <LaunchTakeover />
-      <Tour />
+      <Setup />
       <WhatsNew />
       <div className="eng-stack"><FoundUs /><FeedbackNudge onOpen={() => setFb(true)} /></div>
       {fb && <FeedbackModal onClose={() => setFb(false)} />}

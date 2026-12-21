@@ -1,11 +1,10 @@
 import { IcHome, IcDiscover, IcLibrary, IcFavorites, IcFriends, IcParty, IcServers, IcPerformance, IcNetwork, IcHud, IcTweaks, IcThemes, IcAvatar, IcVersions, IcAccounts, IcSettings } from "./NavIcons";
 import { useEffect, useRef, useState } from "react";
-import { CheckCircle2, ChevronDown, Info, Minus, UserPlus, UsersRound, X, AlertCircle, Gauge, WifiOff } from "lucide-react";
+import { CheckCircle2, ChevronDown, Info, UserPlus, UsersRound, AlertCircle, WifiOff } from "lucide-react";
 import { useApp } from "../lib/store";
 import { win } from "../lib/bridge";
 import { friendly } from "../lib/errors";
-import { Avatar, Img } from "./ui";
-import { Logo } from "./Logo";
+import { Avatar } from "./ui";
 
 export const NAV = [
   { id: "home", label: "Home", icon: IcHome, group: 0, desc: "Pick up where you left off and launch Roblox" },
@@ -25,49 +24,6 @@ export const NAV = [
   { id: "accounts", label: "Accounts", icon: IcAccounts, group: 4, desc: "Sign in and switch accounts" },
   { id: "settings", label: "Settings", icon: IcSettings, group: 4, desc: "Theme, launching, notifications, Discord" },
 ];
-// First-run setup: sign in, pick a few favourite games, choose Boost. Any step can be skipped.
-export function Tour() {
-  const { settings, updateSettings, setPage, launchAs, sorts, isFavorite, toggleFavorite } = useApp();
-  const [step, setStep] = useState(0);
-  if (settings.tourDone) return null;
-  const done = (to) => { updateSettings({ tourDone: true }); if (to) setPage(to); };
-  const games = [...new Map((sorts.data || []).flatMap((x) => x.games || []).map((g) => [g.universeId, g])).values()].slice(0, 12);
-  const steps = [
-    { title: "Sign in to Roblox", text: "Moony uses Roblox's own sign-in page, so it never sees your password. Signing in lets you join friends and save favourites to your account.",
-      body: launchAs
-        ? <p className="setup-ok"><CheckCircle2 size={18} /> Signed in as <b>{launchAs.displayName}</b></p>
-        : <button className="btn primary" onClick={() => done("accounts")}><UserPlus size={15} /> Sign in</button> },
-    { title: "Pick games you like", text: "Tap a few. They go in Favorites so they're one click away.",
-      body: <div className="setup-games">{games.length ? games.map((g) => (
-        <button key={g.universeId} className={"setup-game" + (isFavorite(g.universeId) ? " on" : "")} aria-pressed={isFavorite(g.universeId)} onClick={() => toggleFavorite(g)} title={g.name}>
-          <Img src={g.icon} alt="" /><span className="ellipsis">{g.name}</span>{isFavorite(g.universeId) && <CheckCircle2 size={16} className="setup-tick" />}
-        </button>)) : <p className="setup-muted">Games are still loading. You can add favourites later with the heart on any game.</p>}</div> },
-    { title: "Make Roblox run smoother?", text: "Boost gives Roblox priority on your PC while you play. You can change this any time on the Boost FPS page.",
-      body: <div className="setup-choice">
-        <button className={"setup-opt" + (settings.boost ? " on" : "")} onClick={() => updateSettings({ boost: true })}><Gauge size={18} /><b>Turn on Boost</b><small>Recommended for most PCs</small></button>
-        <button className={"setup-opt" + (!settings.boost ? " on" : "")} onClick={() => updateSettings({ boost: false })}><Minus size={18} /><b>Not now</b><small>Keep Windows' normal settings</small></button>
-      </div> },
-  ];
-  const cur = steps[step], last = step === steps.length - 1;
-  return (
-    <div className="tour-root" onMouseDown={(e) => e.target === e.currentTarget && done()}>
-      <div className="tour setup" role="dialog" aria-modal="true" aria-labelledby="setup-h">
-        <div className="setup-top"><Logo size={24} /><span>Welcome to Moony</span><small>Step {step + 1} of {steps.length}</small></div>
-        <div className="setup-dots" aria-hidden>{steps.map((_, i) => <i key={i} className={i <= step ? "on" : ""} />)}</div>
-        <h2 id="setup-h">{cur.title}</h2>
-        <p>{cur.text}</p>
-        <div className="setup-body">{cur.body}</div>
-        <div className="tour-actions">
-          <button className="btn ghost" onClick={() => done()}>Skip setup</button>
-          <span className="grow" />
-          {step > 0 && <button className="btn ghost" onClick={() => setStep(step - 1)}>Back</button>}
-          <button className="btn primary" onClick={() => (last ? done("home") : setStep(step + 1))}>{last ? "Start playing" : "Next"}</button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export function useMaximized() {
   const [max, setMax] = useState(false);
   useEffect(() => {
