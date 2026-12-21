@@ -19,6 +19,7 @@ import { FriendsPanel } from "./components/theatre/FriendsPanel";
 import { SearchOverlay } from "./components/theatre/SearchOverlay";
 import Home from "./pages/Home";
 import { Boot } from "./components/Boot";
+import { FriendAlerts } from "./components/theatre/FriendAlerts";
 import { PAGES } from "./lib/pages";
 import { splitNav } from "./lib/theatre";
 
@@ -122,11 +123,13 @@ function Frame() {
   useEffect(() => {
     const onDown = (e) => {
       const s = sound.current; if (!s.on) return;
-      const el = e.target.closest?.('[role="switch"], [role="radio"], [role="tab"], .sb-item, .btn, .th-card');
+      const el = e.target.closest?.('[role="switch"], [role="radio"], [role="tab"], .sb-item, .btn, .th-card, .mr-btn, .mr-btn2, .mr-tab, .mr-ic, .mr-tile');
       if (el && !el.disabled && !el.closest("[data-nosound]")) playSound(s.voice, el.matches('[role="switch"], [role="radio"]') ? "toggle" : "tap", s.vol);
     };
+    const onSfx = (e) => { const s = sound.current; if (s.on) playSound(s.voice, e.detail, s.vol); };
     document.addEventListener("pointerdown", onDown, true);
-    return () => document.removeEventListener("pointerdown", onDown, true);
+    window.addEventListener("moony:sfx", onSfx);
+    return () => { document.removeEventListener("pointerdown", onDown, true); window.removeEventListener("moony:sfx", onSfx); };
   }, []);
   // A game with its own crosshair keeps in-game crosshair edits to itself.
   const hudNow = useRef(null); hudNow.current = { hud: settings.hud, u: nowPlaying?.universeId };
@@ -226,6 +229,7 @@ function Frame() {
       <ResizeHandles />
       <MomoBuddy />
       <Boot />
+      <FriendAlerts />
     </div>
   );
 }

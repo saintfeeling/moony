@@ -10,6 +10,9 @@ if (store) setTimeout(() => { try { prune(store); } catch { /* storage blocked *
 /** The last saved copy of a call, whatever its age (for showing something instantly on start). */
 export const cachedCopy = (method, ...args) => (store ? read(store, keyOf(method, args))?.data ?? null : null);
 
+/** The same call without the cache, for numbers that should be live. */
+export const apiFresh = (method, ...args) => rawApi(method, ...args);
+
 export function api(method, ...args) {
   return store ? cached(store, method, args, () => rawApi(method, ...args), netEvent) : rawApi(method, ...args);
 }

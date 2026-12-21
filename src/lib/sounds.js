@@ -44,6 +44,9 @@ const VOICES = {
 };
 export const SOUND_VOICES = Object.keys(VOICES);
 
+// Ask App to play a sound with the user's voice and volume (it stays silent when UI sounds are off).
+export const sfx = (kind) => window.dispatchEvent(new CustomEvent("moony:sfx", { detail: kind }));
+
 export function playSound(voice, kind, volume = 0.6) {
   try {
     const c = audio(), v = VOICES[voice] || VOICES.chime;

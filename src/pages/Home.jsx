@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
-import { Play, Server, Info, RotateCw } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Play, Server, Info, RotateCw, TrendingUp, TrendingDown } from "lucide-react";
 import { useApp, useAsync } from "../lib/store";
-import { api } from "../lib/bridge";
+import { api, apiFresh } from "../lib/bridge";
+import { sfx } from "../lib/sounds";
 import { cleanName, compact } from "../lib/format";
 import { pickHero } from "../lib/theatre";
 import { Avatar } from "../components/ui";
@@ -9,11 +10,28 @@ import { NewsBanner } from "../components/Community";
 import { GameDock } from "../components/theatre/GameDock";
 
 const popularOf = (sorts) => sorts.find((s) => s.id === "top-playing-now")?.games ?? [];
+const greeting = () => { const h = new Date().getHours(); return h < 5 ? "Up late" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; };
+
+// A number that glides to its new value instead of jumping.
+function Count({ n }) {
+  const [shown, setShown] = useState(n);
+  const from = useRef(n);
+  useEffect(() => {
+    const a = from.current, t0 = performance.now();
+    let raf;
+    const step = (t) => { const k = Math.min(1, (t - t0) / 900), v = a + (n - a) * (1 - (1 - k) ** 3); setShown(v); from.current = v; if (k < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [n]);
+  return compact(Math.round(shown));
+}
+
 const names = (fs) => fs.length === 1 ? fs[0].displayName : fs.length === 2 ? `${fs[0].displayName} and ${fs[1].displayName}` : `${fs[0].displayName}, ${fs[1].displayName} and ${fs.length - 2} more`;
 
 // Theatre Home: one game fills the window, your games sit in a dock along the bottom.
 export default function Home() {
-  const { friends, recent, sorts, loadSorts, play, joinFriend, openGame, setHeroArt } = useApp();
+  const { friends, recent, sorts, loadSorts, play, joinFriend, openGame, setHeroArt, launchAs, settings } = useApp();
+  const still = !!settings.reduceMotion;
   const popular = popularOf(sorts.data);
   const hero = useMemo(() => pickHero({ friends: friends.data, recent, popular }), [friends.data, recent, popular]);
   const [picked, setPicked] = useState(null);
@@ -29,38 +47,62 @@ export default function Home() {
     const id = game?.universeId || (game?.placeId ? await api("placeUniverse", game.placeId).catch(() => null) : null);
     return id ? api("gameMedia", id) : [];
   }, [game?.universeId, game?.placeId]);
-  const art = media.data?.[0] || game?.banner || null;
-  const [failed, setFailed] = useState(null);
-  const showArt = art && failed !== art;
-  useEffect(() => { setHeroArt(showArt ? art : null); }, [art, showArt, setHeroArt]);
+  // The hero slowly drifts through the game's screenshots, crossfading every few seconds.
+  const [failed, setFailed] = useState([]);
+  const shots = useMemo(() => [...(media.data?.length ? media.data : game?.banner ? [game.banner] : [])].filter((u) => !failed.includes(u)).slice(0, 6), [media.data, game?.banner, failed]);
+  const [slide, setSlide] = useState(0);
+  useEffect(() => { setSlide(0); }, [game?.universeId]);
+  useEffect(() => {
+    if (still || shots.length < 2) return;
+    const t = setInterval(() => { if (!document.hidden) setSlide((i) => (i + 1) % shots.length); }, 7000);
+    return () => clearInterval(t);
+  }, [shots.length, still]);
+  const art = shots[0] || null;
+  useEffect(() => { setHeroArt(art); }, [art, setHeroArt]);
+
+  // Players right now, refreshed every 30 seconds, with the direction it moved.
+  const [live, setLive] = useState(null);
+  useEffect(() => {
+    setLive(null);
+    const id = game?.universeId;
+    if (!id) return;
+    let on = true;
+    const load = () => !document.hidden && apiFresh("gameDetails", id).then((d) => on && d?.playing != null && setLive((p) => ({ n: d.playing, dir: p ? Math.sign(d.playing - p.n) : 0 }))).catch(() => {});
+    load();
+    const t = setInterval(load, 30000);
+    return () => { on = false; clearInterval(t); };
+  }, [game?.universeId]);
+  const go = (fn) => () => { sfx("start"); fn(); };
   useEffect(() => () => setHeroArt(null), [setHeroArt]); // no lingering art behind other pages
 
   const name = game ? cleanName(game.name || "") : "";
-  const eyebrow = kind === "friends" ? `Your friends are here · ${fs.length} online` : kind === "recent" ? "Jump back in" : game?.playing ? `Popular right now · ${compact(game.playing)} playing` : "Popular right now";
+  const eyebrow = kind === "friends" ? `Your friends are here · ${fs.length} online` : kind === "recent" ? "Jump back in" : game?.playing && !live ? `Popular right now · ${compact(game.playing)} playing` : "Popular right now";
 
   return (
     <div className="page mr-home">
       <div className="mr-hero-bg" aria-hidden>
-        {showArt && <img key={art} className="mr-hero-art" src={art} alt="" draggable={false} onError={() => setFailed(art)} />}
+        {shots.map((u, i) => <img key={u} className={"mr-hero-art" + (i === slide % shots.length ? " on" : "")} src={u} alt="" draggable={false} onError={() => setFailed((f) => [...f, u])} />)}
       </div>
       <div className="mr-hero-fade" aria-hidden />
       <div className="mr-home-news"><NewsBanner /></div>
       <section className="mr-hero" aria-busy={!game} key={game?.universeId}>
         {game ? <>
+          <div className="mr-hero-greet">{greeting()}{launchAs?.displayName ? `, ${launchAs.displayName}` : ""}</div>
           <div className="mr-lbl mr-hero-eyebrow">{eyebrow}</div>
           <h1 className="mr-title mr-hero-title">{name}</h1>
           {fs.length > 0 && (
             <div className="mr-hero-friends">
-              <span className="mr-stack">{fs.slice(0, 3).map((f) => <Avatar key={f.id} src={f.avatar} size={30} alt={f.displayName} />)}</span>
+              <span className="mr-stack">{fs.slice(0, 3).map((f) => <Avatar key={f.id} src={f.avatar} size={30} alt={f.displayName} status={2} />)}</span>
               <span>{names(fs)} {fs.length === 1 ? "is" : "are"} playing</span>
             </div>
           )}
+          {live && <div className="mr-hero-live" aria-label={`${live.n} playing now`}><i className="mr-live-dot" /><b><Count n={live.n} /></b> playing now{live.dir > 0 ? <TrendingUp size={14} className="up" /> : live.dir < 0 ? <TrendingDown size={14} className="down" /> : null}</div>}
           <div className="mr-hero-btns">
             {kind === "friends" ? <>
-              <button className="mr-btn mr-hero-main" onClick={() => joinFriend(fs[0])}><Play size={17} fill="currentColor" />Join friends</button>
-              <button className="mr-btn2" onClick={() => play(game)}>Play solo</button>
+              <button className="mr-btn mr-hero-main" onClick={go(() => joinFriend(fs[0]))}><Play size={17} fill="currentColor" />Join friends</button>
+              <button className="mr-btn2" onClick={go(() => play(game))}>Play solo</button>
             </> : <>
-              <button className="mr-btn mr-hero-main" onClick={() => play(game)}><Play size={17} fill="currentColor" />Play</button>
+              <button className="mr-btn mr-hero-main" onClick={go(() => play(game))}><Play size={17} fill="currentColor" />Play</button>
               {kind === "recent"
                 ? <button className="mr-btn2" onClick={() => openGame({ ...game, tab: "servers" })}><Server size={16} />Servers</button>
                 : <button className="mr-btn2" onClick={() => openGame(game)}><Info size={16} />Details</button>}
