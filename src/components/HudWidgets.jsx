@@ -15,6 +15,7 @@ export const WIDGETS = {
   pinggraph: { label: "Ping graph", desc: "Ping over the last minute as a small line", group: "PC", isNew: true },
   system: { label: "CPU and RAM", desc: "How busy your PC is, with bars", group: "PC" },
   gauges: { label: "CPU and RAM rings", desc: "The same numbers as two round gauges", group: "PC", isNew: true },
+  stats: { label: "Stats strip", desc: "Ping, CPU, RAM and session time on one thin line", group: "PC", isNew: true },
   signal: { label: "Connection", desc: "Signal bars from your ping, like a phone", group: "PC", isNew: true },
   battery: { label: "Battery", desc: "Laptop battery level and charging", group: "PC" },
   music: { label: "Now playing", desc: "The song your PC is playing, compact", group: "Music", isNew: true },
@@ -40,6 +41,7 @@ const ICON = {
   globe: "M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z",
   users: "M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM21 20v-1a4 4 0 0 0-3-3.9M16 4.1a3.5 3.5 0 0 1 0 6.8",
   cal: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4", wifi: "M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01",
+  pulse: "M3 12h4l3-8 4 16 3-8h4",
   eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z", tag: "M3 12V4h8l9 9-8 8-9-9ZM7.5 8h.01",
 };
 const Ic = ({ n }) => <span className="hw-ic"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d={ICON[n]} /></svg></span>;
@@ -91,6 +93,11 @@ export function HudWidget({ id, state, demo, opts = {} }) {
     case "signal": {
       const ms = demo ? 42 : state?.ping, lvl = ms == null || ms < 0 ? 0 : ms < 60 ? 4 : ms < 110 ? 3 : ms < 180 ? 2 : 1;
       return <Tile label={L ? "Connection" : null} icon="wifi" cls={"hw-signal l" + lvl}><span className="hw-bars">{[1, 2, 3, 4].map((n) => <i key={n} className={n <= lvl ? "on" : ""} />)}</span><b>{ms == null ? "…" : ms < 0 ? "Offline" : ms + " ms"}</b></Tile>;
+    }
+    case "stats": {
+      const cpu = state?.system?.cpu ?? (demo ? 23 : null), ram = state?.system?.ram ?? (demo ? 61 : null), ms = demo ? 42 : state?.ping;
+      const cells = [["Ping", ms == null ? "…" : ms < 0 ? "Off" : ms + " ms", pingClass(ms)], ["CPU", cpu == null ? "…" : cpu + "%", cpu > 85 ? "bad" : ""], ["RAM", ram == null ? "…" : ram + "%", ram > 85 ? "bad" : ""], ["Time", fmt(t - (now?.startedAt || t)), ""]];
+      return <div className="hw hw-stats">{cells.map(([k, v, c]) => <span key={k} className={c}>{L && <small>{k}</small>}<b>{v}</b></span>)}</div>;
     }
     case "system": {
       const cpu = state?.system?.cpu ?? (demo ? 23 : 0), ram = state?.system?.ram ?? (demo ? 61 : 0);
@@ -196,7 +203,7 @@ function Ring({ label, v }) {
 
 const pingClass = (ms) => (ms == null || ms < 0 ? "" : ms < 80 ? "good" : ms < 160 ? "ok" : "bad");
 function PingWidget({ ms, L }) {
-  return <div className={"hw hw-ping " + pingClass(ms)}>{L && <small>Ping</small>}<b>{ms == null ? "…" : ms < 0 ? "Offline" : ms + " ms"}</b></div>;
+  return <Tile label="Ping" icon="pulse" showLabel={L} cls={"hw-ping " + pingClass(ms)}><b>{ms == null ? "…" : ms < 0 ? "Offline" : ms + " ms"}</b></Tile>;
 }
 
 // Keeps the last 30 readings (one every few seconds) and draws them as a line.

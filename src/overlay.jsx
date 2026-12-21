@@ -6,6 +6,7 @@ import { HUD_STYLES, HudWidget } from "./components/HudWidgets";
 import { Crosshair } from "./components/Crosshair";
 import { listen } from "@tauri-apps/api/event";
 import { Logo } from "./components/Logo";
+import { anchorVars } from "./components/hud/layouts";
 
 const ipc = (channel, ...args) => window.__TAURI_INTERNALS__?.invoke("ipc", { channel, args }).catch(() => null);
 if (window.__TAURI_INTERNALS__ && !window.moonyOverlay) window.moonyOverlay = {
@@ -74,7 +75,7 @@ function Hud() {
       {Object.entries(widgets).filter(([, w]) => w.on).map(([id, w0]) => {
         const w = drag?.id === id ? { ...w0, x: drag.x, y: drag.y } : w0;
         return (
-          <div key={id} className={"hud-place" + (sel === id ? " sel" : "") + (drag?.id === id ? " dragging" : "")} style={{ left: `${w.x}%`, top: `${w.y}%`, "--w-scale": w.scale || 1, opacity: w.opacity ?? 1 }} onPointerDown={startDrag(id)}>
+          <div key={id} className={"hud-place" + (sel === id ? " sel" : "") + (drag?.id === id ? " dragging" : "")} style={{ left: `${w.x}%`, top: `${w.y}%`, ...anchorVars(w), "--w-scale": w.scale || 1, opacity: w.opacity ?? 1 }} onPointerDown={startDrag(id)}>
             <HudWidget id={id} state={state} opts={w} demo={editing} />
           </div>
         );

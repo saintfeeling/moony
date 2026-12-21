@@ -1,0 +1,85 @@
+/* In-game overlay page, v5 Rework. Builds on the .hx2 rules in rework.css. */
+.mr .hx2-grid{grid-template-columns:minmax(0,1fr) 360px;gap:18px}
+.mr .hx2-stagewrap{display:flex;flex-direction:column;gap:0;padding:10px;border-radius:14px;background:var(--p1);border:1px solid var(--ln)}
+.mr .hx2-stage{border-radius:9px;border-color:rgba(255,255,255,.06);box-shadow:0 0 0 1px #000 inset}
+.mr .hx2-bg{filter:brightness(.62) saturate(.9)}
+/* Mock game scene when there's no game art: a baseplate world at dusk */
+.mr .hx2-bg.scene{opacity:1;filter:none;background:
+  linear-gradient(180deg,transparent 58%,rgba(0,0,0,.35) 100%),
+  repeating-linear-gradient(90deg,transparent 0 9%,rgba(0,0,0,.08) 9% 9.2%),
+  linear-gradient(180deg,#3b3b42 0,#55555e 42%,#2a2a2f 42.4%,#3a3a40 58%,#202024 100%)}
+.mr .hx2-bg.scene::after{content:"";position:absolute;left:58%;bottom:30%;width:14%;height:22%;background:linear-gradient(90deg,#2d2d33 0 50%,#26262b 50%)}
+.mr .hx2-under{margin-top:10px}
+.mr .hx2-chip{border-radius:8px;height:28px;padding:0 11px}
+.mr .hx2-hint{margin:10px 2px 2px;line-height:1.45}
+
+.mr .hp-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:10px 22px;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--ln)}
+.mr .hp-ctl{display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:600;color:var(--t2)}
+.mr .hp-ctl > span:first-child{flex:none;min-width:52px}
+.mr .hp-ctl.grow .slider{flex:1;min-width:0}
+.mr .hp-ctl:nth-child(2){justify-content:flex-end}
+.mr .hp-corners{display:flex;gap:4px}
+/* Each layout button is a tiny screen showing where the widgets go */
+.mr .hp-corner{position:relative;width:34px;height:22px;padding:0;border-radius:5px;border:1px solid rgba(255,255,255,.12);background:var(--p2);cursor:pointer;transition:border-color .12s,background-color .12s}
+.mr .hp-corner:hover{border-color:rgba(255,255,255,.4);background:var(--p3)}
+.mr .hp-corner:active{transform:scale(.94)}
+.mr .hp-corner i{position:absolute;width:9px;height:9px;border-radius:2px;background:#fafafa;box-shadow:0 0 0 0 transparent}
+.mr .hp-corner.c-tl i{left:3px;top:3px;height:12px;background:linear-gradient(#fafafa 0 3px,transparent 3px 5px,#fafafa 5px 8px,transparent 8px 10px,#a1a1aa 10px)}
+.mr .hp-corner.c-tr i{right:3px;top:3px;height:12px;background:linear-gradient(#fafafa 0 3px,transparent 3px 5px,#fafafa 5px 8px,transparent 8px 10px,#a1a1aa 10px)}
+.mr .hp-corner.c-bl i{left:3px;bottom:3px;height:12px;background:linear-gradient(#a1a1aa 0 2px,transparent 2px 4px,#fafafa 4px 7px,transparent 7px 9px,#fafafa 9px)}
+.mr .hp-corner.c-br i{right:3px;bottom:3px;height:12px;background:linear-gradient(#a1a1aa 0 2px,transparent 2px 4px,#fafafa 4px 7px,transparent 7px 9px,#fafafa 9px)}
+.mr .hp-corner.c-top i{left:4px;right:4px;top:3px;width:auto;height:3px;background:repeating-linear-gradient(90deg,#fafafa 0 5px,transparent 5px 8px)}
+.mr .hp-corner.c-bottom i{left:4px;right:4px;bottom:3px;width:auto;height:3px;background:repeating-linear-gradient(90deg,#fafafa 0 5px,transparent 5px 8px)}
+
+/* Side panel */
+.mr .hx2-side{gap:12px;padding:12px;border-radius:14px;background:var(--p1);border-color:var(--ln)}
+.mr .hx2-side .hx2-tabs{display:grid;width:100%;grid-template-columns:repeat(3,1fr);padding:3px;border-radius:9px;background:var(--bg);border:1px solid var(--ln)}
+.mr .hx2-side .hx2-tabs button{border-radius:7px;height:30px;padding:0 8px}
+.mr .hx2-side .hx2-tabs button.on{background:#fafafa;color:#09090b}
+.mr .hx2-insp{border-radius:10px;border-color:rgba(255,255,255,.2);background:var(--p2)}
+.mr .hp-look-note{margin:2px 0 0;font-size:12px;color:var(--t3)}
+
+/* Widget picker */
+.mr .hp-list{display:flex;flex-direction:column;gap:14px}
+.mr .hp-group{display:flex;flex-direction:column;gap:6px}
+.mr .hp-group h4{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 2px;font:700 15px/1.2 "Space Grotesk Variable","Space Grotesk",sans-serif;color:var(--tx)}
+.mr .hp-group h4 span{font:500 12px Inter,sans-serif;color:var(--t3)}
+.mr .hp-card{display:grid;grid-template-columns:118px minmax(0,1fr) auto;align-items:center;gap:12px;padding:6px 10px 6px 6px;border-radius:10px;background:var(--bg);border:1px solid var(--ln);cursor:default;transition:border-color .12s,background-color .12s}
+.mr .hp-card.on{cursor:pointer;background:var(--p2)}
+.mr .hp-card.on:hover{border-color:rgba(255,255,255,.16)}
+.mr .hp-card.sel{border-color:#fafafa}
+.mr .hp-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mr .hp-txt b{display:flex;align-items:center;gap:6px;font:600 13px Inter,sans-serif}
+.mr .hp-txt b em{font-style:normal;font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px;background:#fafafa;color:#09090b}
+.mr .hp-txt small{font-size:11.5px;line-height:1.35;color:var(--t3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* The little preview: a dark game-ish tile with the real widget scaled down */
+.mr .hp-mini{position:relative;display:grid;place-items:center;height:58px;border-radius:7px;overflow:hidden;background:linear-gradient(180deg,#3a3a40,#232327 60%,#1a1a1d);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.mr .hp-mini-root{position:absolute !important;inset:50% auto auto 50% !important;display:inline-flex;width:max-content;transform:translate(-50%,-50%) scale(.78);pointer-events:none}
+.mr .hp-mini-root.big{transform:translate(-50%,-50%) scale(.5)}
+.mr .hp-card:not(.on) .hp-mini-root{opacity:.45;filter:grayscale(1)}
+.mr .hp-card.na{grid-template-columns:118px minmax(0,1fr);border-style:dashed;background:transparent}
+.mr .hp-mini.na{color:var(--t3);background:var(--p1)}
+.mr .hp-viz-still{flex-direction:row;align-items:flex-end;gap:3px;height:60px;width:240px}
+.mr .hp-viz-still i{flex:1;border-radius:2px;background:var(--hud-acc)}
+
+@media (max-width:1200px){
+  .mr .hx2-grid{grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+  .mr .hx2-side{position:sticky;top:0;max-height:calc(100vh - 140px)}
+  .mr .hp-card{grid-template-columns:92px minmax(0,1fr) auto;gap:10px}
+  .mr .hp-card.na{grid-template-columns:92px minmax(0,1fr)}
+  .mr .hp-mini{height:50px}
+  .mr .hp-mini-root{transform:translate(-50%,-50%) scale(.64)}
+  .mr .hp-mini-root.big{transform:translate(-50%,-50%) scale(.4)}
+  .mr .hp-controls{grid-template-columns:1fr}
+  .mr .hp-ctl:nth-child(2){justify-content:flex-start}
+}
+@media (max-width:860px){
+  .mr .hx2-grid{grid-template-columns:1fr}
+  .mr .hx2-side{position:static;max-height:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .mr .hp-card,.mr .hp-corner{transition:none}
+  .mr .hp-corner:active{transform:none}
+}
+/* Same placement maths as the real overlay (hud.css): anchor side, overall size and widget size */
+.mr .hx2-stage .hud-widget-pos{transform:translate(var(--ax,-50%),-50%) scale(calc(var(--hud-scale,1) * var(--w-scale,1)));transform-origin:var(--ao,50%) 50%}
