@@ -1,0 +1,63 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+html, body { margin: 0; background: transparent; }
+body.sheet { background: #1a1d24; padding: 30px; display: flex; flex-wrap: wrap; gap: 30px; font: 14px sans-serif; color: #ccd; }
+.cell { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.cell .s { display: flex; gap: 10px; align-items: center; }
+svg { display: block; }
+</style></head><body>
+<script>
+// Moony role icons. Same rules everywhere: brand gradient, the -14° slant from the logo,
+// fat strokes so they still read at 16px next to a name.
+const G = {
+  moon: ["#f2f6ff", "#a6c8ff", "#4a78ee"],
+  gold: ["#fff6d6", "#ffd36a", "#f09a2a"],
+  pink: ["#ffe3fb", "#ff9de9", "#d65cf0"],
+  mint: ["#e6fff6", "#7ff0c8", "#22b38a"],
+  silver: ["#ffffff", "#d7deea", "#8e9bb5"],
+  sun: ["#fff3e0", "#ffb86b", "#ff6a3d"],
+  red: ["#ffe1e1", "#ff8a8a", "#e0443e"],
+};
+const SK = 'transform="translate(4 0) skewX(-14)"';
+const I = {
+  // the logo mark: three bars
+  moony: { g: "moon", d: `<g ${SK}><rect x="4" y="5" width="6" height="22" rx="3"/><rect x="13" y="5" width="6" height="22" rx="3"/><rect x="22" y="5" width="6" height="22" rx="3"/></g>` },
+  // crown built from the same bars
+  founder: { g: "gold", d: `<g ${SK}><path d="M3 11 L9 16 L16 5 L23 16 L29 11 L27 24 H5 Z" stroke-linejoin="round" stroke="url(#g)" stroke-width="2.5"/><rect x="5" y="25.5" width="22" height="3.5" rx="1.75"/></g>` },
+  // </> brackets
+  developer: { g: "moon", d: `<g fill="none" stroke="url(#g)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8 L3 16 L10 24"/><path d="M22 8 L29 16 L22 24"/><path d="M19 5 L13 27"/></g>` },
+  // chat bubble with a heart: someone is there to help
+  support: { g: "mint", d: `<path d="M6 4 H26 A4 4 0 0 1 30 8 V20 A4 4 0 0 1 26 24 H14 L7 29.5 V24 H6 A4 4 0 0 1 2 20 V8 A4 4 0 0 1 6 4 Z"/><path fill="#0b1a16" d="M16 19.5 C11 16 10 14 10 12.3 C10 10.6 11.3 9.4 12.8 9.4 C14.1 9.4 15.2 10.2 16 11.4 C16.8 10.2 17.9 9.4 19.2 9.4 C20.7 9.4 22 10.6 22 12.3 C22 14 21 16 16 19.5 Z"/>` },
+  // wrench
+  workers: { g: "moon", d: `<path transform="rotate(45 16 16)" d="M13 3.5 A6.5 6.5 0 0 0 10 15.2 V27.5 A3 3 0 0 0 16 27.5 H16 A3 3 0 0 0 22 27.5 V15.2 A6.5 6.5 0 0 0 19 3.5 V9.5 H13 Z"/>` },
+  // two linked rings
+  partner: { g: "moon", d: `<g fill="none" stroke="url(#g)" stroke-width="4"><rect x="2.5" y="9" width="17" height="14" rx="7" transform="skewX(-14) translate(4 0)"/><rect x="12.5" y="9" width="17" height="14" rx="7" transform="skewX(-14) translate(4 0)"/></g>` },
+  // crescent with a spark: boosters keep the moon lit
+  booster: { g: "pink", d: `<path d="M17.5 3.5 A12.5 12.5 0 1 0 28.5 21 A10 10 0 1 1 17.5 3.5 Z"/><path d="M24 2 L25.6 6.4 L30 8 L25.6 9.6 L24 14 L22.4 9.6 L18 8 L22.4 6.4 Z"/>` },
+  // bell
+  updates: { g: "moon", d: `<path d="M16 3 C21.5 3 24.5 7.2 24.5 12.5 V18.5 L28 23.5 H4 L7.5 18.5 V12.5 C7.5 7.2 10.5 3 16 3 Z"/><path d="M12 25.5 H20 A4 4 0 0 1 12 25.5 Z"/>` },
+  // flask
+  beta: { g: "mint", d: `<path d="M11 3 H21 V5.5 H19.5 V12 L28 26 A2.5 2.5 0 0 1 25.8 29.5 H6.2 A2.5 2.5 0 0 1 4 26 L12.5 12 V5.5 H11 Z"/><path fill="#0b1a16" opacity=".55" d="M9.2 21 H22.8 L25.6 25.8 A.8 .8 0 0 1 25 27 H7 A.8 .8 0 0 1 6.4 25.8 Z"/>` },
+  // level roles: the moon fills as you chat
+  lv1: { g: "silver", d: `<path d="M20 3 A13 13 0 1 0 29 23 A10.5 10.5 0 1 1 20 3 Z"/>` },
+  lv2: { g: "moon", d: `<circle cx="16" cy="16" r="12.5" fill="none" stroke="url(#g)" stroke-width="2.5"/><path d="M16 3.5 A12.5 12.5 0 0 1 16 28.5 Z"/>` },
+  lv3: { g: "gold", d: `<circle cx="16" cy="16" r="13"/><circle cx="11.5" cy="12" r="2.6" fill="#000" opacity=".12"/><circle cx="19.5" cy="19.5" r="3.6" fill="#000" opacity=".12"/><circle cx="20" cy="10" r="1.6" fill="#000" opacity=".12"/>` },
+  lv4: { g: "pink", d: `<circle cx="16" cy="16" r="14.5" fill="none" stroke="url(#g)" stroke-width="2.6" stroke-dasharray="3 3.2"/><circle cx="16" cy="16" r="9.5"/><circle cx="19" cy="14" r="7.6" fill="#141824"/>` },
+  // emojis
+  e_bolt: { g: "gold", d: `<path d="M19 2 L6 18 H14.5 L12 30 L26 12.5 H17.5 Z" stroke="url(#g)" stroke-width="1.5" stroke-linejoin="round"/>` },
+  e_boost: { g: "mint", d: `<g ${SK}><path d="M16 4 L27 15 H21 V28 H11 V15 H5 Z" stroke="url(#g)" stroke-width="1.5" stroke-linejoin="round"/></g>` },
+  e_ping: { g: "mint", d: `<g ${SK}><rect x="3" y="20" width="5" height="9" rx="2"/><rect x="10" y="14" width="5" height="15" rx="2"/><rect x="17" y="8" width="5" height="21" rx="2"/><rect x="24" y="2" width="5" height="27" rx="2"/></g>` },
+  e_gg: { g: "moon", d: `<text x="16" y="23.5" text-anchor="middle" font-family="Arial Black, Arial" font-weight="900" font-size="19" font-style="italic" letter-spacing="-1">GG</text>` },
+  e_heart: { g: "pink", d: `<path d="M16 28 C5 20 2.5 15 2.5 10.5 C2.5 6.5 5.6 3.5 9.4 3.5 C12.2 3.5 14.6 5.2 16 7.6 C17.4 5.2 19.8 3.5 22.6 3.5 C26.4 3.5 29.5 6.5 29.5 10.5 C29.5 15 27 20 16 28 Z"/>` },
+  e_check: { g: "mint", d: `<circle cx="16" cy="16" r="14"/><path d="M9.5 16.5 L14 21 L23 11" fill="none" stroke="#0b1a16" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>` },
+  e_lag: { g: "red", d: `<g ${SK}><rect x="3" y="20" width="5" height="9" rx="2"/><rect x="10" y="14" width="5" height="15" rx="2" opacity=".25"/><rect x="17" y="8" width="5" height="21" rx="2" opacity=".25"/><rect x="24" y="2" width="5" height="27" rx="2" opacity=".25"/></g>` },
+  e_moon: { g: "moon", d: `<path d="M19 2.5 A13.5 13.5 0 1 0 29.5 22.5 A11 11 0 1 1 19 2.5 Z"/><circle cx="25" cy="7" r="1.6"/><circle cx="28.5" cy="13" r="1.1"/>` },
+};
+let n = 0; const svg = (k, px) => { const c = G[I[k].g], id = "g" + n++;
+  return `<svg width="${px}" height="${px}" viewBox="0 0 32 32"><defs><linearGradient id="${id}" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="${c[0]}"/><stop offset=".45" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient></defs><g fill="url(#${id})">${I[k].d.replaceAll("url(#g)", `url(#${id})`)}</g></svg>`; };
+const q = new URLSearchParams(location.search).get("i");
+if (q) document.body.innerHTML = svg(q, 128);
+else { document.body.className = "sheet";
+  document.body.innerHTML = Object.keys(I).map((k) => `<div class="cell"><div class="s">${svg(k, 128)}${svg(k, 32)}${svg(k, 18)}</div>${k}</div>`).join(""); }
+window.ICONS = Object.keys(I);
+</script></body></html>

@@ -13,13 +13,18 @@
 <meta property="og:description" content="Answers about Moony's safety, installing, Boost mode and uninstalling.">
 <meta property="og:image" content="https://moonylauncher.xyz/img/og.jpg?v=6">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0e0f13">
+<meta name="theme-color" content="#09090b">
 <link rel="icon" href="img/mark.svg?v=6" type="image/svg+xml"><link rel="icon" href="img/icon.png?v=6">
+
+
+
+
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
-<link rel="stylesheet" href="brand.css?v=2">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/sg700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="v5.css?v=1">
 </head>
 <body>
 <svg class="defs" aria-hidden="true" width="0" height="0"><defs>
@@ -28,19 +33,20 @@
 </defs></svg>
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav">
-  <a class="nav-logo" href="index.html" aria-label="Moony home"><svg class="wm" viewBox="0 161 5174 859" fill="currentColor" role="img" aria-label="Moony"><g transform="translate(0 165) scale(0.9942) translate(-138 -138)"><path d="M853.6 483.2A365.8 365.8 0 1 1 610.7 155.3A224.2 224.2 0 0 0 853.6 483.2Z" fill-rule="evenodd" transform="rotate(-12 500 500)"/></g><path d="M25 247H254L272 359Q273 357 275 355Q312 293 367.0 261.5Q422 230 486 230Q566 230 622.0 263.0Q678 296 708 356Q710 361 712 366Q715 361 719 355Q756 293 810.5 261.5Q865 230 929 230Q1009 230 1065.5 263.0Q1122 296 1151.5 356.5Q1181 417 1181 498V820H952V531Q952 475 925.5 445.0Q899 415 850 415Q815 415 789.5 431.0Q764 447 750.5 476.0Q737 505 737 546V820H508V531Q508 475 481.5 445.0Q455 415 406 415Q371 415 345.5 431.0Q320 447 306.5 476.0Q293 505 293 546V820H64V449ZM1596 837Q1485 837 1401.0 799.0Q1317 761 1270.0 692.5Q1223 624 1223 534Q1223 442 1270.0 373.5Q1317 305 1401.0 267.5Q1485 230 1597 230Q1708 230 1792.0 267.5Q1876 305 1922.5 373.5Q1969 442 1969 534Q1969 624 1922.5 692.5Q1876 761 1792.0 799.0Q1708 837 1596 837ZM1597 669Q1642 669 1673.5 653.0Q1705 637 1721.5 606.5Q1738 576 1738 534Q1738 491 1721.5 460.5Q1705 430 1673.5 414.0Q1642 398 1597 398Q1552 398 1520.0 414.0Q1488 430 1471.5 460.5Q1455 491 1455 533Q1455 576 1471.5 606.5Q1488 637 1520.0 653.0Q1552 669 1597 669ZM2367 837Q2256 837 2172.0 799.0Q2088 761 2041.0 692.5Q1994 624 1994 534Q1994 442 2041.0 373.5Q2088 305 2172.0 267.5Q2256 230 2368 230Q2479 230 2563.0 267.5Q2647 305 2693.5 373.5Q2740 442 2740 534Q2740 624 2693.5 692.5Q2647 761 2563.0 799.0Q2479 837 2367 837ZM2368 669Q2413 669 2444.5 653.0Q2476 637 2492.5 606.5Q2509 576 2509 534Q2509 491 2492.5 460.5Q2476 430 2444.5 414.0Q2413 398 2368 398Q2323 398 2291.0 414.0Q2259 430 2242.5 460.5Q2226 491 2226 533Q2226 576 2242.5 606.5Q2259 637 2291.0 653.0Q2323 669 2368 669ZM2763 247H2992L3011 361Q3013 358 3015 355Q3054 293 3111.0 261.5Q3168 230 3235 230Q3319 230 3377.0 263.0Q3435 296 3466.5 356.5Q3498 417 3498 498V820H3268V531Q3268 475 3238.5 445.0Q3209 415 3155 415Q3117 415 3089.0 431.0Q3061 447 3046.0 476.0Q3031 505 3031 546V820H2802V449ZM3770 1002Q3702 1002 3650.5 985.5Q3599 969 3549 933V777Q3599 809 3642.0 823.0Q3685 837 3736 837Q3778 837 3810 819Q3840 802 3861 755H3757L3521 247H3773L3919 612L4069 247H4312L4044 822Q4013 889 3968.5 929.0Q3924 969 3873.0 985.5Q3822 1002 3770 1002Z" transform="translate(864 0)"/></svg></a>
+  <a class="nav-logo" href="index.html" aria-label="Moony home"><span class="tile"><svg viewBox="138 138 724 724" aria-hidden="true"><path transform="rotate(-12 500 500)" fill="#f2f3f7" d="M853.6 483.2A365.8 365.8 0 1 1 610.7 155.3A224.2 224.2 0 0 0 853.6 483.2Z"/></svg></span>moony</a>
   <nav class="nav-links" aria-label="Main"><a href="features.html">Features</a><a href="download.html">Download</a><a href="changelog.html">Changelog</a><a href="faq.html" aria-current="page">FAQ</a></nav>
   <a class="nav-icon" href="#" data-discord aria-label="Moony Discord"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 5.5c-1.6.3-3 .9-4.2 1.7C2.6 10 2.1 12.8 2.3 15.6c1.4 1.1 2.8 1.8 4.2 2.2l1-1.6M15.5 5.5c1.6.3 3 .9 4.2 1.7 1.7 2.8 2.2 5.6 2 8.4-1.4 1.1-2.8 1.8-4.2 2.2l-1-1.6"/><path d="M6.8 16.3c3.4 1.5 7 1.5 10.4 0"/><circle cx="9.2" cy="12.3" r="1.2"/><circle cx="14.8" cy="12.3" r="1.2"/></svg></a>
   <a class="nav-icon" href="https://github.com/saintfeeling/moony" aria-label="Moony on GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></a>
-  <a class="btn btn-dark btn-sm" href="download.html" data-download>Get Moony</a>
+  <a class="btn btn-light btn-sm" href="download.html" data-download>Get Moony</a>
   <button class="menu-btn" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
 </header>
 <main id="main">
-<div class="wrap" style="max-width:860px">
+<div class="wrap">
   <header class="page-head"><h1>Questions</h1><p class="lede">Short answers about safety, installing and what Moony does to your PC.</p></header>
   <div class="faq"><details open><summary>Is Moony safe?</summary><p>Yes. The source code is public on GitHub, and every installer's SHA-256 is listed on the download page so you can check it on VirusTotal. You sign in on Roblox's own login page, so Moony never sees your password. Only download Moony from this site or the GitHub releases page.</p></details>
   <details><summary>Can I get banned for using Moony?</summary><p>No. Moony isn't a cheat or an exploit. It starts the official Roblox player the normal way and uses Roblox's public website features, like the server list and your friends list.</p></details>
   <details><summary>Does it cost anything?</summary><p>No. Moony is free, with no ads and no paid features.</p></details>
+  <details><summary>What changed in Moony 5?</summary><p>Moony 5.1, the v5 Rework, gives the whole app a new monochrome look and a Home built around the game you will play next, with a launch screen, a Now playing pill and a recap when you finish. The full list is on the <a href="changelog.html">changelog</a>.</p></details>
   <details><summary>Windows says it protected my PC. What do I do?</summary><p>Windows SmartScreen warns about apps it hasn't seen many people install yet. Click More info, then Run anyway. You can check the file's SHA-256 against the one on the download page first.</p></details>
   <details><summary>What does setup install?</summary><p>Moony itself, the Microsoft WebView2 runtime if your PC doesn't already have it (Moony needs it to show its window), and, if you leave that option on, the latest Roblox player so your first game starts right away. It also adds Start menu and desktop shortcuts and an entry in Apps & features.</p></details>
   <details><summary>Does Moony replace the Roblox player?</summary><p>No. Moony downloads and runs the official Roblox player. It adds things around it: picking servers, following friends, the HUD and so on.</p></details>
@@ -49,11 +55,12 @@
   <details><summary>Is Moony made by Roblox?</summary><p>No. Moony is an independent project and isn't affiliated with or endorsed by Roblox Corporation.</p></details>
   <details><summary>Where do I report a bug or ask for help?</summary><p>Ask in the <a data-discord>Moony Discord</a>, open an issue on <a href="https://github.com/saintfeeling/moony/issues/new">GitHub</a>, or use Send feedback in the app's title bar.</p></details></div>
 </div>
+
 </main>
 <div class="wrap">
 <footer class="foot">
   <div class="foot-in">
-    <div class="foot-brand"><svg class="wm" viewBox="0 161 5174 859" fill="currentColor" role="img" aria-label="Moony"><g transform="translate(0 165) scale(0.9942) translate(-138 -138)"><path d="M853.6 483.2A365.8 365.8 0 1 1 610.7 155.3A224.2 224.2 0 0 0 853.6 483.2Z" fill-rule="evenodd" transform="rotate(-12 500 500)"/></g><path d="M25 247H254L272 359Q273 357 275 355Q312 293 367.0 261.5Q422 230 486 230Q566 230 622.0 263.0Q678 296 708 356Q710 361 712 366Q715 361 719 355Q756 293 810.5 261.5Q865 230 929 230Q1009 230 1065.5 263.0Q1122 296 1151.5 356.5Q1181 417 1181 498V820H952V531Q952 475 925.5 445.0Q899 415 850 415Q815 415 789.5 431.0Q764 447 750.5 476.0Q737 505 737 546V820H508V531Q508 475 481.5 445.0Q455 415 406 415Q371 415 345.5 431.0Q320 447 306.5 476.0Q293 505 293 546V820H64V449ZM1596 837Q1485 837 1401.0 799.0Q1317 761 1270.0 692.5Q1223 624 1223 534Q1223 442 1270.0 373.5Q1317 305 1401.0 267.5Q1485 230 1597 230Q1708 230 1792.0 267.5Q1876 305 1922.5 373.5Q1969 442 1969 534Q1969 624 1922.5 692.5Q1876 761 1792.0 799.0Q1708 837 1596 837ZM1597 669Q1642 669 1673.5 653.0Q1705 637 1721.5 606.5Q1738 576 1738 534Q1738 491 1721.5 460.5Q1705 430 1673.5 414.0Q1642 398 1597 398Q1552 398 1520.0 414.0Q1488 430 1471.5 460.5Q1455 491 1455 533Q1455 576 1471.5 606.5Q1488 637 1520.0 653.0Q1552 669 1597 669ZM2367 837Q2256 837 2172.0 799.0Q2088 761 2041.0 692.5Q1994 624 1994 534Q1994 442 2041.0 373.5Q2088 305 2172.0 267.5Q2256 230 2368 230Q2479 230 2563.0 267.5Q2647 305 2693.5 373.5Q2740 442 2740 534Q2740 624 2693.5 692.5Q2647 761 2563.0 799.0Q2479 837 2367 837ZM2368 669Q2413 669 2444.5 653.0Q2476 637 2492.5 606.5Q2509 576 2509 534Q2509 491 2492.5 460.5Q2476 430 2444.5 414.0Q2413 398 2368 398Q2323 398 2291.0 414.0Q2259 430 2242.5 460.5Q2226 491 2226 533Q2226 576 2242.5 606.5Q2259 637 2291.0 653.0Q2323 669 2368 669ZM2763 247H2992L3011 361Q3013 358 3015 355Q3054 293 3111.0 261.5Q3168 230 3235 230Q3319 230 3377.0 263.0Q3435 296 3466.5 356.5Q3498 417 3498 498V820H3268V531Q3268 475 3238.5 445.0Q3209 415 3155 415Q3117 415 3089.0 431.0Q3061 447 3046.0 476.0Q3031 505 3031 546V820H2802V449ZM3770 1002Q3702 1002 3650.5 985.5Q3599 969 3549 933V777Q3599 809 3642.0 823.0Q3685 837 3736 837Q3778 837 3810 819Q3840 802 3861 755H3757L3521 247H3773L3919 612L4069 247H4312L4044 822Q4013 889 3968.5 929.0Q3924 969 3873.0 985.5Q3822 1002 3770 1002Z" transform="translate(864 0)"/></svg><p>A free, open-source Roblox launcher for Windows.</p></div>
+    <div class="foot-brand"><a class="nav-logo" href="index.html" aria-label="Moony home"><span class="tile"><svg viewBox="138 138 724 724" aria-hidden="true"><path transform="rotate(-12 500 500)" fill="#f2f3f7" d="M853.6 483.2A365.8 365.8 0 1 1 610.7 155.3A224.2 224.2 0 0 0 853.6 483.2Z"/></svg></span>moony</a><p>A free, open-source Roblox launcher for Windows.</p></div>
     <div><h4>Product</h4><a href="features.html">Features</a><a href="download.html">Download</a><a href="changelog.html">Changelog</a></div>
     <div><h4>Help</h4><a href="faq.html">FAQ</a><a href="privacy.html">Privacy</a><a href="https://github.com/saintfeeling/moony/issues/new">Report a bug</a></div>
     <div><h4>Guides</h4><a href="roblox-launcher.html">Roblox launcher</a><a href="roblox-server-picker.html">Server picker</a><a href="roblox-fps-unlocker.html">FPS unlocker</a></div>
