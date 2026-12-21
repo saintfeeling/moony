@@ -338,7 +338,8 @@ fn main() {
                 .decorations(false)
                 .shadow(false)
                 .center()
-                .background_color(tauri::webview::Color(10, 14, 21, 255))
+                .transparent(true)
+                .background_color(tauri::webview::Color(0, 0, 0, 0))
                 .build()?;
             Ok(())
         })
