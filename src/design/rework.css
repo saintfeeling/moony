@@ -1727,7 +1727,7 @@ from{opacity:0;scale:1.03;filter:blur(8px)}}
 .mr .gc-body{padding:10px 6px 6px}
 .mr .gc-title{margin:0;font:600 13.5px/1.3 Inter,"Segoe UI",sans-serif;letter-spacing:-.005em;color:#fafafa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .15s;font-weight:700}
 .mr .gc:is(:hover, :focus-visible){background:transparent;box-shadow:inset 0 1px 0 color-mix(in srgb,#fafafa,transparent 88%),inset 0 0 0 1px rgba(255,255,255,0.07),0 0 32px -6px rgba(255,255,255,0.22),0 24px 40px -18px #000000;translate:0 -4px}
-.mr :is(.search-field, :is(input[type="text"], input[type="search"], input:not([type]), select, textarea):not(.search-field *, label *, .dx-field *)){background:#111113;border:1px solid rgba(255,255,255,0.08);border-radius:14px;box-shadow:inset 0 2px 6px rgba(0,0,0,0.4)}
+.mr :is(.search-field, :is(input[type="text"], input[type="search"], input:not([type]), select, textarea):not(.search-field *, label *, .dx-field *, .mr-search *)){background:#111113;border:1px solid rgba(255,255,255,0.08);border-radius:14px;box-shadow:inset 0 2px 6px rgba(0,0,0,0.4)}
 .mr .search-field input{flex:1;background:none;border:0;outline:0;color:#fafafa;font-size:13.5px;box-shadow:none}
 .mr :is(.search-field, input, select, textarea):focus-within{border-color:rgba(255,255,255,0.28);box-shadow:inset 0 2px 6px rgba(0,0,0,0.4),0 0 0 3px rgba(255,255,255,0.06)}
 .mr :is(.segmented, .tabs-row) > :is(button, a){border-radius:11px}
@@ -1840,7 +1840,7 @@ from{opacity:0;scale:1.03;filter:blur(8px)}}
 .mr :is(.net-path, .net-spark path, .spark path){stroke:#ffffff}
 .mr .wrapped-card{width:100%;height:auto;border-radius:18px;box-shadow:0 0 0 2px rgba(255,255,255,0.85),0 0 50px -8px rgba(255,255,255,0.3),0 30px 60px -30px #000000}
 .mr .vx2-row{display:grid;grid-template-columns:180px minmax(0,1fr) 150px auto;gap:12px;align-items:center;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,0.05);border-radius:14px}
-.mr :is(.stage, .avatar-stage){border-radius:24px;box-shadow:0 0 0 1px rgba(255,255,255,0.1),0 30px 60px -30px #000000}
+.mr :is(.stage, .avatar-stage .avatar3d){border-radius:24px;box-shadow:0 0 0 1px rgba(255,255,255,0.1),0 30px 60px -30px #000000}
 .mr .inv-item{display:flex;flex-direction:column;text-align:left;padding:6px;border-radius:18px;background:radial-gradient(80% 60% at 50% 35%,#232327,#111113);border:1px solid rgba(255,255,255,0.07);transition:border-color 0.15s,transform 0.2s cubic-bezier(0.2,0.8,0.2,1)}
 .mr .inv-item:hover{box-shadow:0 0 0 2px rgba(255,255,255,0.85)}
 .mr .settings-nav button{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;border-radius:12px;color:var(--t2);font-weight:550;text-align:left;transition:0.15s;border:0;box-shadow:none;background:transparent;outline:none}
@@ -1870,7 +1870,7 @@ from{opacity:0;scale:1.03;filter:blur(8px)}}
 .mr :is(.segmented, .underline-tabs, .dx2-sorts, .hx2-tabs, .twx-tabs) button::after{display:none}
 .mr :is(.segmented, .underline-tabs, .dx2-sorts, .hx2-tabs, .twx-tabs) button:is(.on, [aria-selected="true"]){background:#232327;color:#ffffff}
 .mr :is(.chip, .pill).on{background:#232327;color:#ffffff}
-.mr :is(.search-field, .dx-field, .input, select, textarea, input[type="text"]:not(.search-field *, .dx-field *)){background:#111113;border:1px solid transparent;box-shadow:none;border-radius:12px}
+.mr :is(.search-field, .dx-field, .input, select, textarea, input[type="text"]:not(.search-field *, .dx-field *, .mr-search *)){background:#111113;border:1px solid transparent;box-shadow:none;border-radius:12px}
 .mr .dx-field{display:flex;align-items:center;gap:14px;height:50px;padding:0 10px 0 24px;border-radius:999px;background:linear-gradient(180deg,#18181b,#111113);border:1px solid rgba(255,255,255,0.1);box-shadow:inset 0 1px 0 rgba(255,255,255,0.07),0 20px 50px -20px #000000;color:#63636b;transition:border-color .2s,box-shadow .2s;width:100%;box-sizing:border-box}
 .mr .dx-wrap{position:relative;z-index:5;width:min(640px,100%)}
 .mr .gc.hc{position:relative;padding:0;overflow:hidden;border-radius:16px;aspect-ratio:auto;background:#111113;box-shadow:inset 0 1px 0 rgba(255,255,255,0.04);margin:0;display:flex;flex-direction:column}
@@ -2091,7 +2091,7 @@ from{opacity:0;scale:1.03;filter:blur(8px)}}
 .mr .mr-note{padding:14px 16px;color:var(--t3);font-size:12.5px}
 .mr .mr-search{width:min(620px,calc(100vw - 32px));background:var(--p1);animation:mr-pop .18s var(--ease);overflow:hidden}
 .mr .mr-search form{display:flex;align-items:center;gap:12px;padding:0 16px;height:58px;color:var(--t2)}
-.mr .mr-search input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--tx);font:inherit;font-size:17px}
+.mr .mr-search input{box-shadow:none!important;border-radius:0;flex:1;min-width:0;background:none;border:0;outline:0;color:var(--tx);font:inherit;font-size:17px}
 .mr .mr-search kbd{font:600 10.5px Inter,sans-serif;color:var(--t3);border:1px solid var(--ln);border-radius:6px;padding:3px 6px}
 .mr .mr-sr-list{border-top:1px solid var(--ln);padding:6px;max-height:50vh;overflow:auto}
 .mr .mr-search>.mr-note{border-top:1px solid var(--ln)}
@@ -2209,3 +2209,7 @@ from{transform:translateY(-8px);opacity:0}}
 @keyframes v5boot-spin{0%,100%{transform:rotateX(14deg) rotateY(-18deg) translateY(0)}50%{transform:rotateX(6deg) rotateY(18deg) translateY(-8px)}}
 @keyframes v5boot-sweep{from{transform:translateX(-120%)}to{transform:translateX(320%)}}
 @media (prefers-reduced-motion:reduce){.mr .v5boot-tile,.mr .v5boot-bar i::after{animation:none}}
+/* Rounded window: the Tauri window is transparent, the app frame carries the corners (square when maximized) */
+.mr.desktop:not(.maximized){border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}
+/* Rounded window: the Tauri window is transparent, the app frame carries the corners (square when maximized) */
+.mr.desktop:not(.maximized){border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}

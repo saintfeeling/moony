@@ -24,7 +24,11 @@ export default function Home() {
   const kind = chosen ? (chosen.universeId === hero?.game?.universeId ? hero.kind : recent.length ? "recent" : "popular") : hero?.kind;
   const fs = kind === "friends" ? hero.friends : [];
 
-  const media = useAsync(() => (game?.universeId ? api("gameMedia", game.universeId) : Promise.resolve([])), [game?.universeId]);
+  // A friend's game outside your lists often comes without a universe id: look it up from the place first.
+  const media = useAsync(async () => {
+    const id = game?.universeId || (game?.placeId ? await api("placeUniverse", game.placeId).catch(() => null) : null);
+    return id ? api("gameMedia", id) : [];
+  }, [game?.universeId, game?.placeId]);
   const art = media.data?.[0] || game?.banner || null;
   const [failed, setFailed] = useState(null);
   const showArt = art && failed !== art;
