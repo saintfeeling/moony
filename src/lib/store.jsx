@@ -283,7 +283,7 @@ export function AppProvider({ children }) {
     }
     const r = await launchGame(game.placeId, { accountId: launchAs?.id, jobId: opts.jobId, linkCode: opts.linkCode, name: game.name, icon: game.icon });
     if (!r?.ok) return handleLaunchError(r);
-    setLaunching({ name: game.name, icon: game.icon, at: Date.now() });
+    setLaunching({ name: game.name, icon: game.icon, universeId: game.universeId, at: Date.now() });
     if (!playtime.games?.[game.universeId] && !recent.some((g) => g.universeId === game.universeId)) import("./confetti").then((m) => m.confetti(innerWidth - 190, innerHeight - 70));
     const where = opts.linkCode ? " (private server)" : opts.jobId ? " (chosen server)" : "";
     if (!window.orbit) toast(r.as ? `Opening ${game.name}${where} as ${launchAs.displayName}…` : `Opening ${game.name}${where} in Roblox…`, "success");
