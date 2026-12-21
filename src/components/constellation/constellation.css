@@ -67,20 +67,23 @@
 .mr.reduce-motion :is(.cst-card,.cst-scrim,.cst-sheet,.cst-sky circle){animation:none}
 @media (prefers-reduced-motion:reduce){.mr :is(.cst-card,.cst-scrim,.cst-sheet,.cst-sky circle){animation:none}}
 
-/* Roles: the founder. Silver, quiet, slow. */
-.mr .cst-shimmer{background:linear-gradient(100deg,#d4d4dc 0%,#ffffff 22%,#c9c0f2 40%,#e9e9ef 58%,#ffffff 76%,#d4d4dc 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;animation:cst-shimmer 7s linear infinite}
-.mr .cst-role{display:inline-flex;align-items:center;gap:5px;justify-self:start;margin-top:5px;padding:3px 9px 3px 7px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));box-shadow:inset 0 0 0 1px rgba(214,210,240,.28),inset 0 1px 0 rgba(255,255,255,.12);color:#e6e4f2;font:600 10.5px/1 "Space Grotesk Variable","Space Grotesk",sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
-.mr .cst-mark{flex:none;filter:drop-shadow(0 0 3px rgba(201,192,242,.45))}
-.mr .cst-founder .cst-av{position:relative;overflow:visible;box-shadow:0 0 0 2px #09090b,0 0 0 3.5px rgba(232,230,245,.7),0 0 20px 3px rgba(190,180,240,.38)}
-.mr .cst-founder .cst-av img{border-radius:50%}
-.mr .cst-founder .cst-av::after{content:"";position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 60%,rgba(255,255,255,.55) 72%,rgba(201,192,242,.4) 80%,transparent 90%);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 1.5px),#000 calc(100% - 1px));mask:radial-gradient(closest-side,transparent calc(100% - 1.5px),#000 calc(100% - 1px));animation:cst-orbit 9s linear infinite;pointer-events:none}
-.mr .cst-card.cst-founder{background:radial-gradient(120% 90% at 0% 0%,rgba(201,192,242,.08),transparent 60%),linear-gradient(180deg,#16161a,#111113);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 0 1px rgba(214,210,240,.16)}
-.mr .cst-card.cst-founder:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px rgba(214,210,240,.34)}
-.mr .cst-sheet.cst-founder{background:radial-gradient(90% 40% at 20% 0%,rgba(201,192,242,.09),transparent 70%),#111113}
+/* Roles. Founder: silver to pale violet. Developer: steel blue to white to silver. Quiet, slow. */
+.mr .cst-founder{--r-shine:linear-gradient(100deg,#d4d4dc 0%,#ffffff 22%,#c9c0f2 40%,#e9e9ef 58%,#ffffff 76%,#d4d4dc 100%);--r-ring:rgba(232,230,245,.7);--r-glow:rgba(190,180,240,.38);--r-tint:rgba(201,192,242,.08);--r-edge:rgba(214,210,240,.16);--r-edge-hi:rgba(214,210,240,.34);--r-orbit:rgba(201,192,242,.4);--r-pill:#e6e4f2;--r-pill-edge:rgba(214,210,240,.28)}
+.mr .cst-developer{--r-shine:linear-gradient(100deg,#8fb3d9 0%,#d6e6f7 20%,#ffffff 36%,#c7ccd4 54%,#9dbbe0 74%,#8fb3d9 100%);--r-ring:rgba(178,206,236,.72);--r-glow:rgba(110,160,220,.36);--r-tint:rgba(120,168,224,.08);--r-edge:rgba(160,195,235,.17);--r-edge-hi:rgba(160,195,235,.36);--r-orbit:rgba(150,190,236,.45);--r-pill:#dbe7f5;--r-pill-edge:rgba(160,195,235,.3)}
+.mr .cst-roled .cst-shimmer{background:var(--r-shine);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;animation:cst-shimmer 7s linear infinite}
+.mr .cst-developer .cst-shimmer{animation-duration:8.5s}
+.mr .cst-role{display:inline-flex;align-items:center;justify-self:start;margin-top:5px;padding:3px 9px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));box-shadow:inset 0 0 0 1px var(--r-pill-edge),inset 0 1px 0 rgba(255,255,255,.12);color:var(--r-pill);font:600 11.5px/1.1 "Space Grotesk Variable","Space Grotesk",sans-serif;letter-spacing:.01em;white-space:nowrap}
+.mr .cst-roled .cst-av{position:relative;overflow:visible;box-shadow:0 0 0 2px #09090b,0 0 0 3.5px var(--r-ring),0 0 20px 3px var(--r-glow)}
+.mr .cst-roled .cst-av img{border-radius:50%}
+.mr .cst-roled .cst-av::after{content:"";position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 60%,rgba(255,255,255,.55) 72%,var(--r-orbit) 80%,transparent 90%);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 1.5px),#000 calc(100% - 1px));mask:radial-gradient(closest-side,transparent calc(100% - 1.5px),#000 calc(100% - 1px));animation:cst-orbit 9s linear infinite;pointer-events:none}
+.mr .cst-developer .cst-av::after{animation-direction:reverse;animation-duration:11s}
+.mr .cst-card.cst-roled{background:radial-gradient(120% 90% at 0% 0%,var(--r-tint),transparent 60%),linear-gradient(180deg,#16161a,#111113);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 0 1px var(--r-edge)}
+.mr .cst-card.cst-roled:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px var(--r-edge-hi)}
+.mr .cst-sheet.cst-roled{background:radial-gradient(90% 40% at 20% 0%,var(--r-tint),transparent 70%),#111113}
 .mr .cst-sheet-head .cst-role{margin-top:8px}
 .mr .cst-sheet-head h2.cst-shimmer{padding-bottom:2px}
 .mr .cst-retry{display:inline-flex;align-items:center;gap:7px}
 @keyframes cst-shimmer{to{background-position:-250% 0}}
 @keyframes cst-orbit{to{transform:rotate(360deg)}}
-.mr.reduce-motion :is(.cst-shimmer,.cst-founder .cst-av::after){animation:none}
-@media (prefers-reduced-motion:reduce){.mr :is(.cst-shimmer,.cst-founder .cst-av::after){animation:none}}
+.mr.reduce-motion .cst-shimmer,.mr.reduce-motion .cst-roled .cst-av::after{animation:none}
+@media (prefers-reduced-motion:reduce){.mr .cst-roled .cst-shimmer,.mr .cst-roled .cst-av::after{animation:none}}

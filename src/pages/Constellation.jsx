@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { ExternalLink, RotateCw, Search, X } from "lucide-react";
 import { useApp } from "../lib/store";
@@ -44,30 +44,17 @@ export function OptIn({ compact = false }) {
 }
 
 // Roles come only from the worker (it keeps the list), so nobody can give themselves one from the app.
-const ROLE = { founder: { label: "Founder", title: "Founder of Moony" } };
+const ROLE = { founder: { label: "Founder", title: "Founder of Moony", rank: 2 }, developer: { label: "Developer", title: "Moony developer", rank: 1 } };
 const roleOf = (p) => (ROLE[p?.role] ? p.role : null);
-const pinRoles = (list) => [...list].sort((a, b) => (roleOf(b) ? 1 : 0) - (roleOf(a) ? 1 : 0));
-
-// A silver crescent holding a small three-point crown.
-function FounderMark({ size = 14 }) {
-  const id = useId().replace(/:/g, "");
-  return (
-    <svg className="cst-mark" width={size} height={size} viewBox="0 0 24 24" aria-hidden>
-      <defs>
-        <linearGradient id={`${id}g`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset=".55" stopColor="#c9ccd6" /><stop offset="1" stopColor="#b9b0e6" /></linearGradient>
-        <mask id={`${id}m`}><rect width="24" height="24" fill="#fff" /><circle cx="16.2" cy="11.6" r="6.6" fill="#000" /></mask>
-      </defs>
-      <circle cx="11.5" cy="15" r="8" fill={`url(#${id}g)`} mask={`url(#${id}m)`} />
-      <path d="M5.2 7.4 4.4 2.6l2.4 1.9L8.6 1.4l1.8 3.1 2.4-1.9-.8 4.8Z" fill={`url(#${id}g)`} />
-    </svg>
-  );
-}
-const RolePill = ({ role }) => (role ? <span className="cst-role" title={ROLE[role].title}><FounderMark size={13} />{ROLE[role].label}</span> : null);
+const rankOf = (p) => ROLE[roleOf(p)]?.rank || 0;
+const pinRoles = (list) => [...list].sort((a, b) => rankOf(b) - rankOf(a));
+const roleClass = (p) => (roleOf(p) ? ` cst-roled cst-${roleOf(p)}` : "");
+const RolePill = ({ role }) => (role ? <span className="cst-role" title={ROLE[role].title}>{ROLE[role].label}</span> : null);
 
 function PlayerCard({ p, onOpen }) {
   const top = showcase(p.top || p.achievements || []).slice(0, 3).map((id) => byAchId[id]).filter(Boolean);
   return (
-    <button className={"cst-card" + (roleOf(p) ? " cst-founder" : "")} onClick={() => onOpen(p)}>
+    <button className={"cst-card" + roleClass(p)} onClick={() => onOpen(p)}>
       <span className="cst-av">{p.avatar ? <img src={p.avatar} alt="" loading="lazy" /> : null}</span>
       <span className="cst-who"><b className={roleOf(p) ? "cst-shimmer" : undefined}>{p.displayName || p.name}</b><small>@{p.name}</small>{roleOf(p) && <RolePill role={roleOf(p)} />}</span>
       <span className="cst-card-foot">
@@ -93,7 +80,7 @@ function ProfileSheet({ seed, onClose }) {
   // Portalled to the app frame: the page itself animates with a transform, which would trap a fixed sheet inside it.
   return createPortal(
     <div className="cst-scrim" onClick={onClose}>
-      <aside className={"cst-sheet" + (roleOf(p) ? " cst-founder" : "")} role="dialog" aria-modal="true" aria-label={`${p.displayName || p.name} in Constellation`} onClick={(e) => e.stopPropagation()}>
+      <aside className={"cst-sheet" + roleClass(p)} role="dialog" aria-modal="true" aria-label={`${p.displayName || p.name} in Constellation`} onClick={(e) => e.stopPropagation()}>
         <button className="cst-close mr-ic" onClick={onClose} aria-label="Close"><X size={16} /></button>
         <header className="cst-sheet-head">
           <span className="cst-av big">{p.avatar ? <img src={p.avatar} alt="" /> : null}</span>
