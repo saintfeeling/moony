@@ -7,7 +7,7 @@
 <title>Moony live overlay</title>
 <link rel="preload" href="../fonts/sg700.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* Transparent sponsor card for TikTok Live Studio / OBS browser sources, in the v5 look.
+/* Transparent sponsor card for TikTok Live Studio / OBS browser sources, with the real app over a moving gradient.
    It stays hidden, slides in for a few seconds, then leaves again. */
 @font-face { font-family: "Space Grotesk"; src: url(../fonts/sg500.woff2) format("woff2"); font-weight: 500; }
 @font-face { font-family: "Space Grotesk"; src: url(../fonts/sg700.woff2) format("woff2"); font-weight: 700; }
@@ -20,7 +20,19 @@ body { font-family: "Space Grotesk", system-ui, sans-serif; color: #fafafa; -web
 .stage.tr { align-items: flex-start; justify-content: flex-end; }
 .stage.bc { align-items: flex-end; justify-content: center; }
 
-.card { --scale: 1; --e: cubic-bezier(.2, .8, .2, 1); position: relative; scale: var(--scale); transform-origin: left bottom; display: flex; align-items: center; gap: 20px; padding: 18px 26px 20px 18px; border-radius: 20px; overflow: hidden; opacity: 0; background: linear-gradient(180deg, #17171a, #09090b 70%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09), inset 0 1px 0 rgba(255, 255, 255, .14), 0 18px 40px -14px rgba(0, 0, 0, .7); }
+@property --c { syntax: "<color>"; inherits: true; initial-value: #2654be; }
+.card { --scale: 1; --e: cubic-bezier(.2, .8, .2, 1); --c: #2654be; position: relative; isolation: isolate; scale: var(--scale); transform-origin: left bottom; box-sizing: border-box; width: 624px; height: 196px; border-radius: 22px; overflow: hidden; opacity: 0; background: #08080a; box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .7); transition: --c 1s ease; }
+.card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); pointer-events: none; }
+.card[data-g="2"] { --c: #6c6c76; }
+.card[data-g="3"] { --c: #ce101a; }
+/* The gradient: soft lights in the colour of the game on screen, each on its own slow path */
+.glow { position: absolute; z-index: -1; border-radius: 50%; will-change: transform; }
+.glow.a { width: 520px; height: 420px; left: -120px; top: -250px; background: radial-gradient(closest-side, var(--c), transparent); animation: drift-a 9s ease-in-out infinite alternate; }
+.glow.b { width: 420px; height: 340px; left: 130px; top: 60px; background: radial-gradient(closest-side, var(--c), transparent); background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 72%, #fff), transparent); opacity: .7; animation: drift-b 7s ease-in-out infinite alternate; }
+.glow.c { width: 460px; height: 400px; left: 330px; top: -150px; background: radial-gradient(closest-side, var(--c), transparent); opacity: .8; animation: drift-c 11s ease-in-out infinite alternate; }
+@keyframes drift-a { to { transform: translate(210px, 90px) scale(1.15); } }
+@keyframes drift-b { to { transform: translate(-250px, -30px) scale(1.2); } }
+@keyframes drift-c { to { transform: translate(-130px, 130px); } }
 .stage.br .card { transform-origin: right bottom; }
 .stage.tr .card { transform-origin: right top; }
 .stage.tl .card { transform-origin: left top; }
@@ -34,48 +46,63 @@ body { font-family: "Space Grotesk", system-ui, sans-serif; color: #fafafa; -web
 .card.in .copy > * { animation: line-in .7s var(--e) both; }
 .card.in .copy > :nth-child(1) { animation-delay: .28s; }
 .card.in .copy > :nth-child(2) { animation-delay: .36s; }
-.card.in .copy > :nth-child(3) { animation-delay: .46s; }
+.card.in .copy > :nth-child(3) { animation-delay: .44s; }
+.card.in .copy > :nth-child(4) { animation-delay: .52s; }
 @keyframes line-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
 /* A full moon that turns into the Moony mark as the shadow crosses it */
-.moon { flex: none; width: 92px; height: 92px; display: block; }
+.logo { display: flex; align-items: center; gap: 11px; margin: 7px 0 9px; font: 700 50px/50px "Space Grotesk", system-ui, sans-serif; letter-spacing: -.055em; }
+.logo span { padding-bottom: 7px; }
+.moon { flex: none; width: 48px; height: 48px; display: block; }
 .card.in .moon { animation: moon-in .9s .1s var(--e) both; }
 .card.in #bite { animation: bite 1.3s .45s cubic-bezier(.45, 0, .15, 1) both; }
 @keyframes moon-in { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
 @keyframes bite { from { transform: translate(420px, -330px); } to { transform: none; } }
 
-.copy { display: flex; flex-direction: column; align-items: flex-start; min-width: 350px; }
-.by { font-size: 15px; font-weight: 500; line-height: 20px; color: #a1a1aa; }
-.by b { color: #fafafa; font-weight: 700; }
-.line { height: 40px; width: 100%; overflow: hidden; font: 700 31px/38px "Space Grotesk", system-ui, sans-serif; letter-spacing: -.035em; white-space: nowrap; }
+.copy { position: absolute; left: 24px; top: 20px; width: 312px; display: flex; flex-direction: column; align-items: flex-start; text-shadow: 0 1px 10px rgba(0, 0, 0, .35); }
+.by { display: flex; max-width: 100%; white-space: pre; font-size: 15px; font-weight: 500; line-height: 20px; color: rgba(255, 255, 255, .82); }
+.by b { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #fff; font-weight: 700; }
+.line { height: 30px; width: 100%; overflow: hidden; font: 700 23px/28px "Space Grotesk", system-ui, sans-serif; letter-spacing: -.03em; white-space: nowrap; }
 .line span { display: block; }
 .line .word.roll { animation: roll .55s var(--e) both; }
 @keyframes roll { from { transform: translateY(100%); opacity: 0; } to { transform: none; opacity: 1; } }
-.url { margin-top: 8px; display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
-.url i { font-style: normal; line-height: 20px; padding: 5px 12px 6px; border-radius: 9px; background: #fafafa; color: #09090b; }
-.url small { font-size: 14px; font-weight: 500; color: #a1a1aa; letter-spacing: 0; }
+.url { margin-top: 9px; display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; letter-spacing: -.01em; text-shadow: none; }
+.url i { font-style: normal; line-height: 20px; padding: 5px 12px 6px; border-radius: 9px; background: #fff; color: #09090b; }
+.url small { font-size: 14px; font-weight: 500; color: rgba(255, 255, 255, .82); letter-spacing: 0; }
+
+/* The real app, switching games along with the copy */
+.app { position: absolute; left: 352px; top: 22px; width: 304px; height: 176px; border-radius: 10px 0 0 0; overflow: hidden; background: #09090b; box-shadow: 0 0 0 1px rgba(255, 255, 255, .2), 0 14px 34px rgba(0, 0, 0, .6); }
+.app img { position: absolute; left: 0; top: 0; width: 304px; height: 176px; opacity: 0; transition: opacity .7s ease; }
+.card[data-g="1"] .app :nth-child(1), .card[data-g="2"] .app :nth-child(2), .card[data-g="3"] .app :nth-child(3) { opacity: 1; }
+.card.in .app { animation: app-in 1s .15s var(--e) both; }
+@keyframes app-in { from { opacity: 0; transform: translateX(90px); } to { opacity: 1; transform: none; } }
 
 /* How long is left on screen */
-.timer { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: #fafafa; transform-origin: left; transform: scaleX(0); }
+.timer { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: #fff; transform-origin: left; transform: scaleX(0); }
 .card.in .timer { animation: timer var(--show) linear forwards; }
 .always .timer { display: none; }
 @keyframes timer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 
-@media (prefers-reduced-motion: reduce) { .card.in, .card.out, .card.in .copy > *, .card.in .moon, .card.in #bite, .line .word.roll { animation-duration: .01ms !important; animation-delay: 0s !important; } }
+@media (prefers-reduced-motion: reduce) { .card.in, .card.out, .card.in .copy > *, .card.in .moon, .card.in #bite, .card.in .app, .line .word.roll { animation-duration: .01ms !important; animation-delay: 0s !important; } .glow { animation: none; } }
 </style>
 </head>
 <body>
 <div class="stage bl" id="stage">
-  <div class="card" id="card" role="status" aria-live="polite">
-    <svg class="moon" viewBox="120 120 760 760" aria-hidden="true">
-      <defs>
-        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c9c9cf"/></linearGradient>
-        <mask id="m" maskUnits="userSpaceOnUse" x="100" y="100" width="800" height="800"><rect x="100" y="100" width="800" height="800" fill="#fff"/><g transform="rotate(-12 500 500)"><circle id="bite" cx="806.9" cy="263.9" r="224.2" fill="#000"/></g></mask>
-      </defs>
-      <circle cx="500" cy="500" r="365.8" fill="url(#g)" mask="url(#m)"/>
-    </svg>
+  <div class="card" id="card" role="status" aria-live="polite" data-g="1">
+    <i class="glow a"></i><i class="glow b"></i><i class="glow c"></i>
+    <div class="app" aria-hidden="true"><img src="app1.webp" alt=""><img src="app2.webp" alt=""><img src="app3.webp" alt=""></div>
     <div class="copy">
-      <span class="by" id="by">This stream is sponsored by <b>Moony</b></span>
+      <span class="by" id="by">This stream is sponsored by</span>
+      <div class="logo">
+        <svg class="moon" viewBox="120 120 760 760" aria-hidden="true">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c9c9cf"/></linearGradient>
+            <mask id="m" maskUnits="userSpaceOnUse" x="100" y="100" width="800" height="800"><rect x="100" y="100" width="800" height="800" fill="#fff"/><g transform="rotate(-12 500 500)"><circle id="bite" cx="806.9" cy="263.9" r="224.2" fill="#000"/></g></mask>
+          </defs>
+          <circle cx="500" cy="500" r="365.8" fill="url(#g)" mask="url(#m)"/>
+        </svg>
+        <span>moony</span>
+      </div>
       <div class="line"><span class="word" id="word">The free Roblox launcher</span></div>
       <div class="url"><i>moonylauncher.xyz</i><small>Free for Windows</small></div>
     </div>
@@ -103,16 +130,16 @@ stage.className = "stage " + pos;
 card.style.setProperty("--scale", scale);
 card.style.setProperty("--show", show + "s");
 if (always) stage.classList.add("always");
-if (name) { const k = document.getElementById("by"), b = document.createElement("b"); b.textContent = name + (/s$/i.test(name) ? "'" : "'s"); k.replaceChildren("Sponsored on ", b, " stream by Moony"); }
+if (name) { const k = document.getElementById("by"), b = document.createElement("b"); b.textContent = name; k.replaceChildren(b, " is sponsored by"); }
 
 const LINES = ["The free Roblox launcher", "Pick the best server", "Join your friends", "Boost your FPS", "Open source, no ads"];
-let li = 0, rollT = 0;
-const roll = () => { li = (li + 1) % LINES.length; word.classList.remove("roll"); void word.offsetWidth; word.textContent = LINES[li]; word.classList.add("roll"); };
+let li = 0, game = 1, rollT = 0;
+const roll = () => { game = game % 3 + 1; card.dataset.g = game; li = (li + 1) % LINES.length; word.classList.remove("roll"); void word.offsetWidth; word.textContent = LINES[li]; word.classList.add("roll"); };
 
 function showCard() {
-  li = 0; word.textContent = LINES[0];
+  li = 0; game = 1; card.dataset.g = 1; word.textContent = LINES[0];
   card.classList.remove("out"); void card.offsetWidth; card.classList.add("in");
-  clearInterval(rollT); rollT = setInterval(roll, Math.max(2200, (show * 1000) / LINES.length));
+  clearInterval(rollT); rollT = setInterval(roll, Math.max(2200, (show * 1000) / LINES.length + 60));
   if (!always) setTimeout(hideCard, show * 1000);
 }
 function hideCard() {
