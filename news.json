@@ -1,20 +1,5 @@
 {
- "banner": {
-  "id": "advent-2026",
-  "title": "The Moony advent is on",
-  "text": "A new code every day until Christmas, only in the Discord. Each one unlocks a holiday theme.",
-  "buttons": [
-   {
-    "label": "Get today's code",
-    "url": "https://discord.gg/launchy"
-   },
-   {
-    "label": "Redeem",
-    "action": "redeem"
-   }
-  ],
-  "until": "2026-12-26T00:00:00"
- },
+ "banner": null,
  "advent": [
   {
    "date": "2026-12-19",
