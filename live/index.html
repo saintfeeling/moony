@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Moony live overlay</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="../fonts/sg700.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* Transparent sponsor card for TikTok Live Studio / OBS browser sources.
+/* Transparent sponsor card for TikTok Live Studio / OBS browser sources, in the v5 look.
    It stays hidden, slides in for a few seconds, then leaves again. */
+@font-face { font-family: "Space Grotesk"; src: url(../fonts/sg500.woff2) format("woff2"); font-weight: 500; }
+@font-face { font-family: "Space Grotesk"; src: url(../fonts/sg700.woff2) format("woff2"); font-weight: 700; }
 html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
-body { font-family: Inter, system-ui, sans-serif; color: #f2f4f7; -webkit-font-smoothing: antialiased; }
+body { font-family: "Space Grotesk", system-ui, sans-serif; color: #fafafa; -webkit-font-smoothing: antialiased; }
 .stage { position: fixed; inset: 0; padding: 28px; display: flex; pointer-events: none; }
 .stage.bl { align-items: flex-end; justify-content: flex-start; }
 .stage.br { align-items: flex-end; justify-content: flex-end; }
@@ -19,56 +20,64 @@ body { font-family: Inter, system-ui, sans-serif; color: #f2f4f7; -webkit-font-s
 .stage.tr { align-items: flex-start; justify-content: flex-end; }
 .stage.bc { align-items: flex-end; justify-content: center; }
 
-.card { --scale: 1; transform-origin: left bottom; scale: var(--scale); position: relative; display: grid; grid-template-columns: 76px auto; gap: 16px; align-items: center; padding: 16px 22px 18px 16px; border-radius: 14px; background: #121318; border: 1px solid rgba(255, 255, 255, .08); box-shadow: 0 20px 50px -12px rgba(0, 0, 0, .75); overflow: hidden; opacity: 0; translate: 0 26px; }
-.stage.br .card, .stage.tr .card { transform-origin: right bottom; }
+.card { --scale: 1; --e: cubic-bezier(.2, .8, .2, 1); position: relative; scale: var(--scale); transform-origin: left bottom; display: flex; align-items: center; gap: 20px; padding: 18px 26px 20px 18px; border-radius: 20px; overflow: hidden; opacity: 0; background: linear-gradient(180deg, #17171a, #09090b 70%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09), inset 0 1px 0 rgba(255, 255, 255, .14), 0 18px 40px -14px rgba(0, 0, 0, .7); }
+.stage.br .card { transform-origin: right bottom; }
+.stage.tr .card { transform-origin: right top; }
+.stage.tl .card { transform-origin: left top; }
+.stage.bc .card { transform-origin: center bottom; }
 
-/* In and out */
-.card.in { animation: card-in .7s cubic-bezier(.2, .9, .25, 1.15) forwards; }
+/* The card comes up, the copy follows a line at a time */
+.card.in { animation: card-in .8s var(--e) forwards; }
 .card.out { animation: card-out .45s cubic-bezier(.5, 0, .75, 0) forwards; }
-@keyframes card-in { from { opacity: 0; translate: 0 26px; } to { opacity: 1; translate: 0 0; } }
-@keyframes card-out { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 0 14px; } }
+@keyframes card-in { from { opacity: 0; translate: 0 34px; } to { opacity: 1; translate: 0 0; } }
+@keyframes card-out { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 0 18px; } }
+.card.in .copy > * { animation: line-in .7s var(--e) both; }
+.card.in .copy > :nth-child(1) { animation-delay: .28s; }
+.card.in .copy > :nth-child(2) { animation-delay: .36s; }
+.card.in .copy > :nth-child(3) { animation-delay: .46s; }
+@keyframes line-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
-/* The M tile drops in a beat after the card */
-.tile { position: relative; width: 76px; height: 76px; border-radius: 12px; background: #1b1d24; border: 1px solid rgba(255, 255, 255, .06); display: grid; place-items: center; overflow: hidden; }
-.tile svg { width: 46px; height: 46px; filter: drop-shadow(0 4px 0 #2e74b0); }
-.card.in .tile svg { animation: drop .8s .15s cubic-bezier(.3, 1.6, .5, 1) both; }
-@keyframes drop { from { transform: translateY(-60px) rotate(-12deg); } to { transform: none; } }
+/* A full moon that turns into the Moony mark as the shadow crosses it */
+.moon { flex: none; width: 92px; height: 92px; display: block; }
+.card.in .moon { animation: moon-in .9s .1s var(--e) both; }
+.card.in #bite { animation: bite 1.3s .45s cubic-bezier(.45, 0, .15, 1) both; }
+@keyframes moon-in { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+@keyframes bite { from { transform: translate(420px, -330px); } to { transform: none; } }
 
-.copy { display: flex; flex-direction: column; gap: 3px; min-width: 260px; }
-.kicker { font-size: 13px; font-weight: 600; color: #8b919c; }
-.kicker b { color: #f2f4f7; font-weight: 600; }
-.line { height: 34px; overflow: hidden; font: 700 28px/34px Outfit, sans-serif; letter-spacing: -.01em; }
+.copy { display: flex; flex-direction: column; align-items: flex-start; min-width: 350px; }
+.by { font-size: 15px; font-weight: 500; line-height: 20px; color: #a1a1aa; }
+.by b { color: #fafafa; font-weight: 700; }
+.line { height: 40px; width: 100%; overflow: hidden; font: 700 31px/38px "Space Grotesk", system-ui, sans-serif; letter-spacing: -.035em; white-space: nowrap; }
 .line span { display: block; }
-.line .word { color: #8fd8ff; }
-.line .word.roll { animation: roll .5s cubic-bezier(.2, .8, .2, 1) both; }
+.line .word.roll { animation: roll .55s var(--e) both; }
 @keyframes roll { from { transform: translateY(100%); opacity: 0; } to { transform: none; opacity: 1; } }
-.url { margin-top: 6px; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; }
-.url i { font-style: normal; padding: 4px 10px; border-radius: 6px; background: #8fd8ff; color: #0c0d10; }
-.url small { font-size: 12px; font-weight: 600; color: #8b919c; }
+.url { margin-top: 8px; display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+.url i { font-style: normal; line-height: 20px; padding: 5px 12px 6px; border-radius: 9px; background: #fafafa; color: #09090b; }
+.url small { font-size: 14px; font-weight: 500; color: #a1a1aa; letter-spacing: 0; }
 
 /* How long is left on screen */
-.timer { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: #8fd8ff; transform-origin: left; transform: scaleX(0); }
+.timer { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: #fafafa; transform-origin: left; transform: scaleX(0); }
 .card.in .timer { animation: timer var(--show) linear forwards; }
+.always .timer { display: none; }
 @keyframes timer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 
-/* A few Ms falling behind the copy, faint */
-.rain { position: absolute; inset: 0; pointer-events: none; color: #8fd8ff; z-index: 0; }
-.rain svg { position: absolute; top: -30px; opacity: .07; animation: fall linear infinite; }
-@keyframes fall { to { transform: translateY(170px) rotate(40deg); } }
-.card > :not(.rain):not(.timer) { position: relative; z-index: 1; }
-
-@media (prefers-reduced-motion: reduce) { .card.in, .card.out, .tile svg, .line .word.roll, .rain svg { animation-duration: .01ms !important; } }
+@media (prefers-reduced-motion: reduce) { .card.in, .card.out, .card.in .copy > *, .card.in .moon, .card.in #bite, .line .word.roll { animation-duration: .01ms !important; animation-delay: 0s !important; } }
 </style>
 </head>
 <body>
 <div class="stage bl" id="stage">
   <div class="card" id="card" role="status" aria-live="polite">
-    <div class="rain" id="rain" aria-hidden="true"></div>
-    <div class="tile"><svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="10" gradientUnits="userSpaceOnUse"><stop offset=".18" stop-color="#6cc4f5"/><stop offset=".55" stop-color="#a8e4ff"/><stop offset="1" stop-color="#f2fbff"/></linearGradient></defs><path fill="url(#g)" d="M0 1H1V0H3V1H4V2H6V1H7V0H9V1H10V10H7V5H6V6H4V5H3V10H0Z"/></svg></div>
+    <svg class="moon" viewBox="120 120 760 760" aria-hidden="true">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c9c9cf"/></linearGradient>
+        <mask id="m" maskUnits="userSpaceOnUse" x="100" y="100" width="800" height="800"><rect x="100" y="100" width="800" height="800" fill="#fff"/><g transform="rotate(-12 500 500)"><circle id="bite" cx="806.9" cy="263.9" r="224.2" fill="#000"/></g></mask>
+      </defs>
+      <circle cx="500" cy="500" r="365.8" fill="url(#g)" mask="url(#m)"/>
+    </svg>
     <div class="copy">
-      <span class="kicker" id="kicker">This stream is sponsored by <b>Moony</b></span>
+      <span class="by" id="by">This stream is sponsored by <b>Moony</b></span>
       <div class="line"><span class="word" id="word">The free Roblox launcher</span></div>
-      <div class="url"><i>moonylauncher.xyz</i><small id="extra">Free for Windows</small></div>
+      <div class="url"><i>moonylauncher.xyz</i><small>Free for Windows</small></div>
     </div>
     <div class="timer"></div>
   </div>
@@ -93,15 +102,8 @@ const stage = document.getElementById("stage"), card = document.getElementById("
 stage.className = "stage " + pos;
 card.style.setProperty("--scale", scale);
 card.style.setProperty("--show", show + "s");
-if (name) document.getElementById("kicker").innerHTML = "";
-if (name) { const k = document.getElementById("kicker"); k.append("Sponsored on "); const b = document.createElement("b"); b.textContent = name + "'s"; k.append(b, " stream by Moony"); }
-
-const M = "M0 1H1V0H3V1H4V2H6V1H7V0H9V1H10V10H7V5H6V6H4V5H3V10H0Z";
-const rain = document.getElementById("rain");
-for (let i = 0; i < 9; i++) {
-  const big = i % 3 === 0, s = big ? 26 : 10 + (i % 4) * 3;
-  rain.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 10 10" shape-rendering="crispEdges" style="left:${(i * 37.7) % 96}%;width:${s}px;height:${s}px;animation-duration:${6 + (i % 4) * 1.5}s;animation-delay:-${(i * 1.3) % 7}s"><path d="${M}" fill="currentColor"/></svg>`);
-}
+if (always) stage.classList.add("always");
+if (name) { const k = document.getElementById("by"), b = document.createElement("b"); b.textContent = name + (/s$/i.test(name) ? "'" : "'s"); k.replaceChildren("Sponsored on ", b, " stream by Moony"); }
 
 const LINES = ["The free Roblox launcher", "Pick the best server", "Join your friends", "Boost your FPS", "Open source, no ads"];
 let li = 0, rollT = 0;
